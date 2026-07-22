@@ -1,0 +1,94 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Imprimer CV — {{ cv.prenom }} {{ cv.nom }}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        /* Styles de la barre d'action pour l'impression */
+        .print-actions {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(30, 41, 59, 0.9);
+            backdrop-filter: blur(8px);
+            padding: 10px 20px;
+            border-radius: 50px;
+            display: flex;
+            gap: 15px;
+            z-index: 9999;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            align-items: center;
+        }
+        .print-btn {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        .print-btn:hover {
+            background: #1d4ed8;
+        }
+        .print-btn.secondary {
+            background: #475569;
+        }
+        .print-btn.secondary:hover {
+            background: #334155;
+        }
+
+        /* Quand on lance l'impression, cacher les boutons d'action */
+        @media print {
+            .print-actions {
+                display: none !important;
+            }
+            body {
+                background: white !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            .page {
+                box-shadow: none !important;
+                margin: 0 !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="print-actions">
+        <button class="print-btn" onclick="window.print()">
+            <i class="fa-solid fa-print"></i> Imprimer / Enregistrer en PDF
+        </button>
+        <a href="{% url 'cv:editeur' cv.pk %}" class="print-btn secondary">
+            <i class="fa-solid fa-arrow-left"></i> Retour à l'éditeur
+        </a>
+    </div>
+
+    <!-- Rendu dynamique du template du CV avec les mêmes données de style qu'en édition -->
+    <div id="apercu-cv" style="font-family: '{{ cv.police|default:'Inter' }}', sans-serif; --cv-color: {{ cv.couleur_principale|default:'#2563eb' }};">
+        {% include template_path %}
+    </div>
+
+    <script>
+        // Lancer l'impression automatiquement après chargement
+        window.addEventListener('DOMContentLoaded', () => {
+            // Un petit délai pour le rendu des polices/images
+            setTimeout(() => {
+                window.print();
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

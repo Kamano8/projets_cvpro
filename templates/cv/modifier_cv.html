@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block titre %}{{ titre }}{% endblock %}
+
+{% block contenu %}
+<div class="page-header">
+    <h1>{{ titre }}</h1>
+    <p>Modifiez les informations de votre CV</p>
+</div>
+
+<div class="card" style="max-width: 600px; margin: 0 auto;">
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label for="titre">Titre du CV</label>
+            <input type="text" id="titre" name="titre" value="{{ cv.titre }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="poste_recherche">Poste recherché</label>
+            <input type="text" id="poste_recherche" name="poste_recherche" value="{{ cv.poste_recherche }}">
+        </div>
+        
+        <div class="form-group">
+            <label for="description">Description personnelle</label>
+            <textarea id="description" name="description">{{ cv.description }}</textarea>
+        </div>
+        
+        <div style="display: flex; gap: 1rem; justify-content: center;">
+            <button type="submit" class="btn btn-primary">Enregistrer les modifications</button>
+            <a href="{% url 'cv:detail_cv' cv.pk %}" class="btn btn-secondary">Annuler</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

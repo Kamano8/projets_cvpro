@@ -1,0 +1,303 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CV — {{ cv.prenom|default:'Prénom' }} {{ cv.nom|default:'Nom' }}</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: {{ cv.couleur_principale|default:'#0f766e' }};
+    --emerald-dark: #115e59;
+    --emerald-light: #ccfbf1;
+    --slate-dark: #0f172a;
+    --text-color: #334155;
+    --muted: #64748b;
+    --card-bg: #f8fafc;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    background: #cbd5e1;
+    font-family: 'Inter', sans-serif;
+    color: var(--text-color);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto;
+    background: #ffffff;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+  }
+  /* Header Container */
+  .titanium-header {
+    background: linear-gradient(135deg, var(--slate-dark), #1e293b);
+    color: #ffffff;
+    padding: 35px 40px;
+    border-bottom: 4px solid var(--primary);
+  }
+  .titanium-name {
+    font-family: 'Outfit', sans-serif;
+    font-size: 32px;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.1;
+    letter-spacing: -0.5px;
+  }
+  .titanium-role {
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: #2dd4bf;
+    margin-top: 4px;
+    margin-bottom: 15px;
+  }
+  .photo-frame-tit {
+    width: 110px;
+    height: 110px;
+    border-radius: 20px;
+    border: 3px solid var(--primary);
+    object-fit: cover;
+    box-shadow: 0 8px 20px rgba(15,118,110,0.3);
+  }
+  .photo-placeholder-tit {
+    width: 110px;
+    height: 110px;
+    border-radius: 20px;
+    border: 3px solid var(--primary);
+    background: var(--emerald-dark);
+    color: #2dd4bf;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 45px;
+    box-shadow: 0 8px 20px rgba(15,118,110,0.3);
+  }
+  .contact-pill-tit {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: #e2e8f0;
+    font-size: 9.5px;
+    font-weight: 500;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-right: 8px;
+    margin-bottom: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .contact-pill-tit i {
+    color: #2dd4bf;
+  }
+  /* Main Body */
+  .titanium-body {
+    padding: 30px 40px;
+  }
+  .sec-title-tit {
+    font-family: 'Outfit', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--slate-dark);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sec-title-tit i {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    background: var(--emerald-light);
+    color: var(--primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+  }
+  .card-item-tit {
+    background: var(--card-bg);
+    border-left: 4px solid var(--primary);
+    border-radius: 0 8px 8px 0;
+    padding: 14px 18px;
+    margin-bottom: 14px;
+  }
+  .card-item-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--slate-dark);
+  }
+  .card-item-sub {
+    font-size: 9.5px;
+    font-weight: 600;
+    color: var(--primary);
+    margin-bottom: 6px;
+  }
+  .card-item-desc {
+    font-size: 9.5px;
+    line-height: 1.65;
+    color: var(--text-color);
+  }
+  .skill-pill-tit {
+    background: var(--emerald-light);
+    color: var(--emerald-dark);
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 20px;
+    margin-right: 6px;
+    margin-bottom: 8px;
+    display: inline-block;
+  }
+  .list-tit {
+    padding-left: 16px;
+    font-size: 9.5px;
+    line-height: 1.8;
+    color: var(--text-color);
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <!-- Header -->
+  <div class="titanium-header">
+    <div class="row align-items-center">
+      <div class="col-auto">
+        {% if cv.photo %}
+          <img src="{{ cv.photo.url }}" class="photo-frame-tit" alt="Photo de {{ cv.prenom }}">
+        {% else %}
+          <div class="photo-placeholder-tit"><i class="fa-solid fa-user"></i></div>
+        {% endif %}
+      </div>
+      <div class="col ms-3">
+        <h1 class="titanium-name"><span data-cv="prenom">{{ cv.prenom|default:'Julien' }}</span> <span data-cv="nom">{{ cv.nom|default:'VERDIER' }}</span></h1>
+        <div class="titanium-role" data-cv="poste">{{ cv.poste_recherche|default:'CHEF DE PROJET DIGITAL & TRANSFORMATION' }}</div>
+        
+        <div>
+          {% if cv.telephone %}<span class="contact-pill-tit"><i class="fa-solid fa-phone"></i><span data-cv="telephone">{{ cv.telephone }}</span></span>{% endif %}
+          {% if cv.email %}<span class="contact-pill-tit"><i class="fa-solid fa-envelope"></i><span data-cv="email">{{ cv.email }}</span></span>{% endif %}
+          {% if cv.ville %}<span class="contact-pill-tit"><i class="fa-solid fa-location-dot"></i><span data-cv="ville">{{ cv.ville }}{% if cv.adresse %}, {{ cv.adresse }}{% endif %}</span></span>{% endif %}
+          {% if cv.linkedin %}<span class="contact-pill-tit"><i class="fa-brands fa-linkedin"></i><span data-cv="linkedin">{{ cv.linkedin }}</span></span>{% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Body -->
+  <div class="titanium-body">
+    <!-- Profil -->
+    {% if cv.description %}
+    <div class="mb-4">
+      <div class="sec-title-tit"><i class="fa-solid fa-user"></i> PROFIL & SYNTHÈSE</div>
+      <div class="card-item-tit" style="border-left-color: var(--primary);">
+        <p class="card-item-desc" data-cv="description">{{ cv.description }}</p>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="row">
+      <!-- Left Column (65%) -->
+      <div class="col-8">
+        <!-- Experiences -->
+        {% for section in sections %}
+          {% if section.type_section == 'experience' and section.elements.all %}
+            <div class="mb-4">
+              <div class="sec-title-tit"><i class="fa-solid fa-briefcase"></i> EXPÉRIENCES PROFESSIONNELLES</div>
+              {% for el in section.elements.all %}
+                <div class="card-item-tit">
+                  <div class="d-flex justify-content-between align-items-baseline">
+                    <div class="card-item-title">{{ el.titre }}</div>
+                    <div style="font-size:8.5px; font-weight:700; color:var(--primary);">
+                      {% if el.date_debut %}{{ el.date_debut|date:"Y" }} – {% if el.est_en_cours %}Présent{% else %}{{ el.date_fin|date:"Y" }}{% endif %}{% endif %}
+                    </div>
+                  </div>
+                  <div class="card-item-sub">
+                    {% if el.sous_titre %}{{ el.sous_titre }}{% endif %}
+                    {% if el.lieu %} | {{ el.lieu }}{% endif %}
+                  </div>
+                  {% if el.description %}
+                    <div class="card-item-desc">{{ el.description|linebreaksbr }}</div>
+                  {% endif %}
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endfor %}
+
+        <!-- Formations -->
+        {% for section in sections %}
+          {% if section.type_section == 'formation' and section.elements.all %}
+            <div class="mb-4">
+              <div class="sec-title-tit"><i class="fa-solid fa-graduation-cap"></i> FORMATION & DIPLÔMES</div>
+              {% for el in section.elements.all %}
+                <div class="card-item-tit">
+                  <div class="d-flex justify-content-between align-items-baseline">
+                    <div class="card-item-title">{{ el.titre }}</div>
+                    <div style="font-size:8.5px; font-weight:700; color:var(--primary);">
+                      {% if el.date_debut %}{{ el.date_debut|date:"Y" }} – {% if el.est_en_cours %}Présent{% else %}{{ el.date_fin|date:"Y" }}{% endif %}{% endif %}
+                    </div>
+                  </div>
+                  <div class="card-item-sub">
+                    {% if el.sous_titre %}{{ el.sous_titre }}{% endif %}
+                    {% if el.lieu %} | {{ el.lieu }}{% endif %}
+                  </div>
+                  {% if el.description %}
+                    <div class="card-item-desc">{{ el.description|linebreaksbr }}</div>
+                  {% endif %}
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+
+      <!-- Right Column (35%) -->
+      <div class="col-4">
+        <!-- Compétences -->
+        {% if cv.competences.all %}
+        <div class="mb-4">
+          <div class="sec-title-tit"><i class="fa-solid fa-bolt"></i> COMPÉTENCES</div>
+          <div>
+            {% for comp in cv.competences.all %}
+              <span class="skill-pill-tit">{{ comp.nom }}</span>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Langues -->
+        {% if cv.langues.all %}
+        <div class="mb-4">
+          <div class="sec-title-tit"><i class="fa-solid fa-globe"></i> LANGUES</div>
+          <ul class="list-tit">
+            {% for lang in cv.langues.all %}
+              <li><strong>{{ lang.nom }}</strong> : {{ lang.niveau }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+
+        <!-- Hobbies -->
+        {% if cv.hobbies.all %}
+        <div class="mb-4">
+          <div class="sec-title-tit"><i class="fa-solid fa-heart"></i> CENTRES D'INTÉRÊT</div>
+          <ul class="list-tit">
+            {% for hob in cv.hobbies.all %}
+              <li>{% if hob.icone %}{{ hob.icone }} {% endif %}{{ hob.nom }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

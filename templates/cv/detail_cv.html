@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block titre %}{{ titre }}{% endblock %}
+
+{% block contenu %}
+<div class="page-header">
+    <div style="display: flex; justify-content: space-between; align-items: start;">
+        <div>
+            <h1>{{ cv.titre }}</h1>
+            <p>{{ cv.poste_recherche }}</p>
+        </div>
+        <div style="display: flex; gap: 0.5rem;">
+            <a href="{% url 'cv:modifier_cv' cv.pk %}" class="btn btn-secondary">Modifier</a>
+            <a href="{% url 'export_pdf:exporter_pdf' cv.pk %}" class="btn btn-success">Exporter PDF</a>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h3 style="margin-bottom: 1rem;">Description</h3>
+    <p style="color: #555;">{% if cv.description %}{{ cv.description|linebreaks }}{% else %}Aucune description.{% endif %}</p>
+</div>
+
+{% if sections %}
+    {% for section in sections %}
+        <div class="card" style="margin-top: 1rem;">
+            <h3 style="color: #667eea; margin-bottom: 1rem;">{{ section.titre }}</h3>
+            {% if section.elements.all %}
+                <ul style="list-style: none;">
+                    {% for element in section.elements.all %}
+                        <li style="padding: 0.5rem 0; border-bottom: 1px solid #eee;">
+                            <strong>{{ element.titre }}</strong>
+                            {% if element.sous_titre %} - {{ element.sous_titre }}{% endif %}
+                            {% if element.date_debut %}
+                                <span style="color: #999; font-size: 0.9rem;">
+                                    ({{ element.date_debut|date:"m/Y" }}{% if element.date_fin %} - {{ element.date_fin|date:"m/Y" }}{% elif element.est_en_cours %} - Présent{% endif %})
+                                </span>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p style="color: #999;">Aucun élément dans cette section.</p>
+            {% endif %}
+        </div>
+    {% endfor %}
+{% else %}
+    <div class="card" style="text-align: center; padding: 2rem;">
+        <p>Ce CV ne contient pas encore de sections.</p>
+    </div>
+{% endif %}
+
+<div style="margin-top: 2rem; text-align: center;">
+    <a href="{% url 'cv:liste_cv' %}" class="btn btn-secondary">← Retour à mes CV</a>
+</div>
+{% endblock %}

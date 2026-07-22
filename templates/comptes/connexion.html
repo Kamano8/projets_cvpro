@@ -1,0 +1,281 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titre %}Connexion — CVPro{% endblock %}
+
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+    :root {
+        --dark-bg: #0B0F19;
+        --card-bg: rgba(17, 24, 39, 0.7);
+        --border-color: rgba(255, 255, 255, 0.08);
+        --primary: #6366F1;
+        --secondary: #A855F7;
+        --teal: #14B8A6;
+        --text-primary: #F3F4F6;
+        --text-secondary: #9CA3AF;
+        --gradient: linear-gradient(135deg, var(--primary), var(--secondary));
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        background: var(--dark-bg);
+        color: var(--text-primary);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow-x: hidden;
+        position: relative;
+    }
+
+    /* ---- BACK GLOWS ---- */
+    .glow {
+        position: absolute;
+        width: 450px;
+        height: 450px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, rgba(168, 85, 247, 0.04) 50%, transparent 70%);
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 0;
+        pointer-events: none;
+    }
+
+    .auth-page {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        max-width: 420px;
+        padding: 1.5rem;
+    }
+
+    .auth-card {
+        background: var(--card-bg);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid var(--border-color);
+        padding: 2.8rem 2.2rem;
+        border-radius: 24px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4), 0 0 40px rgba(99, 102, 241, 0.05);
+    }
+
+    .auth-logo {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .auth-logo a {
+        font-family: 'Outfit', sans-serif;
+        font-size: 2rem;
+        font-weight: 800;
+        color: white;
+        text-decoration: none;
+        letter-spacing: -0.5px;
+    }
+
+    .auth-logo a span {
+        background: var(--gradient);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .logo-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--teal);
+        display: inline-block;
+        margin-left: 2px;
+    }
+
+    .auth-card h1 {
+        font-family: 'Outfit', sans-serif;
+        text-align: center;
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: white;
+        margin-bottom: 0.4rem;
+    }
+
+    .auth-card p.subtitle {
+        text-align: center;
+        color: var(--text-secondary);
+        margin-bottom: 2.2rem;
+        font-size: 0.9rem;
+    }
+
+    .form-field {
+        margin-bottom: 1.2rem;
+    }
+
+    .form-field label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .form-field input {
+        width: 100%;
+        padding: 0.8rem 1rem;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        font-size: 0.95rem;
+        color: white;
+        font-family: inherit;
+        transition: all 0.2s ease;
+    }
+
+    .form-field input::placeholder {
+        color: rgba(255, 255, 255, 0.25);
+    }
+
+    .form-field input:focus {
+        outline: none;
+        border-color: var(--primary);
+        background: rgba(255, 255, 255, 0.06);
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    }
+
+    .btn-auth-submit {
+        width: 100%;
+        background: var(--gradient);
+        color: white;
+        border: none;
+        padding: 0.9rem;
+        border-radius: 12px;
+        cursor: pointer;
+        font-weight: 700;
+        font-size: 1rem;
+        box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+        transition: all 0.2s ease;
+        margin-top: 1.4rem;
+        margin-bottom: 1.2rem;
+    }
+
+    .btn-auth-submit:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 20px rgba(99, 102, 241, 0.45);
+    }
+
+    .auth-separator {
+        text-align: center;
+        margin: 1.8rem 0;
+        position: relative;
+    }
+
+    .auth-separator::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: var(--border-color);
+    }
+
+    .auth-separator span {
+        background: #111827; /* Matches card background backdrop color roughly */
+        padding: 0 1rem;
+        position: relative;
+        color: var(--text-secondary);
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .btn-auth-secondary {
+        display: block;
+        width: 100%;
+        text-align: center;
+        background: rgba(255, 255, 255, 0.03);
+        color: var(--text-primary);
+        border: 1px solid var(--border-color);
+        padding: 0.8rem;
+        border-radius: 12px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 0.95rem;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+    .btn-auth-secondary:hover {
+        background: rgba(255, 255, 255, 0.08);
+        border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .auth-footer {
+        text-align: center;
+        margin-top: 1.8rem;
+    }
+
+    .auth-footer a {
+        color: var(--text-secondary);
+        text-decoration: none;
+        font-size: 0.85rem;
+        transition: color 0.2s;
+    }
+
+    .auth-footer a:hover {
+        color: white;
+    }
+</style>
+{% endblock %}
+
+{% block contenu %}
+<div class="glow"></div>
+
+<div class="auth-page">
+    <div class="auth-card">
+        <div class="auth-logo">
+            <a href="{% url 'cv:accueil' %}"><span>CV</span>Pro<div class="logo-dot"></div></a>
+        </div>
+        
+        <h1>Connexion</h1>
+        <p class="subtitle">Connectez-vous pour accéder à vos CV</p>
+        
+        <form method="post">
+            {% csrf_token %}
+            
+            <div class="form-field">
+                <label for="id_username">Nom d'utilisateur</label>
+                <input type="text" id="id_username" name="username" required autofocus placeholder="Votre nom d'utilisateur">
+            </div>
+            
+            <div class="form-field">
+                <label for="id_password">Mot de passe</label>
+                <input type="password" id="id_password" name="password" required placeholder="Votre mot de passe">
+            </div>
+            
+            <button type="submit" class="btn-auth-submit">Se connecter</button>
+            
+            <input type="hidden" name="next" value="{{ next }}">
+        </form>
+        
+        <div class="auth-separator">
+            <span>ou</span>
+        </div>
+        
+        <a href="{% url 'comptes:inscription' %}" class="btn-auth-secondary">Créer un compte</a>
+        
+        <div class="auth-footer">
+            <a href="{% url 'cv:accueil' %}"><i class="fa-solid fa-arrow-left"></i> Retour à l'accueil</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

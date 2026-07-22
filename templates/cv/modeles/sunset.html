@@ -1,0 +1,669 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CV — {{ cv.prenom|default:'Prénom' }} {{ cv.nom|default:'Nom' }}</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800;900&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --coral: {{ cv.couleur_principale|default:'#f97316' }};
+    --coral-light: #fed7aa;
+    --coral-dark: #c2410c;
+    --dark: #1c1917;
+    --text: #292524;
+    --muted: #78716c;
+    --light: #fff7ed;
+    --border: #e7e5e4;
+    --white: #ffffff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    background: #e7e5e4;
+    font-family: 'Nunito Sans', sans-serif;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto;
+    background: var(--white);
+    box-shadow: 0 20px 60px rgba(249,115,22,0.2);
+  }
+
+  /* === TOP STRIP === */
+  .top-strip {
+    display: flex;
+    height: 6px;
+  }
+
+  .strip-1 { flex: 3; background: var(--dark); }
+  .strip-2 { flex: 1; background: var(--coral); }
+
+  /* === HEADER === */
+  .header {
+    padding: 32px 40px 28px;
+    display: flex;
+    align-items: flex-start;
+    gap: 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .photo-square {
+    width: 100px;
+    height: 100px;
+    border-radius: 12px;
+    overflow: hidden;
+    flex-shrink: 0;
+    position: relative;
+  }
+
+  .photo-square::after {
+    content: '';
+    position: absolute;
+    bottom: -4px; right: -4px;
+    width: 100%;
+    height: 100%;
+    background: var(--coral);
+    border-radius: 12px;
+    z-index: -1;
+  }
+
+  .photo-square img,
+  .photo-square .ph {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    background: #e5e7eb;
+  }
+
+  .header-info {
+    flex: 1;
+  }
+
+  .name-row {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+
+  .firstname {
+    font-family: 'Nunito', sans-serif;
+    font-size: 32px;
+    font-weight: 900;
+    color: var(--dark);
+    letter-spacing: -0.5px;
+  }
+
+  .lastname {
+    font-family: 'Nunito', sans-serif;
+    font-size: 32px;
+    font-weight: 300;
+    color: var(--coral);
+    letter-spacing: -0.5px;
+  }
+
+  .header-role {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 2.5px;
+    margin-bottom: 12px;
+  }
+
+  .header-divider {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin-bottom: 14px;
+  }
+
+  .hd-bar {
+    width: 36px;
+    height: 3px;
+    background: var(--coral);
+    border-radius: 2px;
+  }
+
+  .hd-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--coral);
+    margin: 0 3px;
+  }
+
+  .header-contacts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+
+  .hc {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 9.5px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .hc .ico {
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    background: var(--light);
+    border: 1px solid var(--coral-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    color: var(--coral);
+  }
+
+  /* === SUMMARY === */
+  .summary-bar {
+    background: var(--light);
+    border-left: 4px solid var(--coral);
+    padding: 14px 36px;
+    font-size: 10px;
+    line-height: 1.8;
+    color: var(--muted);
+    border-bottom: 1px solid var(--coral-light);
+  }
+
+  /* === BODY === */
+  .body {
+    display: grid;
+    grid-template-columns: 1fr 66mm;
+  }
+
+  /* === MAIN === */
+  .main {
+    padding: 26px 26px 24px 36px;
+    border-right: 1px solid var(--border);
+  }
+
+  .sec-wrap {
+    margin-bottom: 22px;
+  }
+
+  .sec-title-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .sec-num {
+    font-family: 'Nunito', sans-serif;
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--coral-light);
+    line-height: 1;
+    width: 24px;
+  }
+
+  .sec-title-text {
+    font-family: 'Nunito', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--dark);
+  }
+
+  .sec-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* Experience */
+  .exp-item {
+    margin-bottom: 14px;
+    padding-bottom: 14px;
+    border-bottom: 1px dashed var(--border);
+  }
+
+  .exp-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+    margin-bottom: 0;
+  }
+
+  .exp-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 3px;
+  }
+
+  .exp-title {
+    font-family: 'Nunito', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--dark);
+  }
+
+  .exp-badge {
+    font-size: 8.5px;
+    font-weight: 700;
+    color: var(--coral);
+    background: var(--light);
+    border: 1px solid var(--coral-light);
+    padding: 2px 9px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+
+  .exp-company {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--coral);
+    margin-bottom: 5px;
+  }
+
+  .exp-company .loc {
+    font-weight: 400;
+    color: var(--muted);
+    font-size: 9px;
+  }
+
+  .exp-desc {
+    font-size: 9.5px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  /* Formation */
+  .edu-card {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 10px;
+    padding: 12px;
+    background: var(--light);
+    border-radius: 10px;
+    border-top: 2px solid var(--coral);
+  }
+
+  .edu-year-badge {
+    background: var(--coral);
+    color: white;
+    font-size: 8.5px;
+    font-weight: 800;
+    padding: 4px 8px;
+    border-radius: 8px;
+    text-align: center;
+    white-space: nowrap;
+    align-self: flex-start;
+    line-height: 1.3;
+  }
+
+  .edu-info .edu-deg {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--dark);
+    font-family: 'Nunito', sans-serif;
+    margin-bottom: 2px;
+  }
+
+  .edu-info .edu-sch {
+    font-size: 9px;
+    color: var(--muted);
+  }
+
+  /* Projet */
+  .proj-card {
+    padding: 10px 14px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--coral);
+    border-radius: 8px;
+    margin-bottom: 8px;
+  }
+
+  .proj-title {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--dark);
+    font-family: 'Nunito', sans-serif;
+    margin-bottom: 3px;
+  }
+
+  .proj-desc {
+    font-size: 9px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* === SIDEBAR === */
+  .sidebar {
+    padding: 26px 22px 24px;
+  }
+
+  .sb-block {
+    margin-bottom: 22px;
+  }
+
+  .sb-title {
+    font-family: 'Nunito', sans-serif;
+    font-size: 10px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--dark);
+    margin-bottom: 12px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--coral);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Skills rounded bar */
+  .sk {
+    margin-bottom: 9px;
+  }
+
+  .sk-label {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 3px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .sk-label .lvl {
+    font-size: 8.5px;
+    color: var(--coral);
+    font-weight: 700;
+  }
+
+  .sk-bar {
+    height: 7px;
+    background: var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .sk-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--coral-dark), var(--coral));
+    border-radius: 10px;
+  }
+
+  /* Langues flags-style */
+  .lang-entry {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    padding: 7px 10px;
+    background: var(--light);
+    border-radius: 8px;
+  }
+
+  .lang-circle {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--coral);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    font-weight: 900;
+    color: white;
+    flex-shrink: 0;
+  }
+
+  .lang-info .ln { font-size: 10px; font-weight: 700; color: var(--dark); }
+  .lang-info .lv { font-size: 8px; color: var(--muted); }
+
+  /* Hobbies */
+  .hobby-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .hc-chip {
+    background: var(--light);
+    border: 1px solid var(--coral-light);
+    color: var(--text);
+    font-size: 9px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+
+  /* Infos */
+  .info-row {
+    display: flex;
+    gap: 8px;
+    font-size: 9.5px;
+    margin-bottom: 7px;
+    align-items: flex-start;
+  }
+
+  .info-icon { font-size: 12px; flex-shrink: 0; }
+  .info-val { color: var(--muted); line-height: 1.4; }
+
+  @media print {
+    body { background: white; }
+    .page { margin: 0; box-shadow: none; }
+    @page { size: A4; margin: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <div class="top-strip">
+    <div class="strip-1"></div>
+    <div class="strip-2"></div>
+  </div>
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="photo-square">
+      {% if cv.photo %}
+        <img src="{{ cv.photo.url }}" alt="Photo">
+      {% else %}
+        <div class="ph">👤</div>
+      {% endif %}
+    </div>
+
+    <div class="header-info">
+      <div class="name-row">
+        <span class="firstname" data-cv="prenom">{{ cv.prenom|default:'Prénom' }}</span>
+        <span class="lastname" data-cv="nom">{{ cv.nom|default:'Nom' }}</span>
+      </div>
+      <div class="header-role" data-cv="poste">{{ cv.poste_recherche|default:'Votre Poste' }}</div>
+      <div class="header-divider">
+        <div class="hd-bar"></div>
+        <div class="hd-dot"></div>
+        <div class="hd-bar" style="width:18px"></div>
+      </div>
+      <div class="header-contacts">
+        {% if cv.email %}<div class="hc"><span class="ico">✉</span>{{ cv.email }}</div>{% endif %}
+        {% if cv.telephone %}<div class="hc"><span class="ico">☎</span>{{ cv.telephone }}</div>{% endif %}
+        {% if cv.ville %}<div class="hc"><span class="ico">📍</span>{{ cv.ville }}</div>{% endif %}
+        {% if cv.linkedin %}<div class="hc"><span class="ico">in</span>{{ cv.linkedin }}</div>{% endif %}
+        {% if cv.site_web %}<div class="hc"><span class="ico">🌐</span>{{ cv.site_web }}</div>{% endif %}
+      </div>
+    </div>
+  </div>
+
+  {% if cv.description %}
+  <div class="summary-bar" data-cv="description">{{ cv.description }}</div>
+  {% endif %}
+
+  <!-- BODY -->
+  <div class="body">
+
+    <!-- MAIN -->
+    <div class="main">
+
+      {% for section in sections %}
+        {% if section.type_section == 'experience' and section.elements.all %}
+        <div class="sec-wrap">
+          <div class="sec-title-row">
+            <div class="sec-num">01</div>
+            <div class="sec-title-text">{{ section.titre_affiche }}</div>
+            <div class="sec-line"></div>
+          </div>
+          {% for element in section.elements.all %}
+          <div class="exp-item">
+            <div class="exp-head">
+              <div class="exp-title">{{ element.titre }}</div>
+              <div class="exp-badge">{{ element.periode_affiche }}</div>
+            </div>
+            <div class="exp-company">
+              {{ element.sous_titre }}
+              {% if element.lieu %}<span class="loc"> · {{ element.lieu }}</span>{% endif %}
+            </div>
+            {% if element.description %}
+            <div class="exp-desc">{{ element.description|linebreaksbr }}</div>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      {% endfor %}
+
+      {% for section in sections %}
+        {% if section.type_section == 'formation' and section.elements.all %}
+        <div class="sec-wrap">
+          <div class="sec-title-row">
+            <div class="sec-num">02</div>
+            <div class="sec-title-text">{{ section.titre_affiche }}</div>
+            <div class="sec-line"></div>
+          </div>
+          {% for element in section.elements.all %}
+          <div class="edu-card">
+            <div class="edu-year-badge">{{ element.periode_affiche }}</div>
+            <div class="edu-info">
+              <div class="edu-deg">{{ element.titre }}</div>
+              <div class="edu-sch">{{ element.sous_titre }}{% if element.lieu %} · {{ element.lieu }}{% endif %}</div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      {% endfor %}
+
+      {% for section in sections %}
+        {% if section.type_section == 'projet' and section.elements.all %}
+        <div class="sec-wrap">
+          <div class="sec-title-row">
+            <div class="sec-num">03</div>
+            <div class="sec-title-text">{{ section.titre_affiche }}</div>
+            <div class="sec-line"></div>
+          </div>
+          {% for element in section.elements.all %}
+          <div class="proj-card">
+            <div class="proj-title">{{ element.titre }}</div>
+            {% if element.description %}<div class="proj-desc">{{ element.description }}</div>{% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      {% endfor %}
+
+    </div>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+
+      {% if competences %}
+      <div class="sb-block">
+        <div class="sb-title">💡 Compétences</div>
+        {% for comp in competences %}
+        <div class="sk">
+          <div class="sk-label">
+            <span>{{ comp.nom }}</span>
+            <span class="lvl">{% if comp.niveau == '5' %}Expert{% elif comp.niveau == '4' %}Avancé{% elif comp.niveau == '3' %}Bon{% elif comp.niveau == '2' %}Moyen{% else %}Notions{% endif %}</span>
+          </div>
+          <div class="sk-bar">
+            <div class="sk-bar-fill" style="width: {% if comp.niveau == '5' %}90{% elif comp.niveau == '4' %}75{% elif comp.niveau == '3' %}60{% elif comp.niveau == '2' %}42{% else %}20{% endif %}%"></div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% if langues %}
+      <div class="sb-block">
+        <div class="sb-title">🌍 Langues</div>
+        {% for langue in langues %}
+        <div class="lang-entry">
+          <div class="lang-circle">{{ langue.nom|slice:":2"|upper }}</div>
+          <div class="lang-info">
+            <div class="ln">{{ langue.nom }}</div>
+            <div class="lv">{{ langue.get_niveau_display }}</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% for section in sections %}
+        {% if section.type_section == 'certification' and section.elements.all %}
+        <div class="sb-block">
+          <div class="sb-title">🏆 Certifications</div>
+          {% for element in section.elements.all %}
+          <div class="proj-card" style="margin-bottom:7px">
+            <div class="proj-title">{{ element.titre }}</div>
+            {% if element.sous_titre %}<div class="proj-desc">{{ element.sous_titre }}</div>{% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      {% endfor %}
+
+      {% if hobbies %}
+      <div class="sb-block">
+        <div class="sb-title">⚡ Intérêts</div>
+        <div class="hobby-chips">
+          {% for hobbie in hobbies %}
+          <span class="hc-chip">{{ hobbie.icone|default:'' }} {{ hobbie.nom }}</span>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if cv.adresse or cv.nationalite or cv.date_naissance or cv.permis %}
+      <div class="sb-block">
+        <div class="sb-title">ℹ️ Infos</div>
+        {% if cv.adresse %}<div class="info-row"><span class="info-icon">🏠</span><span class="info-val">{{ cv.adresse }}{% if cv.code_postal %} {{ cv.code_postal }}{% endif %}</span></div>{% endif %}
+        {% if cv.date_naissance %}<div class="info-row"><span class="info-icon">📅</span><span class="info-val">{{ cv.date_naissance }}</span></div>{% endif %}
+        {% if cv.nationalite %}<div class="info-row"><span class="info-icon">🌍</span><span class="info-val">{{ cv.nationalite }}</span></div>{% endif %}
+        {% if cv.permis %}<div class="info-row"><span class="info-icon">🚗</span><span class="info-val">Permis {{ cv.permis }}</span></div>{% endif %}
+        {% if cv.etat_civil %}<div class="info-row"><span class="info-icon">💍</span><span class="info-val">{{ cv.get_etat_civil_display }}</span></div>{% endif %}
+      </div>
+      {% endif %}
+
+    </div>
+
+  </div>
+
+</div>
+
+</body>
+</html>

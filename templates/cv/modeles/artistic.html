@@ -1,0 +1,407 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CV — {{ cv.prenom|default:'Jean' }} {{ cv.nom|default:'Dupont' }}</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #f5f0e8;
+    --ink: #2c2416;
+    --terracotta: {{ cv.couleur_principale|default:'#c75b39' }};
+    --sage: #8a9a5b;
+    --sand: #e8e0d4;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body {
+    background: #d4ccc0;
+    font-family: 'Jost', sans-serif;
+    color: var(--ink);
+    font-size: 10.5pt;
+    line-height: 1.7;
+  }
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto;
+    background: var(--cream);
+    box-shadow: 0 30px 90px rgba(44,36,22,0.15);
+    position: relative;
+    overflow: hidden;
+  }
+  .page::before {
+    content: '';
+    position: absolute;
+    top: -100px;
+    right: -100px;
+    width: 350px;
+    height: 350px;
+    border-radius: 50%;
+    background: var(--terracotta);
+    opacity: 0.08;
+  }
+  .page::after {
+    content: '';
+    position: absolute;
+    bottom: -80px;
+    left: -80px;
+    width: 280px;
+    height: 280px;
+    border-radius: 50%;
+    background: var(--sage);
+    opacity: 0.06;
+  }
+  .header-art {
+    padding: 45px 50px 30px;
+    position: relative;
+    z-index: 1;
+  }
+  .header-art h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 52px;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 8px;
+    color: var(--ink);
+  }
+  .header-art h1 em {
+    font-style: italic;
+    color: var(--terracotta);
+    font-weight: 400;
+  }
+  .header-art .role-art {
+    font-size: 13px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--terracotta);
+    font-weight: 500;
+    margin-bottom: 20px;
+  }
+  .contact-art {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    font-size: 10px;
+    color: var(--ink);
+    opacity: 0.7;
+  }
+  .contact-art span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .divider-art {
+    height: 1px;
+    background: var(--sand);
+    margin: 0 50px;
+    position: relative;
+    z-index: 1;
+  }
+  .divider-art::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: -2px;
+    width: 60px;
+    height: 5px;
+    background: var(--terracotta);
+    border-radius: 3px;
+  }
+  .content-art {
+    padding: 30px 50px 40px;
+    display: grid;
+    grid-template-columns: 1fr 60mm;
+    gap: 40px;
+    position: relative;
+    z-index: 1;
+  }
+  .section-art {
+    margin-bottom: 28px;
+  }
+  .section-art h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-art h2::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--terracotta);
+    flex-shrink: 0;
+  }
+  .exp-art {
+    margin-bottom: 20px;
+    padding-bottom: 20px;
+    border-bottom: 1px dashed var(--sand);
+    position: relative;
+  }
+  .exp-art:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+  }
+  .exp-art::before {
+    content: '';
+    position: absolute;
+    left: -20px;
+    top: 6px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--sage);
+  }
+  .exp-header-art {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 4px;
+  }
+  .exp-title-art {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .exp-date-art {
+    font-size: 10px;
+    color: var(--terracotta);
+    font-weight: 500;
+    letter-spacing: 1px;
+    font-style: italic;
+  }
+  .exp-org-art {
+    font-size: 11px;
+    color: var(--terracotta);
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+  .exp-desc-art {
+    font-size: 10px;
+    color: var(--ink);
+    opacity: 0.75;
+    line-height: 1.8;
+  }
+  .sidebar-art {
+    padding-top: 8px;
+  }
+  .side-block-art {
+    margin-bottom: 28px;
+    padding: 20px;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(44,36,22,0.06);
+  }
+  .side-block-art h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--sand);
+  }
+  .skill-art {
+    margin-bottom: 12px;
+  }
+  .skill-art-name {
+    font-size: 10.5px;
+    font-weight: 500;
+    margin-bottom: 6px;
+    color: var(--ink);
+  }
+  .skill-art-track {
+    height: 4px;
+    background: var(--sand);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .skill-art-fill {
+    height: 100%;
+    background: var(--terracotta);
+    border-radius: 2px;
+  }
+  .lang-art {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--sand);
+    font-size: 10.5px;
+  }
+  .lang-art:last-child {
+    border-bottom: none;
+  }
+  .lang-art span:first-child {
+    font-weight: 500;
+  }
+  .lang-art span:last-child {
+    color: var(--terracotta);
+    font-style: italic;
+  }
+  .hobby-art {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .hobby-tag-art {
+    background: var(--cream);
+    border: 1px solid var(--sand);
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 9.5px;
+    color: var(--ink);
+    opacity: 0.8;
+  }
+  .photo-art {
+    width: 100%;
+    height: 160px;
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 20px;
+    border: 2px solid var(--sand);
+  }
+  .photo-art img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .photo-placeholder-art {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 48px;
+    background: var(--sand);
+  }
+  .summary-art {
+    font-size: 11px;
+    color: var(--ink);
+    opacity: 0.75;
+    line-height: 1.9;
+    margin-bottom: 28px;
+    padding: 20px;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(44,36,22,0.06);
+    font-style: italic;
+  }
+  @media print {
+    body { background: white; }
+    .page { margin: 0; box-shadow: none; }
+    @page { size: A4; margin: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="header-art">
+    <h1><span data-cv="prenom">{{ cv.prenom|default:'Jean' }}</span> <em data-cv="nom">{{ cv.nom|default:'Dupont' }}</em></h1>
+    <div class="role-art" data-cv="poste">{{ cv.poste_recherche|default:'Designer & Artiste' }}</div>
+    <div class="contact-art">
+      {% if cv.email %}<span>✉ <span data-cv="email">{{ cv.email }}</span></span>{% endif %}
+      {% if cv.telephone %}<span>☎ <span data-cv="telephone">{{ cv.telephone }}</span></span>{% endif %}
+      {% if cv.ville %}<span>📍 <span data-cv="ville">{{ cv.ville }}</span>{% if cv.pays %}, <span data-cv="pays">{{ cv.pays }}</span>{% endif %}</span>{% endif %}
+      {% if cv.adresse %}<span>🏠 <span data-cv="adresse">{{ cv.adresse }}</span>{% if cv.code_postal %} <span data-cv="code_postal">{{ cv.code_postal }}</span>{% endif %}</span>{% endif %}
+      {% if cv.linkedin %}<span>🔗 <span data-cv="linkedin">{{ cv.linkedin }}</span></span>{% endif %}
+      {% if cv.site_web %}<span>🌐 <span data-cv="site_web">{{ cv.site_web }}</span></span>{% endif %}
+    </div>
+  </div>
+
+  <div class="divider-art"></div>
+
+  <div class="content-art">
+    <div>
+      {% if cv.description %}
+      <div class="summary-art" data-cv="description">{{ cv.description }}</div>
+      {% endif %}
+
+      {% for section in sections %}
+        {% if section.type_section == 'experience' and section.elements.all %}
+        <div class="section-art">
+          <h2>{{ section.titre_affiche }}</h2>
+          {% for element in section.elements.all %}
+          <div class="exp-art">
+            <div class="exp-header-art">
+              <div class="exp-title-art">{{ element.titre }}</div>
+              <div class="exp-date-art">{{ element.periode_affiche }}</div>
+            </div>
+            <div class="exp-org-art">{{ element.sous_titre }}{% if element.lieu %} · {{ element.lieu }}{% endif %}</div>
+            {% if element.description %}
+            <div class="exp-desc-art">{{ element.description|linebreaks }}</div>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      {% endfor %}
+
+      {% for section in sections %}
+        {% if section.type_section == 'formation' and section.elements.all %}
+        <div class="section-art">
+          <h2>{{ section.titre_affiche }}</h2>
+          {% for element in section.elements.all %}
+          <div class="exp-art">
+            <div class="exp-header-art">
+              <div class="exp-title-art">{{ element.titre }}</div>
+              <div class="exp-date-art">{{ element.periode_affiche }}</div>
+            </div>
+            <div class="exp-org-art">{{ element.sous_titre }}{% if element.lieu %} · {{ element.lieu }}{% endif %}</div>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    <div class="sidebar-art">
+      {% if cv.photo %}
+      <div class="photo-art">
+        <img src="{{ cv.photo.url }}" alt="Photo">
+      </div>
+      {% endif %}
+
+      {% if competences %}
+      <div class="side-block-art">
+        <h3>Competences</h3>
+        {% for competence in competences %}
+        <div class="skill-art">
+          <div class="skill-art-name">{{ competence.nom }}</div>
+          <div class="skill-art-track"><div class="skill-art-fill" style="width:{% if competence.niveau == '5' %}100{% elif competence.niveau == '4' %}80{% elif competence.niveau == '3' %}60{% elif competence.niveau == '2' %}40{% else %}20{% endif %}%"></div></div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% if langues %}
+      <div class="side-block-art">
+        <h3>Langues</h3>
+        {% for langue in langues %}
+        <div class="lang-art"><span>{{ langue.nom }}</span><span>{{ langue.get_niveau_display }}</span></div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% if hobbies %}
+      <div class="side-block-art">
+        <h3>Passions</h3>
+        <div class="hobby-art">
+          {% for hobbie in hobbies %}
+          <span class="hobby-tag-art">{{ hobbie.icone|default:'' }} {{ hobbie.nom }}</span>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+</body>
+</html>

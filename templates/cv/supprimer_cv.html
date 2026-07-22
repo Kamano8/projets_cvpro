@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+
+{% block titre %}{{ titre }}{% endblock %}
+
+{% block contenu %}
+<div class="page-header" style="text-align: center;">
+    <h1>{{ titre }}</h1>
+    <p style="color: #dc3545; font-weight: bold;">Cette action est irréversible !</p>
+</div>
+
+<div class="card" style="max-width: 500px; margin: 0 auto; text-align: center;">
+    <p style="margin-bottom: 2rem; font-size: 1.1rem;">
+        Êtes-vous sûr de vouloir supprimer le CV <strong>"{{ cv.titre }}"</strong> ?
+    </p>
+    
+    <form method="post">
+        {% csrf_token %}
+        <div style="display: flex; gap: 1rem; justify-content: center;">
+            <button type="submit" class="btn btn-danger">Oui, supprimer</button>
+            <a href="{% url 'cv:liste_cv' %}" class="btn btn-secondary">Non, annuler</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,309 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CV — {{ cv.prenom|default:'Prénom' }} {{ cv.nom|default:'Nom' }}</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: {{ cv.couleur_principale|default:'#00a896' }};
+    --dark-bg: #1c2321;
+    --text-color: #2b2d42;
+    --muted: #6c757d;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    background: #e9ecef;
+    font-family: 'Montserrat', sans-serif;
+    color: var(--text-color);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto;
+    background: #ffffff;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+    position: relative;
+    overflow: hidden;
+  }
+  /* Header Container */
+  .header-container {
+    position: relative;
+    background: var(--dark-bg);
+    padding: 30px 40px 10px;
+    color: white;
+  }
+  .header-title-name {
+    font-size: 32px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #ffffff;
+  }
+  .photo-frame-wave {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    border: 4px solid #ffffff;
+    object-fit: cover;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+    position: absolute;
+    right: 40px;
+    top: 25px;
+    z-index: 10;
+  }
+  .photo-placeholder-wave {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    border: 4px solid #ffffff;
+    background: var(--primary);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 50px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+    position: absolute;
+    right: 40px;
+    top: 25px;
+    z-index: 10;
+  }
+  /* Wave SVG */
+  .wave-shape {
+    width: 100%;
+    height: 60px;
+    display: block;
+    margin-top: -1px;
+  }
+  .sub-header-role {
+    text-align: right;
+    padding-right: 180px;
+    font-size: 16px;
+    font-weight: 800;
+    color: #1c2321;
+    margin-top: -15px;
+    margin-bottom: 25px;
+    text-transform: capitalize;
+  }
+  /* Section Badges */
+  .badge-sec-heading {
+    display: inline-block;
+    background: var(--primary);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    padding: 6px 16px;
+    border-radius: 2px;
+    margin-bottom: 14px;
+  }
+  /* Icon Circles */
+  .icon-circle {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: white;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+  .contact-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 10px;
+    color: var(--text-color);
+    margin-bottom: 12px;
+    font-weight: 600;
+  }
+  .body-content {
+    padding: 10px 40px 80px;
+  }
+  .exp-item {
+    margin-bottom: 18px;
+  }
+  .exp-title {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--dark-bg);
+  }
+  .exp-sub {
+    font-size: 9.5px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .exp-desc {
+    font-size: 9.5px;
+    line-height: 1.6;
+    color: #333333;
+  }
+  .bullet-list {
+    padding-left: 16px;
+    font-size: 9.5px;
+    line-height: 1.7;
+  }
+  /* Bottom Wave Footer */
+  .footer-wave {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 60px;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <!-- Header -->
+  <div class="header-container">
+    <h1 class="header-title-name"><span data-cv="prenom">{{ cv.prenom|default:'PRÉNOM' }}</span> <span data-cv="nom">{{ cv.nom|default:'NOM' }}</span></h1>
+    {% if cv.photo %}
+      <img src="{{ cv.photo.url }}" class="photo-frame-wave" alt="Photo de {{ cv.prenom }}">
+    {% else %}
+      <div class="photo-placeholder-wave"><i class="fa-solid fa-user"></i></div>
+    {% endif %}
+  </div>
+  
+  <!-- Wave SVG Divider -->
+  <svg class="wave-shape" viewBox="0 0 1440 120" preserveAspectRatio="none">
+    <path fill="#1c2321" d="M0,32L80,42.7C160,53,320,75,480,80C640,85,800,75,960,58.7C1120,43,1280,21,1360,10.7L1440,0L1440,0L1360,0C1280,0,1120,0,960,0C800,0,640,0,480,0C320,0,160,0,80,0L0,0Z"></path>
+    <path fill="{{ cv.couleur_principale|default:'#00a896' }}" opacity="0.6" d="M0,64L80,69.3C160,75,320,85,480,80C640,75,800,53,960,48C1120,43,1280,53,1360,58.7L1440,64L1440,0L1360,0C1280,0,1120,0,960,0C800,0,640,0,480,0C320,0,160,0,80,0L0,0Z"></path>
+  </svg>
+
+  <div class="sub-header-role" data-cv="poste">{{ cv.poste_recherche|default:'Titre du poste' }}</div>
+
+  <!-- Body Content -->
+  <div class="body-content">
+    <div class="row">
+      <!-- Left Column -->
+      <div class="col-4">
+        <!-- Contact -->
+        <div class="mb-4 ms-2">
+          {% if cv.telephone %}
+            <div class="contact-row"><div class="icon-circle"><i class="fa-solid fa-phone"></i></div><span data-cv="telephone">{{ cv.telephone }}</span></div>
+          {% endif %}
+          {% if cv.email %}
+            <div class="contact-row"><div class="icon-circle"><i class="fa-solid fa-envelope"></i></div><span data-cv="email">{{ cv.email }}</span></div>
+          {% endif %}
+          {% if cv.ville %}
+            <div class="contact-row"><div class="icon-circle"><i class="fa-solid fa-location-dot"></i></div><span data-cv="ville">{{ cv.ville }}{% if cv.adresse %}, {{ cv.adresse }}{% endif %}</span></div>
+          {% endif %}
+          {% if cv.linkedin %}
+            <div class="contact-row"><div class="icon-circle"><i class="fa-brands fa-linkedin"></i></div><span data-cv="linkedin">{{ cv.linkedin }}</span></div>
+          {% endif %}
+        </div>
+
+        <!-- Formations -->
+        {% for section in sections %}
+          {% if section.type_section == 'formation' and section.elements.all %}
+            <div class="mb-4 ms-2">
+              <div class="badge-sec-heading">FORMATION</div>
+              {% for el in section.elements.all %}
+                <div class="mb-3">
+                  <div style="font-size: 10.5px; font-weight: 700; color: var(--dark-bg);">{{ el.titre }}</div>
+                  <div style="font-size: 9px; color: var(--muted);">
+                    {% if el.sous_titre %}{{ el.sous_titre }}{% endif %}
+                    {% if el.lieu %} - {{ el.lieu }}{% endif %}
+                  </div>
+                  <div style="font-size: 8.5px; font-weight: 600; color: var(--primary);">
+                    {% if el.date_debut %}{{ el.date_debut|date:"Y" }} - {% if el.est_en_cours %}Présent{% else %}{{ el.date_fin|date:"Y" }}{% endif %}{% endif %}
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endfor %}
+
+        <!-- Compétences -->
+        {% if cv.competences.all %}
+        <div class="mb-4 ms-2">
+          <div class="badge-sec-heading">COMPÉTENCES</div>
+          <ul class="bullet-list">
+            {% for comp in cv.competences.all %}
+              <li>{{ comp.nom }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+
+        <!-- Langues -->
+        {% if cv.langues.all %}
+        <div class="mb-4 ms-2">
+          <div class="badge-sec-heading">LANGUES</div>
+          <ul class="bullet-list">
+            {% for lang in cv.langues.all %}
+              <li>{{ lang.nom }} ({{ lang.niveau }})</li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Right Column -->
+      <div class="col-8">
+        <!-- Profil -->
+        {% if cv.description %}
+        <div class="mb-4">
+          <div class="badge-sec-heading">PROFIL</div>
+          <p class="exp-desc" data-cv="description">{{ cv.description }}</p>
+        </div>
+        {% endif %}
+
+        <!-- Experiences -->
+        {% for section in sections %}
+          {% if section.type_section == 'experience' and section.elements.all %}
+            <div class="mb-4">
+              <div class="badge-sec-heading">EXPERIENCES</div>
+              {% for el in section.elements.all %}
+                <div class="exp-item">
+                  <div class="exp-title">{{ el.titre }}</div>
+                  <div class="exp-sub">
+                    {% if el.sous_titre %}<strong>{{ el.sous_titre }}</strong>{% endif %}
+                    {% if el.lieu %}, {{ el.lieu }}{% endif %}
+                    {% if el.date_debut %} - {{ el.date_debut|date:"m/Y" }} à {% if el.est_en_cours %}Présent{% else %}{{ el.date_fin|date:"m/Y" }}{% endif %}{% endif %}
+                  </div>
+                  {% if el.description %}
+                    <div class="exp-desc">{{ el.description|linebreaksbr }}</div>
+                  {% endif %}
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endfor %}
+
+        <!-- Centres d'intérêt -->
+        {% if cv.hobbies.all %}
+        <div class="mb-4">
+          <div class="badge-sec-heading">CENTRES D'INTÉRÊT</div>
+          <ul class="bullet-list">
+            {% for hob in cv.hobbies.all %}
+              <li>{% if hob.icone %}{{ hob.icone }} {% endif %}{{ hob.nom }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Wave Footer -->
+  <svg class="footer-wave" viewBox="0 0 1440 120" preserveAspectRatio="none">
+    <path fill="#1c2321" d="M0,64L120,74.7C240,85,480,107,720,101.3C960,96,1200,64,1320,48L1440,32L1440,120L1320,120C1200,120,960,120,720,120C480,120,240,120,120,120L0,120Z"></path>
+    <path fill="{{ cv.couleur_principale|default:'#00a896' }}" opacity="0.7" d="M0,32L120,42.7C240,53,480,75,720,74.7C960,75,1200,53,1320,42.7L1440,32L1440,120L1320,120C1200,120,960,120,720,120C480,120,240,120,120,120L0,120Z"></path>
+  </svg>
+</div>
+</body>
+</html>

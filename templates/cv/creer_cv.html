@@ -1,0 +1,408 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titre %}Créer un CV - CVPro{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-creer {
+        background: #f8f9fa;
+        min-height: 100vh;
+    }
+    
+    .header-creer {
+        background: white;
+        border-bottom: 1px solid #e8e8e8;
+        padding: 1rem 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .header-creer .logo {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: #2c3e50;
+        text-decoration: none;
+    }
+    
+    .header-creer .logo span {
+        color: #3498db;
+    }
+    
+    .etapes-progress {
+        display: flex;
+        gap: 2rem;
+        align-items: center;
+    }
+    
+    .etape-progress {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #999;
+        font-size: 0.9rem;
+    }
+    
+    .etape-progress.active {
+        color: #3498db;
+        font-weight: 600;
+    }
+    
+    .etape-num {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: #e0e0e0;
+        color: #999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        font-size: 0.85rem;
+    }
+    
+    .etape-progress.active .etape-num {
+        background: #3498db;
+        color: white;
+    }
+    
+    .container-creer {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 3rem 2rem;
+    }
+    
+    .titre-creer {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+    
+    .titre-creer h1 {
+        font-size: 2rem;
+        color: #2c3e50;
+        margin-bottom: 0.5rem;
+    }
+    
+    .titre-creer p {
+        color: #666;
+    }
+    
+    .grille-templates {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 2rem;
+    }
+    
+    .template-card {
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        transition: all 0.3s;
+        cursor: pointer;
+        border: 2px solid transparent;
+    }
+    
+    .template-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        border-color: #3498db;
+    }
+    
+    .template-card.selected {
+        border-color: #3498db;
+        box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+    }
+    
+    .template-preview {
+        height: 380px;
+        background: #f0f0f0;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .template-iframe-container {
+        width: 100%;
+        height: 100%;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .template-iframe-scale {
+        width: 794px;
+        height: 1123px;
+        transform: scale(0.35);
+        transform-origin: top left;
+        pointer-events: none;
+    }
+
+    .template-iframe-scale iframe {
+        width: 100%;
+        height: 100%;
+        border: none;
+    }
+    
+    .mini-cv {
+        background: white;
+        width: 100%;
+        height: 100%;
+        border-radius: 4px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        padding: 15px;
+        font-size: 7px;
+        line-height: 1.3;
+        overflow: hidden;
+    }
+    
+    .mini-cv-header {
+        text-align: center;
+        border-bottom: 2px solid #3498db;
+        padding-bottom: 8px;
+        margin-bottom: 10px;
+    }
+    
+    .mini-cv-nom {
+        font-size: 11px;
+        font-weight: bold;
+        color: #2c3e50;
+    }
+    
+    .mini-cv-poste {
+        font-size: 7px;
+        color: #666;
+    }
+    
+    .mini-cv-section {
+        margin-bottom: 6px;
+    }
+    
+    .mini-cv-section-titre {
+        font-size: 8px;
+        font-weight: bold;
+        color: #3498db;
+        border-bottom: 1px solid #3498db;
+        margin-bottom: 3px;
+        padding-bottom: 2px;
+    }
+    
+    .mini-cv-item {
+        margin-bottom: 3px;
+    }
+    
+    .template-info {
+        padding: 1.2rem;
+        text-align: center;
+    }
+    
+    .template-info h3 {
+        color: #2c3e50;
+        font-size: 1.1rem;
+        margin-bottom: 0.3rem;
+    }
+    
+    .template-info p {
+        color: #999;
+        font-size: 0.85rem;
+        margin-bottom: 1rem;
+    }
+    
+    .btn-choisir {
+        background: #3498db;
+        color: white;
+        border: none;
+        padding: 0.7rem 2rem;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 0.95rem;
+        transition: all 0.3s;
+        text-decoration: none;
+        display: inline-block;
+    }
+    
+    .btn-choisir:hover {
+        background: #2980b9;
+    }
+    
+    .btn-continuer {
+        display: block;
+        width: 100%;
+        max-width: 400px;
+        margin: 3rem auto 0;
+        background: #ff6f00;
+        color: white;
+        border: none;
+        padding: 1rem;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 1.1rem;
+        text-align: center;
+        text-decoration: none;
+    }
+    
+    .btn-continuer:hover {
+        background: #e65100;
+    }
+    
+    .btn-continuer:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+    }
+    
+    /* Formulaire infos */
+    .form-creer {
+        max-width: 600px;
+        margin: 0 auto;
+        background: white;
+        padding: 2rem;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 500;
+        color: #555;
+    }
+    
+    .form-group input,
+    .form-group textarea {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        font-size: 1rem;
+        transition: all 0.3s;
+    }
+    
+    .form-group input:focus,
+    .form-group textarea:focus {
+        outline: none;
+        border-color: #3498db;
+        box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+    }
+    
+    .form-group textarea {
+        min-height: 100px;
+        resize: vertical;
+    }
+    
+    .btn-submit {
+        width: 100%;
+        background: #3498db;
+        color: white;
+        border: none;
+        padding: 1rem;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 1rem;
+        transition: all 0.3s;
+    }
+    
+    .btn-submit:hover {
+        background: #2980b9;
+    }
+</style>
+{% endblock %}
+
+{% block contenu %}
+<div class="page-creer">
+    <div class="header-creer">
+        <a href="{% url 'cv:accueil' %}" class="logo">CV<span>Pro</span></a>
+        <div class="etapes-progress">
+            <div class="etape-progress active">
+                <span class="etape-num">1</span>
+                <span>Choisir un modèle</span>
+            </div>
+            <div class="etape-progress">
+                <span class="etape-num">2</span>
+                <span>Remplir le CV</span>
+            </div>
+            <div class="etape-progress">
+                <span class="etape-num">3</span>
+                <span>Télécharger</span>
+            </div>
+        </div>
+        <a href="{% url 'cv:accueil' %}" style="color: #666; text-decoration: none;">✕</a>
+    </div>
+    
+    <div class="container-creer">
+        <div class="titre-creer">
+            <h1>Choisissez votre modèle de CV</h1>
+            <p>Sélectionnez le design qui vous correspond</p>
+        </div>
+        
+        <form method="post" id="form-creer">
+            {% csrf_token %}
+            
+            <div class="grille-templates">
+                {% for template in templates %}
+                <div class="template-card" onclick="selectTemplate(this, '{{ template.slug }}')">
+                    <div class="template-preview">
+                        <div class="template-iframe-container">
+                            <div class="template-iframe-scale">
+                                <iframe src="{% url 'cv:preview_template' template.slug %}" loading="lazy" scrolling="no" sandbox="allow-same-origin"></iframe>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="template-info">
+                        <h3>{{ template.nom }}</h3>
+                        <p>{{ template.description }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <input type="hidden" name="template" id="template-selected" value="{{ template_slug|default:'classique' }}">
+            
+            <div class="form-creer" style="margin-top: 2rem;">
+                <div class="form-group">
+                    <label for="titre">Titre du CV *</label>
+                    <input type="text" id="titre" name="titre" required placeholder="Ex: CV Développeur Web">
+                </div>
+                
+                <div class="form-group">
+                    <label for="poste_recherche">Poste recherché</label>
+                    <input type="text" id="poste_recherche" name="poste_recherche" placeholder="Ex: Développeur Full Stack">
+                </div>
+                
+                <div class="form-group">
+                    <label for="description">Description personnelle</label>
+                    <textarea id="description" name="description" placeholder="Présentez-vous en quelques lignes..."></textarea>
+                </div>
+                
+                <button type="submit" class="btn-submit">Créer mon CV et continuer →</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function selectTemplate(card, slug) {
+        // Retirer la sélection de tous les cards
+        document.querySelectorAll('.template-card').forEach(c => c.classList.remove('selected'));
+        // Ajouter la sélection au card cliqué
+        card.classList.add('selected');
+        // Mettre à jour le champ caché
+        document.getElementById('template-selected').value = slug;
+    }
+    
+    // Sélectionner le premier par défaut
+    document.addEventListener('DOMContentLoaded', function() {
+        const firstCard = document.querySelector('.template-card');
+        if (firstCard) {
+            firstCard.classList.add('selected');
+        }
+    });
+</script>
+{% endblock %}

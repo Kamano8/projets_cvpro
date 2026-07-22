@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block titre %}{{ titre }}{% endblock %}
+
+{% block contenu %}
+<div class="page-header">
+    <h1>{{ titre }}</h1>
+    <p>Choisissez un template pour votre CV</p>
+</div>
+
+{% if templates %}
+    <div class="card-grid">
+        {% for template in templates %}
+            <div class="card" style="text-align: center;">
+                <h3 style="color: #667eea; margin-bottom: 0.5rem;">{{ template.nom }}</h3>
+                <p style="color: #666; font-size: 0.9rem; margin-bottom: 1rem;">{{ template.get_categorie_display }}</p>
+                {% if template.est_premium %}
+                    <span class="btn btn-secondary" style="font-size: 0.8rem;">Premium</span>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card" style="text-align: center;">
+        <p>Aucun template disponible pour le moment.</p>
+    </div>
+{% endif %}
+{% endblock %}

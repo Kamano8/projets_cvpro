@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        :root {
+            --couleur-principale: {{ couleur_principale|default:'#6b4c7a' }};
+            --couleur-secondaire: {{ couleur_secondaire|default:'#5a3f68' }};
+            --police: {{ police|default:'Lato' }};
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: var(--police), sans-serif;
+            line-height: {{ hauteur_ligne|default:'1.4' }};
+            color: #333;
+            background: white;
+        }
+        
+        .cv-container {
+            width: 210mm;
+            min-height: 297mm;
+            margin: 0 auto;
+            background: white;
+            position: relative;
+        }
+        
+        /* Circular header design */
+        .cv-header {
+            position: relative;
+            padding: 50px 40px 30px;
+            text-align: center;
+            overflow: hidden;
+        }
+        
+        .cv-header::before {
+            content: '';
+            position: absolute;
+            top: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 400px;
+            height: 400px;
+            background: var(--couleur-principale);
+            border-radius: 50%;
+            z-index: 0;
+        }
+        
+        .cv-photo {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            border: 5px solid white;
+            object-fit: cover;
+            margin: 0 auto 15px;
+            display: block;
+            position: relative;
+            z-index: 1;
+            background: #ddd;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .cv-nom {
+            font-size: 30px;
+            font-weight: bold;
+            color: white;
+            position: relative;
+            z-index: 1;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .cv-poste {
+            font-size: 16px;
+            color: rgba(255,255,255,0.9);
+            position: relative;
+            z-index: 1;
+            margin-top: 5px;
+        }
+        
+        /* Contact */
+        .cv-contact {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            padding: 20px;
+            background: #f8f9fa;
+            margin: 20px 40px;
+            border-radius: 50px;
+        }
+        
+        .cv-contact-item {
+            font-size: 13px;
+            color: #555;
+        }
+        
+        /* Content */
+        .cv-content {
+            padding: 20px 40px;
+        }
+        
+        .cv-section {
+            margin-bottom: {{ espacement_sections|default:'20px' }};
+        }
+        
+        .cv-section-titre {
+            font-size: 16px;
+            font-weight: bold;
+            color: var(--couleur-principale);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            text-align: center;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        .cv-section-titre::after {
+            content: '';
+            display: block;
+            width: 50px;
+            height: 3px;
+            background: var(--couleur-principale);
+            margin: 10px auto 0;
+            border-radius: 2px;
+        }
+        
+        .cv-item {
+            margin-bottom: {{ espacement_paragraphes|default:'15px' }};
+            text-align: center;
+            padding: 0 20px;
+        }
+        
+        .cv-item-titre {
+            font-weight: bold;
+            color: #2c3e50;
+            font-size: 15px;
+            margin-bottom: 5px;
+        }
+        
+        .cv-item-sous-titre {
+            color: var(--couleur-principale);
+            font-size: 13px;
+            margin-bottom: 3px;
+        }
+        
+        .cv-item-date {
+            color: #999;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+        
+        .cv-item-description {
+            color: #555;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        
+        /* Two columns */
+        .cv-columns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 20px;
+        }
+        
+        .cv-skill-circle {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        
+        .cv-skill-nom {
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="cv-container">
+        <div class="cv-header">
+            {% if photo %}
+            <img src="{{ photo }}" alt="Photo" class="cv-photo">
+            {% endif %}
+            <div class="cv-nom">{{ prenom|default:'' }} {{ nom|default:'' }}</div>
+            <div class="cv-poste">{{ poste_recherche|default:'Poste recherché' }}</div>
+        </div>
+        
+        <div class="cv-contact">
+            {% if email %}
+            <div class="cv-contact-item">✉️ {{ email }}</div>
+            {% endif %}
+            {% if telephone %}
+            <div class="cv-contact-item">📞 {{ telephone }}</div>
+            {% endif %}
+            {% if adresse %}
+            <div class="cv-contact-item">📍 {{ adresse }}</div>
+            {% endif %}
+        </div>
+        
+        <div class="cv-content">
+            {% if description %}
+            <div class="cv-section">
+                <div class="cv-section-titre">Profil</div>
+                <div class="cv-item-description">{{ description|linebreaksbr }}</div>
+            </div>
+            {% endif %}
+            
+            {% if experiences %}
+            <div class="cv-section">
+                <div class="cv-section-titre">Expérience</div>
+                {% for exp in experiences %}
+                <div class="cv-item">
+                    <div class="cv-item-titre">{{ exp.titre }}</div>
+                    <div class="cv-item-sous-titre">{{ exp.sous_titre }}</div>
+                    <div class="cv-item-date">
+                        {% if exp.date_debut %}{{ exp.date_debut|date:"Y" }}{% endif %}
+                        {% if exp.est_en_cours %} - Présent{% elif exp.date_fin %} - {{ exp.date_fin|date:"Y" }}{% endif %}
+                    </div>
+                    <div class="cv-item-description">{{ exp.description|linebreaksbr }}</div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            
+            {% if formations %}
+            <div class="cv-section">
+                <div class="cv-section-titre">Formation</div>
+                {% for form in formations %}
+                <div class="cv-item">
+                    <div class="cv-item-titre">{{ form.titre }}</div>
+                    <div class="cv-item-sous-titre">{{ form.sous_titre }}</div>
+                    <div class="cv-item-date">
+                        {% if form.date_debut %}{{ form.date_debut|date:"Y" }}{% endif %}
+                        {% if form.date_fin %} - {{ form.date_fin|date:"Y" }}{% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            
+            <div class="cv-columns">
+                {% if competences %}
+                <div class="cv-section">
+                    <div class="cv-section-titre">Compétences</div>
+                    {% for comp in competences %}
+                    <div class="cv-skill-circle">
+                        <div class="cv-skill-nom">{{ comp.nom|default:comp }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                
+                {% if langues %}
+                <div class="cv-section">
+                    <div class="cv-section-titre">Langues</div>
+                    {% for lang in langues %}
+                    <div class="cv-skill-circle">
+                        <div class="cv-skill-nom">{{ lang.nom }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</body>
+</html>

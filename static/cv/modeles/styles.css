@@ -1,0 +1,256 @@
+/* ===== STYLES DE BASE POUR TOUS LES TEMPLATES ===== */
+.cv-template {
+    font-family: var(--cv-police, Arial), sans-serif;
+    color: #333;
+    line-height: 1.4;
+    width: 100%;
+    min-height: 100%;
+}
+
+.cv-template h1 {
+    color: var(--cv-color, #395a86);
+    margin: 0;
+}
+
+.cv-template h2 {
+    color: var(--cv-color, #395a86);
+    border-bottom: 2px solid var(--cv-color, #395a86);
+    padding-bottom: 0.3rem;
+    margin-bottom: 0.75rem;
+    font-size: 12pt;
+    text-transform: uppercase;
+}
+
+.cv-section {
+    margin-bottom: 1rem;
+}
+
+.cv-item {
+    margin-bottom: 0.6rem;
+}
+
+.cv-item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+}
+
+.cv-dates {
+    color: #666;
+    font-size: 9pt;
+}
+
+.cv-item-subtitle {
+    color: #555;
+    font-size: 10pt;
+}
+
+.cv-item-lieu {
+    color: #999;
+    font-size: 9pt;
+}
+
+.cv-contact {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    color: #666;
+    font-size: 9pt;
+}
+
+.cv-photo-placeholder {
+    width: 80px;
+    height: 80px;
+    background: #f0f0f0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: #ccc;
+}
+
+/* ===== TEMPLATE CLASSIQUE ===== */
+.cv-template.classique .cv-header {
+    text-align: center;
+    border-bottom: 3px solid var(--cv-color, #395a86);
+    padding-bottom: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.cv-template.classique .cv-header h1 {
+    font-size: 22pt;
+}
+
+.cv-template.classique .cv-poste {
+    font-size: 12pt;
+    color: #666;
+    margin: 0.5rem 0;
+}
+
+/* ===== TEMPLATE MODERNE ===== */
+.cv-template.moderne {
+    display: grid;
+    grid-template-columns: 250px 1fr;
+    gap: 0;
+    min-height: 100%;
+}
+
+.cv-template.moderne .cv-sidebar {
+    background: var(--cv-color, #395a86);
+    color: white;
+    padding: 2rem;
+    text-align: center;
+}
+
+.cv-template.moderne .cv-sidebar h1 {
+    color: white;
+    font-size: 18pt;
+    margin-top: 1rem;
+}
+
+.cv-template.moderne .cv-sidebar .cv-poste {
+    color: rgba(255,255,255,0.8);
+}
+
+.cv-template.moderne .cv-photo-placeholder {
+    background: rgba(255,255,255,0.2);
+    color: rgba(255,255,255,0.5);
+    margin: 0 auto;
+}
+
+.cv-template.moderne .cv-contact-sidebar {
+    margin-top: 2rem;
+    text-align: left;
+    font-size: 9pt;
+    line-height: 2;
+}
+
+.cv-template.moderne .cv-main {
+    padding: 2rem;
+}
+
+.cv-template.moderne h2 {
+    color: var(--cv-color, #395a86);
+}
+
+/* ===== TEMPLATE CIRCULAIRE ===== */
+.cv-template.circulaire .cv-header-circ {
+    position: relative;
+    padding: 2rem;
+    text-align: center;
+    overflow: hidden;
+}
+
+.cv-template.circulaire .cv-circles {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 0;
+}
+
+.cv-template.circulaire .cv-circle {
+    position: absolute;
+    border-radius: 50%;
+    background: var(--cv-color, #395a86);
+    opacity: 0.1;
+}
+
+.cv-template.circulaire .cv-circle-1 {
+    width: 300px;
+    height: 300px;
+    top: -100px;
+    right: -50px;
+}
+
+.cv-template.circulaire .cv-circle-2 {
+    width: 200px;
+    height: 200px;
+    bottom: -50px;
+    left: -50px;
+    background: var(--cv-color, #395a86);
+    opacity: 0.05;
+}
+
+.cv-template.circulaire .cv-header-content {
+    position: relative;
+    z-index: 1;
+}
+
+.cv-template.circulaire .cv-header-content h1 {
+    font-size: 24pt;
+}
+
+.cv-template.circulaire .cv-body-circ {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 2rem;
+    padding: 0 2rem 2rem;
+}
+
+.cv-template.circulaire .cv-photo-circ {
+    position: relative;
+    width: 120px;
+    height: 120px;
+    margin: 0 auto 1rem;
+}
+
+.cv-template.circulaire .cv-photo-ring {
+    position: absolute;
+    top: -10px;
+    left: -10px;
+    right: -10px;
+    bottom: -10px;
+    border: 3px solid var(--cv-color, #395a86);
+    border-radius: 50%;
+}
+
+.cv-template.circulaire .cv-photo-placeholder {
+    width: 100%;
+    height: 100%;
+}
+
+/* ===== TEMPLATE ÉLÉGANT ===== */
+.cv-template.elegant .cv-top-bar {
+    height: 8px;
+    background: var(--cv-color, #395a86);
+}
+
+.cv-template.elegant .cv-header-inner {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    padding: 2rem;
+}
+
+.cv-template.elegant .cv-photo-elegant {
+    flex-shrink: 0;
+}
+
+.cv-template.elegant .cv-photo-elegant .cv-photo-placeholder {
+    width: 100px;
+    height: 100px;
+}
+
+.cv-template.elegant .cv-header-text h1 {
+    font-size: 22pt;
+}
+
+.cv-template.elegant .cv-contact-elegant {
+    display: flex;
+    gap: 1rem;
+    color: #666;
+    font-size: 9pt;
+    margin-top: 0.5rem;
+}
+
+.cv-template.elegant .cv-body-elegant {
+    padding: 0 2rem 2rem;
+}
+
+.cv-template.elegant .cv-item-row {
+    display: flex;
+    justify-content: space-between;
+}

@@ -1,0 +1,39 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <link rel="stylesheet" href="{% static 'cv/modeles/styles.css' %}">
+    <style>
+        body { margin: 0; padding: 0; }
+    </style>
+</head>
+<body>
+    {% if cv.template %}
+        {% include cv.template.fichier_template with 
+            prenom=user.first_name 
+            nom=user.last_name 
+            poste=cv.poste_recherche 
+            email=user.email 
+            telephone=user.utilisateur.telephone 
+            adresse=user.utilisateur.adresse 
+            description=cv.description 
+            sections=cv.sections.all 
+            couleur=cv.couleur_principale 
+            police=cv.police 
+        %}
+    {% else %}
+        {% include 'cv/modeles/classique.html' with 
+            prenom=user.first_name 
+            nom=user.last_name 
+            poste=cv.poste_recherche 
+            email=user.email 
+            telephone=user.utilisateur.telephone 
+            adresse=user.utilisateur.adresse 
+            description=cv.description 
+            sections=cv.sections.all 
+            couleur=cv.couleur_principale 
+            police=cv.police 
+        %}
+    {% endif %}
+</body>
+</html>

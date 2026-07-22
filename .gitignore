@@ -1,0 +1,10 @@
+env_cvpro/
+venv/
+.venv/
+db.sqlite3
+node_modules/
+*.exe
+.eucode/
+scratch/
+mes_commandes_githbash.txt
+mon_projet*.txt

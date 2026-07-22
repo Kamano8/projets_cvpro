@@ -1,0 +1,301 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CV — {{ cv.prenom|default:'Prénom' }} {{ cv.nom|default:'Nom' }}</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: {{ cv.couleur_principale|default:'#007A87' }};
+    --teal-dark: #005F69;
+    --text-dark: #1F2937;
+    --muted: #6B7280;
+    --border: #E5E7EB;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    background: #D1D5DB;
+    font-family: 'Open Sans', sans-serif;
+    color: var(--text-dark);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto;
+    background: #ffffff;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+  }
+  .sidebar-teal {
+    background-color: var(--primary);
+    color: #ffffff;
+    min-height: 297mm;
+    padding-bottom: 30px;
+  }
+  .photo-box {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+  }
+  .photo-box-placeholder {
+    width: 100%;
+    height: 220px;
+    background: var(--teal-dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 60px;
+    color: white;
+  }
+  .side-padding {
+    padding: 25px 22px;
+  }
+  .sidebar-heading {
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #ffffff;
+    border-bottom: 1.5px solid rgba(255,255,255,0.4);
+    padding-bottom: 5px;
+    margin-bottom: 14px;
+  }
+  .contact-teal {
+    font-size: 10px;
+    color: #ffffff;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .contact-teal i {
+    font-size: 12px;
+    width: 16px;
+  }
+  .profil-teal-text {
+    font-size: 9.5px;
+    line-height: 1.7;
+    color: rgba(255,255,255,0.95);
+  }
+  .list-teal {
+    padding-left: 16px;
+    font-size: 9.5px;
+    line-height: 1.8;
+    color: #ffffff;
+  }
+  .main-padding {
+    padding: 35px 35px 35px 30px;
+  }
+  .header-name-teal {
+    font-size: 34px;
+    font-weight: 800;
+    color: var(--primary);
+    line-height: 1.1;
+    margin-bottom: 4px;
+  }
+  .header-role-teal {
+    font-size: 18px;
+    font-weight: 800;
+    color: #111827;
+    margin-bottom: 12px;
+  }
+  .header-rule {
+    height: 4px;
+    background: #111827;
+    margin-bottom: 28px;
+  }
+  .sec-main-heading {
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: #111827;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+  }
+  .item-row {
+    margin-bottom: 18px;
+  }
+  .item-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #111827;
+  }
+  .item-date {
+    font-size: 9.5px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .item-sub {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 4px;
+  }
+  .item-bullets {
+    font-size: 9.5px;
+    color: #374151;
+    line-height: 1.6;
+    padding-left: 16px;
+    margin-bottom: 0;
+  }
+  .lang-bar-bg {
+    height: 6px;
+    background: #E5E7EB;
+    border-radius: 3px;
+    overflow: hidden;
+    margin-top: 4px;
+  }
+  .lang-bar-fill {
+    height: 100%;
+    background: var(--primary);
+    border-radius: 3px;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="row g-0 min-vh-100">
+    <!-- Left Teal Sidebar -->
+    <div class="col-4 sidebar-teal">
+      {% if cv.photo %}
+        <img src="{{ cv.photo.url }}" class="photo-box" alt="Photo de {{ cv.prenom }}">
+      {% else %}
+        <div class="photo-box-placeholder"><i class="fa-solid fa-user"></i></div>
+      {% endif %}
+
+      <div class="side-padding">
+        <!-- Coordonnées -->
+        <div class="mb-4">
+          <div class="sidebar-heading">COORDONNÉES</div>
+          {% if cv.ville %}<div class="contact-teal"><i class="fa-solid fa-location-dot"></i><span data-cv="ville">{{ cv.ville }}{% if cv.adresse %}, {{ cv.adresse }}{% endif %}</span></div>{% endif %}
+          {% if cv.telephone %}<div class="contact-teal"><i class="fa-solid fa-phone"></i><span data-cv="telephone">{{ cv.telephone }}</span></div>{% endif %}
+          {% if cv.email %}<div class="contact-teal"><i class="fa-solid fa-envelope"></i><span data-cv="email">{{ cv.email }}</span></div>{% endif %}
+          {% if cv.linkedin %}<div class="contact-teal"><i class="fa-brands fa-linkedin"></i><span data-cv="linkedin">{{ cv.linkedin }}</span></div>{% endif %}
+        </div>
+
+        <!-- Profil -->
+        {% if cv.description %}
+        <div class="mb-4">
+          <div class="sidebar-heading">PROFIL</div>
+          <p class="profil-teal-text" data-cv="description">{{ cv.description }}</p>
+        </div>
+        {% endif %}
+
+        <!-- Compétences -->
+        {% if cv.competences.all %}
+        <div class="mb-4">
+          <div class="sidebar-heading">COMPÉTENCES</div>
+          <ul class="list-teal">
+            {% for comp in cv.competences.all %}
+              <li>{{ comp.nom }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Right Main Column -->
+    <div class="col-8 main-padding">
+      <!-- Header -->
+      <h1 class="header-name-teal"><span data-cv="prenom">{{ cv.prenom|default:'Marie' }}</span> <span data-cv="nom">{{ cv.nom|default:'Martin' }}</span></h1>
+      <div class="header-role-teal" data-cv="poste">{{ cv.poste_recherche|default:'Contrôleuse de gestion' }}</div>
+      <div class="header-rule"></div>
+
+      <!-- Experience -->
+      {% for section in sections %}
+        {% if section.type_section == 'experience' and section.elements.all %}
+          <div class="mb-4">
+            <div class="sec-main-heading">EXPÉRIENCE</div>
+            <hr style="margin-top:-6px; margin-bottom:14px; border-top: 1px solid #111827;">
+            {% for el in section.elements.all %}
+              <div class="item-row">
+                <div class="d-flex justify-content-between align-items-baseline">
+                  <div class="item-title">{{ el.titre }}</div>
+                  <div class="item-date">
+                    {% if el.date_debut %}{{ el.date_debut|date:"m/Y" }} – {% if el.est_en_cours %}Actuel{% else %}{{ el.date_fin|date:"m/Y" }}{% endif %}{% endif %}
+                  </div>
+                </div>
+                <div class="item-sub">
+                  {% if el.sous_titre %}{{ el.sous_titre }}{% endif %}
+                  {% if el.lieu %} - {{ el.lieu }}{% endif %}
+                </div>
+                {% if el.description %}
+                  <div class="item-bullets">{{ el.description|linebreaksbr }}</div>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endfor %}
+
+      <!-- Formation -->
+      {% for section in sections %}
+        {% if section.type_section == 'formation' and section.elements.all %}
+          <div class="mb-4">
+            <div class="sec-main-heading">FORMATION</div>
+            <hr style="margin-top:-6px; margin-bottom:14px; border-top: 1px solid #111827;">
+            {% for el in section.elements.all %}
+              <div class="item-row">
+                <div class="d-flex justify-content-between align-items-baseline">
+                  <div class="item-title">{{ el.titre }}</div>
+                  <div class="item-date">
+                    {% if el.date_debut %}{{ el.date_debut|date:"m/Y" }} – {% if el.est_en_cours %}Actuel{% else %}{{ el.date_fin|date:"m/Y" }}{% endif %}{% endif %}
+                  </div>
+                </div>
+                <div class="item-sub">
+                  {% if el.sous_titre %}{{ el.sous_titre }}{% endif %}
+                  {% if el.lieu %} - {{ el.lieu }}{% endif %}
+                </div>
+                {% if el.description %}
+                  <div class="item-bullets">{{ el.description|linebreaksbr }}</div>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endfor %}
+
+      <!-- Langues -->
+      {% if cv.langues.all %}
+      <div class="mb-4">
+        <div class="sec-main-heading">LANGUES</div>
+        <hr style="margin-top:-6px; margin-bottom:14px; border-top: 1px solid #111827;">
+        <div class="row">
+          {% for lang in cv.langues.all %}
+            <div class="col-6 mb-2">
+              <div class="d-flex justify-content-between align-items-center" style="font-size: 10px; font-weight:700;">
+                <span>{{ lang.nom }}</span>
+                <span style="color:var(--muted); font-size:9px;">{{ lang.niveau }}</span>
+              </div>
+              <div class="lang-bar-bg">
+                <div class="lang-bar-fill" style="width: 80%;"></div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Centres d'intérêt -->
+      {% if cv.hobbies.all %}
+      <div class="mb-4">
+        <div class="sec-main-heading">CENTRES D'INTÉRÊT</div>
+        <hr style="margin-top:-6px; margin-bottom:14px; border-top: 1px solid #111827;">
+        <ul class="item-bullets">
+          {% for hob in cv.hobbies.all %}
+            <li>{% if hob.icone %}{{ hob.icone }} {% endif %}{{ hob.nom }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+</body>
+</html>
