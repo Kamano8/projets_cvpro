@@ -8,3 +8,6 @@ node_modules/
 scratch/
 mes_commandes_githbash.txt
 mon_projet*.txt
+__pycache__/
+*.pyc
+.kimi-memory/
