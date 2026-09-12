@@ -1,0 +1,479 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titre %}{{ formation.nom }} - Détails{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+    body { font-family: 'Inter', sans-serif; background: #F6F7FA; }
+    
+    .page-header {
+        background: #14213D;
+        color: white;
+        padding: 20px 40px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .page-header h2 { font-size: 1.2rem; font-weight: 600; }
+    .page-header a { color: rgba(255,255,255,0.7); text-decoration: none; font-size: 0.9rem; transition: color 0.2s; }
+    .page-header a:hover { color: white; }
+    
+    .page-body { max-width: 1100px; margin: 40px auto; padding: 0 20px; }
+    
+    .step-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; margin-bottom: 25px; }
+    
+    .card {
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 1px 5px rgba(0,0,0,0.08);
+    }
+    .card-header {
+        padding: 15px 20px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        border-bottom: 1px solid #F3F4F6;
+    }
+    .step-badge {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: #4F46E5;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.8rem;
+        font-weight: 700;
+    }
+    .card-title { font-weight: 600; color: #111827; font-size: 1rem; }
+    .card-body { padding: 20px; }
+    
+    /* Template Card */
+    .template-preview {
+        background: #F9FAFB;
+        border-radius: 8px;
+        padding: 15px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 15px;
+    }
+    .template-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        flex-shrink: 0;
+    }
+    .template-icon.classique { background: #EEF2FF; }
+    .template-icon.elegant { background: #FDF4FF; }
+    .template-icon.moderne { background: #F0FDF4; }
+    .template-icon.personnalise { background: #FFF7ED; }
+    
+    .template-info h4 { font-weight: 600; color: #1F2937; margin-bottom: 4px; font-size: 0.95rem; }
+    .template-info p { font-size: 0.8rem; color: #6B7280; }
+    
+    .btn { 
+        display: inline-flex; 
+        align-items: center; 
+        gap: 8px; 
+        padding: 9px 16px; 
+        border-radius: 7px; 
+        font-size: 0.85rem; 
+        font-weight: 600; 
+        text-decoration: none; 
+        cursor: pointer; 
+        border: none; 
+        transition: all 0.2s; 
+    }
+    .btn-primary { background: #4F46E5; color: white; }
+    .btn-primary:hover { background: #4338CA; }
+    .btn-secondary { background: #F3F4F6; color: #374151; }
+    .btn-secondary:hover { background: #E5E7EB; }
+    .btn-success { background: #059669; color: white; }
+    .btn-success:hover { background: #047857; }
+    .btn-danger { background: #DC2626; color: white; }
+    .btn-danger:hover { background: #B91C1C; }
+    .btn-outline { background: white; color: #4F46E5; border: 1px solid #4F46E5; }
+    .btn-outline:hover { background: #EEF2FF; }
+    
+    .btn-group { display: flex; gap: 10px; flex-wrap: wrap; }
+    
+    /* Import section */
+    .import-info { 
+        background: #F0F9FF; 
+        border: 1px solid #BAE6FD; 
+        border-radius: 8px; 
+        padding: 12px 15px; 
+        font-size: 0.85rem; 
+        color: #0369A1; 
+        display: flex; 
+        align-items: flex-start; 
+        gap: 10px; 
+        margin-bottom: 15px; 
+    }
+    .import-info i { margin-top: 2px; flex-shrink: 0; }
+    
+    /* Table */
+    .diplomes-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    .diplomes-table th { 
+        text-align: left; 
+        padding: 10px 12px; 
+        color: #6B7280; 
+        font-size: 0.75rem; 
+        text-transform: uppercase; 
+        letter-spacing: 0.5px; 
+        border-bottom: 1px solid #E5E7EB; 
+    }
+    .diplomes-table td { padding: 12px; border-bottom: 1px solid #F3F4F6; color: #374151; }
+    .diplomes-table tr:hover td { background: #F9FAFB; }
+    .badge-pdf { 
+        display: inline-flex; 
+        align-items: center; 
+        gap: 5px; 
+        background: #DCFCE7; 
+        color: #16A34A; 
+        padding: 3px 8px; 
+        border-radius: 4px; 
+        font-size: 0.75rem; 
+        font-weight: 600; 
+        text-decoration: none; 
+    }
+    .empty-state { text-align: center; padding: 40px; color: #9CA3AF; }
+    .empty-state i { font-size: 2.5rem; margin-bottom: 10px; display: block; }
+
+    /* Modal PDF Viewer */
+    .pdf-modal-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(10, 10, 20, 0.82);
+        backdrop-filter: blur(6px);
+        z-index: 9999;
+        align-items: center;
+        justify-content: center;
+        animation: fadeInOverlay 0.2s ease;
+    }
+    .pdf-modal-overlay.active { display: flex; }
+    @keyframes fadeInOverlay {
+        from { opacity: 0; } to { opacity: 1; }
+    }
+    .pdf-modal {
+        background: #1a1a2e;
+        border-radius: 16px;
+        width: 92vw;
+        max-width: 960px;
+        height: 88vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        box-shadow: 0 25px 80px rgba(0,0,0,0.6);
+        animation: slideUpModal 0.25s ease;
+    }
+    @keyframes slideUpModal {
+        from { transform: translateY(30px); opacity: 0; }
+        to   { transform: translateY(0);    opacity: 1; }
+    }
+    .pdf-modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 20px;
+        background: #16213e;
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+        flex-shrink: 0;
+    }
+    .pdf-modal-title {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: #e2e8f0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .pdf-modal-title i { color: #f87171; }
+    .pdf-modal-actions { display: flex; align-items: center; gap: 10px; }
+    .pdf-modal-actions a {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 14px;
+        border-radius: 7px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        text-decoration: none;
+        background: #4F46E5;
+        color: white;
+        transition: background 0.2s;
+    }
+    .pdf-modal-actions a:hover { background: #4338CA; }
+    .pdf-modal-close {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        border: none;
+        background: rgba(255,255,255,0.08);
+        color: #94a3b8;
+        font-size: 1.1rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background 0.2s, color 0.2s;
+    }
+    .pdf-modal-close:hover { background: rgba(255,255,255,0.15); color: white; }
+    .pdf-modal-body { flex: 1; overflow: hidden; }
+    .pdf-modal-body iframe {
+        width: 100%;
+        height: 100%;
+        border: none;
+        background: #f8f8f8;
+    }
+    .btn-voir-certificat {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        background: #DCFCE7;
+        color: #16A34A;
+        padding: 3px 8px;
+        border-radius: 4px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-decoration: none;
+        border: none;
+        cursor: pointer;
+        transition: background 0.15s;
+    }
+    .btn-voir-certificat:hover { background: #BBF7D0; }
+</style>
+{% endblock %}
+
+{% block contenu %}
+<!-- En-tête -->
+<div class="page-header">
+    <a href="{% url 'certificats:liste_formations' %}"><i class="fa-solid fa-arrow-left"></i> Mes Formations</a>
+    <h2><i class="fa-solid fa-graduation-cap" style="margin-right: 8px;"></i>{{ formation.nom }}</h2>
+    <span style="font-size: 0.8rem; background: rgba(255,255,255,0.1); padding: 4px 12px; border-radius: 20px;">
+        {% if formation.date_session %}{{ formation.date_session|date:"d/m/Y" }}{% else %}Date à définir{% endif %}
+    </span>
+</div>
+
+<div class="page-body">
+    <div class="step-grid">
+        <!-- ÉTAPE 1 : Template -->
+        <div class="card">
+            <div class="card-header">
+                <div class="step-badge">1</div>
+                <span class="card-title">Design du Certificat</span>
+            </div>
+            <div class="card-body">
+                <div class="template-preview">
+                    <div class="template-icon {{ template.nom_modele_html }}">
+                        {% if template.nom_modele_html == 'classique' %}📜
+                        {% elif template.nom_modele_html == 'elegant' %}💎
+                        {% elif template.nom_modele_html == 'moderne' %}⚡
+                        {% else %}🎨{% endif %}
+                    </div>
+                    <div class="template-info">
+                        <h4>Modèle : {{ template.get_nom_modele_html_display|default:template.nom_modele_html|capfirst }}</h4>
+                        <p>{{ template.get_mode_display }}</p>
+                    </div>
+                </div>
+                <div class="btn-group">
+                    <a href="{% url 'certificats:galerie_templates' formation.id %}" class="btn btn-secondary">
+                        <i class="fa-solid fa-grid-2"></i> Changer de modèle
+                    </a>
+                    <a href="{% url 'certificats:editeur_certificat' formation.id %}" class="btn btn-primary">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Personnaliser
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- ÉTAPE 2 : Import Étudiants -->
+        <div class="card">
+            <div class="card-header">
+                <div class="step-badge">2</div>
+                <span class="card-title">Import Étudiants & Génération</span>
+            </div>
+            <div class="card-body">
+                <div class="import-info">
+                    <i class="fa-solid fa-circle-info"></i>
+                    <span>Uploadez un fichier Excel avec les colonnes <strong>Prénom, Nom, Email</strong> (ligne 1 = en-tête).</span>
+                </div>
+                <form method="POST" enctype="multipart/form-data" action="{% url 'certificats:api_generer_masse' formation.id %}" id="form-import">
+                    {% csrf_token %}
+                    <input type="file" name="fichier_excel" id="fichier-excel-input" accept=".xlsx" required 
+                           style="display: block; margin-bottom: 12px; width: 100%; padding: 8px; border: 1px dashed #D1D5DB; border-radius: 8px; font-size: 0.85rem;">
+                    <button type="submit" class="btn btn-success" id="btn-generer" style="width: 100%; justify-content: center;">
+                        <i class="fa-solid fa-bolt"></i> Importer et Générer les Certificats
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ÉTAPE 3 : Certificats générés -->
+    <div class="card">
+        <div class="card-header">
+            <div class="step-badge">3</div>
+            <span class="card-title">Certificats Générés</span>
+            <span style="margin-left: auto; font-size: 0.85rem; color: #6B7280;">{{ diplomes.count }} certificat{% if diplomes.count != 1 %}s{% endif %}</span>
+            {% if diplomes.count > 0 %}
+            <div class="btn-group" style="margin-left: 15px;">
+                <a href="{% url 'certificats:regenerer_pdfs' formation.id %}" class="btn btn-secondary" style="font-size: 0.8rem; padding: 6px 12px;" title="Régénérer tous les PDFs avec le design actuel">
+                    <i class="fa-solid fa-arrows-rotate"></i> Régénérer PDFs
+                </a>
+                <a href="{% url 'certificats:envoyer_certificats_email' formation.id %}" class="btn btn-secondary" style="font-size: 0.8rem; padding: 6px 12px; background: #EEF2FF; color: #4F46E5; border-color: #E0E7FF;" title="Envoyer par Email aux étudiants">
+                    <i class="fa-solid fa-envelope"></i> Envoyer Emails
+                </a>
+                <a href="{% url 'certificats:telecharger_zip' formation.id %}" class="btn btn-secondary" style="font-size: 0.8rem; padding: 6px 12px;">
+                    <i class="fa-solid fa-file-zipper"></i> ZIP
+                </a>
+                <a href="{% url 'certificats:telecharger_pdf_fusionne' formation.id %}" class="btn btn-secondary" style="font-size: 0.8rem; padding: 6px 12px;">
+                    <i class="fa-solid fa-file-pdf"></i> PDF Fusionné
+                </a>
+            </div>
+            {% endif %}
+
+        </div>
+        <div class="card-body" style="padding: 0;">
+            {% if diplomes %}
+            <table class="diplomes-table">
+                <thead>
+                    <tr>
+                        <th>Prénom</th>
+                        <th>Nom</th>
+                        <th>Email</th>
+                        <th>Statut Email</th>
+                        <th>PDF</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for diplome in diplomes %}
+                    <tr>
+                        <td>{{ diplome.etudiant_prenom }}</td>
+                        <td>{{ diplome.etudiant_nom }}</td>
+                        <td>{{ diplome.etudiant_email }}</td>
+                        <td>
+                            {% if diplome.email_envoye %}
+                            <span style="color: #16A34A; font-size: 0.8rem;"><i class="fa-solid fa-check"></i> Envoyé</span>
+                            {% else %}
+                            <span style="color: #9CA3AF; font-size: 0.8rem;">Non envoyé</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if diplome.fichier_pdf %}
+                            <button class="btn-voir-certificat" onclick="ouvrirCertificat('{{ diplome.fichier_pdf.url }}', '{{ diplome.etudiant_prenom }} {{ diplome.etudiant_nom }}')">
+                                <i class="fa-solid fa-eye"></i> Voir
+                            </button>
+                            {% else %}
+                            <span style="color: #9CA3AF; font-size: 0.8rem;">—</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'certificats:supprimer_diplome' formation.id diplome.id %}" onclick="return confirm('Supprimer le certificat de {{ diplome.etudiant_prenom }} {{ diplome.etudiant_nom }} ?')" style="color: #EF4444; font-size: 0.8rem; text-decoration: none;" title="Supprimer">
+                                <i class="fa-solid fa-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="empty-state">
+                <i class="fa-regular fa-folder-open"></i>
+                Aucun certificat généré pour l'instant.
+                <br><small>Importez un fichier Excel pour commencer.</small>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Modale PDF Viewer -->
+<div class="pdf-modal-overlay" id="pdf-modal-overlay" onclick="fermerCertificat(event)">
+    <div class="pdf-modal">
+        <div class="pdf-modal-header">
+            <div class="pdf-modal-title">
+                <i class="fa-solid fa-file-pdf"></i>
+                <span id="pdf-modal-nom">Certificat</span>
+            </div>
+            <div class="pdf-modal-actions">
+                <a id="pdf-modal-dl-btn" href="#" download title="Télécharger">
+                    <i class="fa-solid fa-download"></i> Télécharger
+                </a>
+                <button class="pdf-modal-close" onclick="fermerCertificat()" title="Fermer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        </div>
+        <div class="pdf-modal-body">
+            <iframe id="pdf-modal-iframe" src="" title="Aperçu du certificat"></iframe>
+        </div>
+    </div>
+</div>
+
+<script>
+// ── PDF Viewer Modal ──────────────────────────────────────────────────
+function ouvrirCertificat(url, nom) {
+    document.getElementById('pdf-modal-iframe').src = url;
+    document.getElementById('pdf-modal-nom').textContent = 'Certificat – ' + nom;
+    document.getElementById('pdf-modal-dl-btn').href = url;
+    document.getElementById('pdf-modal-overlay').classList.add('active');
+    document.body.style.overflow = 'hidden';
+}
+function fermerCertificat(event) {
+    if (event && event.target !== document.getElementById('pdf-modal-overlay')) return;
+    document.getElementById('pdf-modal-overlay').classList.remove('active');
+    document.getElementById('pdf-modal-iframe').src = '';
+    document.body.style.overflow = '';
+}
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        document.getElementById('pdf-modal-overlay').classList.remove('active');
+        document.getElementById('pdf-modal-iframe').src = '';
+        document.body.style.overflow = '';
+    }
+});
+// ─────────────────────────────────────────────────────────────────────
+
+document.getElementById('form-import').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const btn = document.getElementById('btn-generer');
+    const fileInput = document.getElementById('fichier-excel-input');
+    
+    if (!fileInput.files[0]) return;
+    
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Génération en cours...';
+    btn.disabled = true;
+    
+    let formData = new FormData(this);
+    
+    fetch(this.action, { method: 'POST', body: formData })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                window.location.reload();
+            } else {
+                alert('Erreur : ' + data.error);
+                btn.innerHTML = '<i class="fa-solid fa-bolt"></i> Importer et Générer les Certificats';
+                btn.disabled = false;
+            }
+        })
+        .catch(() => {
+            alert("Une erreur s'est produite.");
+            btn.innerHTML = '<i class="fa-solid fa-bolt"></i> Importer et Générer les Certificats';
+            btn.disabled = false;
+        });
+});
+</script>
+{% endblock %}

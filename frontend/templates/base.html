@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block titre %}ValoraPro{% endblock %}</title>
+    <meta name="description" content="ValoraPro - Plateforme professionnelle de génération de CV et certificats">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+    <style>
+        /* Reset minimal */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+        }
+        
+        /* Messages */
+        .messages {
+            max-width: 1200px;
+            margin: 1rem auto;
+            padding: 0 2rem;
+        }
+        
+        .message {
+            padding: 0.85rem 1.25rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            font-weight: 500;
+        }
+        
+        .message.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .message.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    {% block messages_block %}
+    {% if messages %}
+        <div class="messages" id="django-messages-box">
+            {% for message in messages %}
+                <div class="message {{ message.tags }}">
+                    <span>{{ message }}</span>
+                    <button type="button" onclick="this.parentElement.parentElement.remove()" style="background:none; border:none; float:right; font-size:1.2rem; cursor:pointer; line-height:1; color:inherit; opacity:0.7;">&times;</button>
+                </div>
+            {% endfor %}
+        </div>
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                const msgBox = document.getElementById('django-messages-box');
+                if (msgBox) {
+                    setTimeout(function() {
+                        msgBox.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                        msgBox.style.opacity = '0';
+                        msgBox.style.transform = 'translateY(-10px)';
+                        setTimeout(function() {
+                            msgBox.remove();
+                        }, 600);
+                    }, 3000);
+                }
+            });
+        </script>
+    {% endif %}
+    {% endblock %}
+    
+    {% block contenu %}{% endblock %}
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

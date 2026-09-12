@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Certificat - Elegant</title>
+    <style>
+        @page {
+            size: A4 landscape;
+            margin: 0;
+        }
+        body {
+            font-family: Georgia, "Times New Roman", serif;
+            margin: 0;
+            padding: 0;
+            color: #333;
+            background-color: {{ template.couleur_fond|default:"#faf7f2" }};
+        }
+
+        /* Bandeau haut */
+        .band-top {
+            background-color: {{ template.couleur_principale|default:"#6b1a2a" }};
+            height: 18px;
+        }
+        .band-gold {
+            background-color: {{ template.couleur_secondaire|default:"#d4af37" }};
+            height: 4px;
+        }
+
+        .content {
+            text-align: center;
+            padding: 25px 60px 15px 60px;
+        }
+
+        .org-name {
+            font-size: 10px;
+            color: {{ template.couleur_principale|default:"#6b1a2a" }};
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        h1 {
+            font-size: 38px;
+            color: {{ template.couleur_principale|default:"#6b1a2a" }};
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin: 5px 0;
+        }
+
+        .gold-line {
+            color: {{ template.couleur_secondaire|default:"#d4af37" }};
+            font-size: 14px;
+            margin: 5px 0 10px 0;
+        }
+
+        .intro {
+            font-size: 14px;
+            color: #6b5a4e;
+            font-style: italic;
+            margin: 8px 0 5px 0;
+        }
+
+        .student-name {
+            font-size: 40px;
+            font-weight: bold;
+            color: {{ template.couleur_entete|default:"#2c1810" }};
+            margin: 5px 0;
+            letter-spacing: 1px;
+        }
+
+        .name-deco {
+            color: {{ template.couleur_secondaire|default:"#d4af37" }};
+            font-size: 14px;
+            margin: 0 0 10px 0;
+        }
+
+        .felicitations {
+            font-size: 13px;
+            color: #555;
+            font-style: italic;
+            margin: 5px 0;
+        }
+
+        .formation-name {
+            font-size: 24px;
+            font-weight: bold;
+            color: {{ template.couleur_principale|default:"#6b1a2a" }};
+            margin: 5px 0 15px 0;
+        }
+
+        /* Footer */
+        .footer-table {
+            width: 100%;
+            margin-top: 8px;
+            border-top: 1px solid {{ template.couleur_secondaire|default:"#d4af37" }};
+            padding-top: 8px;
+        }
+        .footer-table td {
+            text-align: center;
+            vertical-align: bottom;
+            padding: 5px 10px;
+            width: 33%;
+        }
+        .sig-block {
+            border-top: 1px solid #9a7840;
+            padding-top: 5px;
+            margin-top: 25px;
+        }
+        .sig-name {
+            font-weight: bold;
+            font-size: 13px;
+            color: {{ template.couleur_principale|default:"#6b1a2a" }};
+        }
+        .sig-role {
+            font-size: 9px;
+            color: #888;
+        }
+        .center-date {
+            font-size: 11px;
+            color: #777;
+            font-style: italic;
+        }
+
+        .band-bottom-gold {
+            background-color: {{ template.couleur_secondaire|default:"#d4af37" }};
+            height: 4px;
+        }
+        .band-bottom {
+            background-color: {{ template.couleur_principale|default:"#6b1a2a" }};
+            height: 18px;
+        }
+
+        .bas-page {
+            text-align: center;
+            font-size: 7px;
+            color: #aaa;
+            padding: 3px 40px;
+        }
+    </style>
+</head>
+<body>
+    <div class="band-top"></div>
+    <div class="band-gold"></div>
+
+    <div class="content">
+        {% if template.logo_organisation %}
+            <div style="text-align: center; margin-bottom: 5px;">
+                <img src="{% if is_preview %}{{ template.logo_organisation.url }}{% else %}{{ template.logo_organisation.path }}{% endif %}" style="max-height: 50px;">
+            </div>
+        {% endif %}
+        <div class="org-name">{{ formation.formateur.get_full_name|default:formation.formateur.username }}</div>
+        <h1>{{ template.titre_principal }}</h1>
+        <div class="gold-line">&#10038; &#8212; &#8212; &#8212; &#8212; &#8212; &#8212; &#8212; &#8212; &#8212; &#10038;</div>
+
+        <div class="intro">{{ template.texte_intro }}</div>
+        <div class="student-name">{{ diplome.etudiant_prenom }} {{ diplome.etudiant_nom }}</div>
+        <div class="name-deco">&#8212; &#10038; &#8212;</div>
+
+        <div class="felicitations">{{ template.texte_felicitations }}</div>
+        <div class="formation-name">{{ formation.nom }}</div>
+
+        <table class="footer-table">
+            <tr>
+                <td>
+                    {% if template.signature_formateur %}
+                        <div style="text-align: center;">
+                            <img src="{% if is_preview %}{{ template.signature_formateur.url }}{% else %}{{ template.signature_formateur.path }}{% endif %}" style="max-height: 40px;">
+                        </div>
+                    {% endif %}
+                    <div class="sig-block">
+                        <div class="sig-name">{{ template.mention_formateur }}</div>
+                        <div class="sig-role">{{ formation.formateur.get_full_name|default:formation.formateur.username }}</div>
+                    </div>
+                </td>
+                <td>
+                    <div class="center-date">
+                        {% if formation.date_session %}Le {{ formation.date_session|date:"d/m/Y" }}{% else %}Le {{ date_generation|date:"d/m/Y" }}{% endif %}
+                    </div>
+                </td>
+                <td>
+                    {% if diplome.qr_code %}
+                        <div style="text-align: center;">
+                            <img src="{% if is_preview %}{{ diplome.qr_code.url }}{% else %}{{ diplome.qr_code.path }}{% endif %}" style="width: 40px; height: 40px;">
+                        </div>
+                    {% endif %}
+                    <div class="sig-block">
+                        <div class="sig-name">Vérification</div>
+                        <div class="sig-role">Scanner le QR Code</div>
+                    </div>
+                </td>
+            </tr>
+        </table>
+
+        {% if template.mention_bas_de_page %}
+        <div class="bas-page">{{ template.mention_bas_de_page }}</div>
+        {% endif %}
+    </div>
+
+    <div class="band-bottom-gold"></div>
+    <div class="band-bottom"></div>
+</body>
+</html>

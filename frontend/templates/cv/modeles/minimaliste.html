@@ -1,0 +1,411 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CV Minimaliste — {{ cv.prenom|default:'Jean' }} {{ cv.nom|default:'Dupont' }}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+  :root {
+    --accent: {{ cv.couleur_principale|default:'#18181b' }};
+    --accent-light: color-mix(in srgb, var(--accent) 10%, transparent);
+    --black: #09090b;
+    --gray-dark: #27272a;
+    --gray-mid: #52525b;
+    --gray-light: #71717a;
+    --border: #e4e4e7;
+    --cv-font: '{{ cv.police|default:"Inter" }}', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    background: #e4e4e7;
+    font-family: var(--cv-font);
+    color: var(--black);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto;
+    background: #ffffff;
+    padding: 20mm 20mm 18mm 20mm;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Minimalist Header */
+  .min-header {
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid var(--black);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+
+  .min-name {
+    font-family: 'Plus Jakarta Sans', var(--cv-font);
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--black);
+    line-height: 1.1;
+  }
+
+  .min-role {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  .min-contacts {
+    text-align: right;
+    font-size: 10.5px;
+    color: var(--gray-mid);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .min-contact-item {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+
+  .min-contact-item i {
+    color: var(--accent);
+    font-size: 10px;
+  }
+
+  /* Minimal Grid */
+  .min-grid {
+    display: grid;
+    grid-template-columns: 1fr 62mm;
+    gap: 26px;
+  }
+
+  /* Section Styles */
+  .min-section {
+    margin-bottom: 18px;
+  }
+
+  .min-sec-title {
+    font-family: 'Plus Jakarta Sans', var(--cv-font);
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--black);
+    margin-bottom: 12px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .min-profile-text {
+    font-size: 11px;
+    line-height: 1.7;
+    color: var(--gray-dark);
+    text-align: justify;
+    font-weight: 400;
+  }
+
+  /* Experience Items */
+  .min-entry {
+    margin-bottom: 14px;
+  }
+
+  .min-entry:last-child { margin-bottom: 0; }
+
+  .min-entry-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 2px;
+  }
+
+  .min-entry-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--black);
+  }
+
+  .min-entry-date {
+    font-size: 10px;
+    color: var(--gray-light);
+    font-weight: 500;
+  }
+
+  .min-entry-sub {
+    font-size: 11px;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 3px;
+  }
+
+  .min-entry-desc {
+    font-size: 10.5px;
+    line-height: 1.6;
+    color: var(--gray-mid);
+  }
+
+  /* Sidebar */
+  .min-side-block {
+    margin-bottom: 18px;
+  }
+
+  /* Skills */
+  .min-skills-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .min-skill-item {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--gray-dark);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .min-skill-bar {
+    width: 70px;
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .min-skill-fill {
+    height: 100%;
+    background: var(--accent);
+  }
+
+  /* Languages */
+  .min-lang-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 11px;
+  }
+
+  .min-lang-item {
+    display: flex;
+    justify-content: space-between;
+    color: var(--gray-dark);
+  }
+
+  .min-lang-item span:last-child {
+    color: var(--gray-light);
+    font-size: 10px;
+  }
+
+  /* Hobbies */
+  .min-hobbies-list {
+    font-size: 10.5px;
+    line-height: 1.6;
+    color: var(--gray-mid);
+  }
+
+  @media print {
+    body { background: #ffffff; }
+    .page { margin: 0; box-shadow: none; width: 100%; min-height: 100%; }
+    @page { size: A4; margin: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <!-- Header -->
+  <header class="min-header">
+    <div>
+      <h1 class="min-name">
+        <span data-cv="prenom">{{ cv.prenom|default:'Jean' }}</span>
+        <span data-cv="nom">{{ cv.nom|default:'Dupont' }}</span>
+      </h1>
+      <div class="min-role" data-cv="poste">{{ cv.poste_recherche|default:'Consultant / Manager / Spécialiste' }}</div>
+    </div>
+
+    <div class="min-contacts">
+      {% if cv.email %}
+      <div class="min-contact-item">
+        <span data-cv="email">{{ cv.email }}</span>
+        <i class="fa-solid fa-envelope"></i>
+      </div>
+      {% endif %}
+      {% if cv.telephone %}
+      <div class="min-contact-item">
+        <span data-cv="telephone">{{ cv.telephone }}</span>
+        <i class="fa-solid fa-phone"></i>
+      </div>
+      {% endif %}
+      {% if cv.ville %}
+      <div class="min-contact-item">
+        <span data-cv="ville">{{ cv.ville }}{% if cv.pays %}, {{ cv.pays }}{% endif %}</span>
+        <i class="fa-solid fa-location-dot"></i>
+      </div>
+      {% endif %}
+      {% if cv.linkedin %}
+      <div class="min-contact-item">
+        <span data-cv="linkedin">{{ cv.linkedin }}</span>
+        <i class="fa-brands fa-linkedin"></i>
+      </div>
+      {% endif %}
+      {% if cv.site_web %}
+      <div class="min-contact-item">
+        <span data-cv="site_web">{{ cv.site_web }}</span>
+        <i class="fa-solid fa-globe"></i>
+      </div>
+      {% endif %}
+    </div>
+  </header>
+
+  <!-- Main Grid -->
+  <div class="min-grid">
+    <!-- Left Column -->
+    <div>
+      <!-- Profile -->
+      {% if cv.description %}
+      <div class="min-section">
+        <h2 class="min-sec-title">Profil</h2>
+        <p class="min-profile-text" data-cv="description">{{ cv.description|linebreaksbr }}</p>
+      </div>
+      {% endif %}
+
+      <!-- Experiences -->
+      {% for section in sections %}
+        {% if section.type_section == 'experience' and section.elements.all %}
+        <div class="min-section">
+          <h2 class="min-sec-title">{{ section.titre_affiche|default:'Expérience' }}</h2>
+          {% for el in section.elements.all %}
+          <div class="min-entry">
+            <div class="min-entry-head">
+              <span class="min-entry-title">{{ el.titre }}</span>
+              {% if el.periode_affiche %}
+              <span class="min-entry-date">{{ el.periode_affiche }}</span>
+              {% endif %}
+            </div>
+            <div class="min-entry-sub">{{ el.sous_titre }}{% if el.lieu %} · {{ el.lieu }}{% endif %}</div>
+            {% if el.description %}
+            <div class="min-entry-desc">{{ el.description|linebreaksbr }}</div>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      {% endfor %}
+
+      <!-- Formations -->
+      {% for section in sections %}
+        {% if section.type_section == 'formation' and section.elements.all %}
+        <div class="min-section">
+          <h2 class="min-sec-title">{{ section.titre_affiche|default:'Formation' }}</h2>
+          {% for el in section.elements.all %}
+          <div class="min-entry">
+            <div class="min-entry-head">
+              <span class="min-entry-title">{{ el.titre }}</span>
+              {% if el.periode_affiche %}
+              <span class="min-entry-date">{{ el.periode_affiche }}</span>
+              {% endif %}
+            </div>
+            <div class="min-entry-sub">{{ el.sous_titre }}{% if el.lieu %} · {{ el.lieu }}{% endif %}</div>
+            {% if el.description %}
+            <div class="min-entry-desc">{{ el.description|linebreaksbr }}</div>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      {% endfor %}
+
+      <!-- Other Custom Sections -->
+      {% for section in sections %}
+        {% if section.type_section != 'experience' and section.type_section != 'formation' and section.elements.all %}
+        <div class="min-section">
+          <h2 class="min-sec-title">{{ section.titre_affiche }}</h2>
+          {% for el in section.elements.all %}
+          <div class="min-entry">
+            <div class="min-entry-head">
+              <span class="min-entry-title">{{ el.titre }}</span>
+              {% if el.periode_affiche %}
+              <span class="min-entry-date">{{ el.periode_affiche }}</span>
+              {% endif %}
+            </div>
+            <div class="min-entry-sub">{{ el.sous_titre }}{% if el.lieu %} · {{ el.lieu }}{% endif %}</div>
+            {% if el.description %}
+            <div class="min-entry-desc">{{ el.description|linebreaksbr }}</div>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    <!-- Right Column Sidebar -->
+    <div>
+      <!-- Skills -->
+      {% if competences %}
+      <div class="min-side-block">
+        <h2 class="min-sec-title">Compétences</h2>
+        <div class="min-skills-list">
+          {% for comp in competences %}
+          <div class="min-skill-item">
+            <span>{{ comp.nom }}</span>
+            <div class="min-skill-bar">
+              <div class="min-skill-fill" style="width: {% if comp.niveau == '5' %}100{% elif comp.niveau == '4' %}80{% elif comp.niveau == '3' %}60{% elif comp.niveau == '2' %}40{% else %}25{% endif %}%;"></div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Languages -->
+      {% if langues %}
+      <div class="min-side-block">
+        <h2 class="min-sec-title">Langues</h2>
+        <div class="min-lang-list">
+          {% for lang in langues %}
+          <div class="min-lang-item">
+            <strong>{{ lang.nom }}</strong>
+            <span>{{ lang.get_niveau_display }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Hobbies -->
+      {% if hobbies %}
+      <div class="min-side-block">
+        <h2 class="min-sec-title">Intérêts</h2>
+        <div class="min-hobbies-list">
+          {% for h in hobbies %}
+          {{ h.nom }}{% if not forloop.last %}, {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

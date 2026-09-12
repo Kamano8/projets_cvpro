@@ -1,0 +1,463 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CV Tech — {{ cv.prenom|default:'Jean' }} {{ cv.nom|default:'Dupont' }}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+  :root {
+    --accent: {{ cv.couleur_principale|default:'#10b981' }};
+    --accent-dim: color-mix(in srgb, var(--accent) 15%, transparent);
+    --dark-bg: #090d16;
+    --dark-card: #111827;
+    --dark-border: #1f2937;
+    --text-white: #f9fafb;
+    --text-dim: #9ca3af;
+    --code-font: 'JetBrains Mono', monospace;
+    --body-font: '{{ cv.police|default:"Plus Jakarta Sans" }}', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    background: #475569;
+    font-family: var(--body-font);
+    color: #e5e7eb;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto;
+    background: var(--dark-bg);
+    padding: 16mm 18mm 16mm 18mm;
+    box-shadow: 0 10px 35px rgba(0,0,0,0.4);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Glowing Top Terminal Bar */
+  .terminal-top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--dark-border);
+    margin-bottom: 16px;
+  }
+
+  .terminal-dots {
+    display: flex;
+    gap: 6px;
+  }
+
+  .t-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+  }
+  .dot-red { background: #ef4444; }
+  .dot-yellow { background: #f59e0b; }
+  .dot-green { background: #10b981; }
+
+  .terminal-path {
+    font-family: var(--code-font);
+    font-size: 10px;
+    color: var(--text-dim);
+  }
+
+  .terminal-status {
+    font-family: var(--code-font);
+    font-size: 10px;
+    color: var(--accent);
+    background: var(--accent-dim);
+    padding: 2px 8px;
+    border-radius: 12px;
+    border: 1px solid var(--accent);
+  }
+
+  /* Header Section */
+  .tech-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 20px;
+    gap: 20px;
+  }
+
+  .tech-name {
+    font-size: 32px;
+    font-weight: 800;
+    color: #ffffff;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .tech-name span {
+    color: var(--accent);
+  }
+
+  .tech-role {
+    font-family: var(--code-font);
+    font-size: 14px;
+    font-weight: 600;
+    color: #60a5fa;
+    margin-top: 4px;
+    margin-bottom: 10px;
+  }
+
+  .tech-role::before {
+    content: '> ';
+    color: var(--accent);
+  }
+
+  /* Contact Chips */
+  .tech-contacts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    font-size: 10.5px;
+    font-family: var(--code-font);
+  }
+
+  .tech-contact-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #d1d5db;
+  }
+
+  .tech-contact-item i {
+    color: var(--accent);
+  }
+
+  /* Grid Layout */
+  .tech-grid {
+    display: grid;
+    grid-template-columns: 1fr 65mm;
+    gap: 20px;
+  }
+
+  /* Sections */
+  .tech-section {
+    margin-bottom: 16px;
+  }
+
+  .tech-sec-title {
+    font-family: var(--code-font);
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #ffffff;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 12px;
+    padding-bottom: 5px;
+    border-bottom: 1px solid var(--dark-border);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .tech-sec-title i {
+    color: var(--accent);
+  }
+
+  .tech-summary {
+    font-size: 11px;
+    line-height: 1.65;
+    color: #cbd5e1;
+    text-align: justify;
+  }
+
+  /* Experience entries */
+  .tech-entry {
+    background: var(--dark-card);
+    border: 1px solid var(--dark-border);
+    border-left: 3px solid var(--accent);
+    padding: 10px 12px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+  }
+
+  .tech-entry-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 2px;
+  }
+
+  .tech-entry-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: #ffffff;
+  }
+
+  .tech-entry-date {
+    font-family: var(--code-font);
+    font-size: 9.5px;
+    color: var(--accent);
+    background: var(--accent-dim);
+    padding: 1px 6px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  .tech-entry-org {
+    font-size: 11px;
+    font-weight: 600;
+    color: #94a3b8;
+    margin-bottom: 4px;
+  }
+
+  .tech-entry-desc {
+    font-size: 10.5px;
+    line-height: 1.55;
+    color: #d1d5db;
+  }
+
+  /* Skills Badges */
+  .tech-skills-box {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .tech-skill-tag {
+    font-family: var(--code-font);
+    font-size: 10px;
+    background: var(--dark-card);
+    border: 1px solid var(--dark-border);
+    color: #e2e8f0;
+    padding: 4px 8px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .tech-skill-tag::before {
+    content: '#';
+    color: var(--accent);
+    font-weight: bold;
+  }
+
+  /* Languages */
+  .tech-lang-item {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    padding: 5px 0;
+    border-bottom: 1px dashed var(--dark-border);
+  }
+
+  .tech-lang-item span:first-child {
+    color: #ffffff;
+    font-weight: 600;
+  }
+
+  .tech-lang-item span:last-child {
+    font-family: var(--code-font);
+    font-size: 10px;
+    color: var(--accent);
+  }
+
+  @media print {
+    body { background: var(--dark-bg); }
+    .page { margin: 0; box-shadow: none; width: 100%; min-height: 100%; }
+    @page { size: A4; margin: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <!-- Top Terminal Bar -->
+  <div class="terminal-top-bar">
+    <div class="terminal-dots">
+      <span class="t-dot dot-red"></span>
+      <span class="t-dot dot-yellow"></span>
+      <span class="t-dot dot-green"></span>
+    </div>
+    <div class="terminal-path">~/resume/{{ cv.nom|lower|default:'dupont' }}-{{ cv.prenom|lower|default:'jean' }}.json</div>
+    <div class="terminal-status"><i class="fa-solid fa-code"></i> Ready to hire</div>
+  </div>
+
+  <!-- Tech Header -->
+  <header class="tech-header">
+    <div>
+      <h1 class="tech-name">
+        <span data-cv="prenom">{{ cv.prenom|default:'Jean' }}</span>
+        <span data-cv="nom">{{ cv.nom|default:'Dupont' }}</span>
+      </h1>
+      <div class="tech-role" data-cv="poste">{{ cv.poste_recherche|default:'Lead Developer / Tech Specialist' }}</div>
+
+      <div class="tech-contacts">
+        {% if cv.email %}
+        <div class="tech-contact-item">
+          <i class="fa-solid fa-envelope"></i>
+          <span data-cv="email">{{ cv.email }}</span>
+        </div>
+        {% endif %}
+        {% if cv.telephone %}
+        <div class="tech-contact-item">
+          <i class="fa-solid fa-phone"></i>
+          <span data-cv="telephone">{{ cv.telephone }}</span>
+        </div>
+        {% endif %}
+        {% if cv.ville %}
+        <div class="tech-contact-item">
+          <i class="fa-solid fa-location-dot"></i>
+          <span data-cv="ville">{{ cv.ville }}{% if cv.pays %}, {{ cv.pays }}{% endif %}</span>
+        </div>
+        {% endif %}
+        {% if cv.linkedin %}
+        <div class="tech-contact-item">
+          <i class="fa-brands fa-linkedin"></i>
+          <span data-cv="linkedin">{{ cv.linkedin }}</span>
+        </div>
+        {% endif %}
+        {% if cv.site_web %}
+        <div class="tech-contact-item">
+          <i class="fa-solid fa-globe"></i>
+          <span data-cv="site_web">{{ cv.site_web }}</span>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <!-- Grid -->
+  <div class="tech-grid">
+    <!-- Left Main Column -->
+    <div>
+      <!-- Profile -->
+      {% if cv.description %}
+      <div class="tech-section">
+        <h2 class="tech-sec-title"><i class="fa-solid fa-terminal"></i> About_Me()</h2>
+        <p class="tech-summary" data-cv="description">{{ cv.description|linebreaksbr }}</p>
+      </div>
+      {% endif %}
+
+      <!-- Experiences -->
+      {% for section in sections %}
+        {% if section.type_section == 'experience' and section.elements.all %}
+        <div class="tech-section">
+          <h2 class="tech-sec-title"><i class="fa-solid fa-laptop-code"></i> {{ section.titre_affiche|default:'Work_Experience' }}</h2>
+          {% for el in section.elements.all %}
+          <div class="tech-entry">
+            <div class="tech-entry-top">
+              <span class="tech-entry-title">{{ el.titre }}</span>
+              {% if el.periode_affiche %}
+              <span class="tech-entry-date">{{ el.periode_affiche }}</span>
+              {% endif %}
+            </div>
+            <div class="tech-entry-org">{{ el.sous_titre }}{% if el.lieu %} · {{ el.lieu }}{% endif %}</div>
+            {% if el.description %}
+            <div class="tech-entry-desc">{{ el.description|linebreaksbr }}</div>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      {% endfor %}
+
+      <!-- Formations -->
+      {% for section in sections %}
+        {% if section.type_section == 'formation' and section.elements.all %}
+        <div class="tech-section">
+          <h2 class="tech-sec-title"><i class="fa-solid fa-graduation-cap"></i> {{ section.titre_affiche|default:'Education_Certifications' }}</h2>
+          {% for el in section.elements.all %}
+          <div class="tech-entry">
+            <div class="tech-entry-top">
+              <span class="tech-entry-title">{{ el.titre }}</span>
+              {% if el.periode_affiche %}
+              <span class="tech-entry-date">{{ el.periode_affiche }}</span>
+              {% endif %}
+            </div>
+            <div class="tech-entry-org">{{ el.sous_titre }}{% if el.lieu %} · {{ el.lieu }}{% endif %}</div>
+            {% if el.description %}
+            <div class="tech-entry-desc">{{ el.description|linebreaksbr }}</div>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      {% endfor %}
+
+      <!-- Other Custom Sections -->
+      {% for section in sections %}
+        {% if section.type_section != 'experience' and section.type_section != 'formation' and section.elements.all %}
+        <div class="tech-section">
+          <h2 class="tech-sec-title"><i class="fa-solid fa-folder-open"></i> {{ section.titre_affiche }}</h2>
+          {% for el in section.elements.all %}
+          <div class="tech-entry">
+            <div class="tech-entry-top">
+              <span class="tech-entry-title">{{ el.titre }}</span>
+              {% if el.periode_affiche %}
+              <span class="tech-entry-date">{{ el.periode_affiche }}</span>
+              {% endif %}
+            </div>
+            <div class="tech-entry-org">{{ el.sous_titre }}{% if el.lieu %} · {{ el.lieu }}{% endif %}</div>
+            {% if el.description %}
+            <div class="tech-entry-desc">{{ el.description|linebreaksbr }}</div>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    <!-- Right Sidebar Column -->
+    <div>
+      <!-- Skills -->
+      {% if competences %}
+      <div class="tech-section">
+        <h2 class="tech-sec-title"><i class="fa-solid fa-microchip"></i> Stack_Skills</h2>
+        <div class="tech-skills-box">
+          {% for comp in competences %}
+          <div class="tech-skill-tag">{{ comp.nom }}</div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Languages -->
+      {% if langues %}
+      <div class="tech-section">
+        <h2 class="tech-sec-title"><i class="fa-solid fa-globe"></i> Languages</h2>
+        <div>
+          {% for lang in langues %}
+          <div class="tech-lang-item">
+            <span>{{ lang.nom }}</span>
+            <span>{{ lang.get_niveau_display }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Hobbies -->
+      {% if hobbies %}
+      <div class="tech-section">
+        <h2 class="tech-sec-title"><i class="fa-solid fa-gamepad"></i> Interests</h2>
+        <div class="tech-skills-box">
+          {% for h in hobbies %}
+          <span class="tech-skill-tag">{{ h.icone|default:'' }} {{ h.nom }}</span>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

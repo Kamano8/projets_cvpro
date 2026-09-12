@@ -1,0 +1,372 @@
+{% extends 'base.html' %}
+
+{% block titre %}Tableau de bord - CVPro{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+    /* ===== SIDEBAR NOIR ===== */
+    .sidebar {
+        background: #1a1a2e;
+        color: white;
+        padding: 1.5rem;
+        display: flex;
+        flex-direction: column;
+    }
+    .sidebar-logo {
+        font-size: 1.3rem;
+        font-weight: 800;
+        color: white;
+        text-decoration: none;
+        margin-bottom: 2rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .logo-icon {
+        width: 32px;
+        height: 32px;
+        background: #4a5568;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.9rem;
+    }
+    .btn-nouveau {
+        background: transparent;
+        color: white;
+        border: 1px solid rgba(255,255,255,0.3);
+        padding: 0.7rem;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        margin-bottom: 2rem;
+        transition: all 0.3s;
+        text-decoration: none;
+    }
+    .btn-nouveau:hover { background: rgba(255,255,255,0.1); }
+    .sidebar-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+        flex: 1;
+    }
+    .sidebar-nav a {
+        color: rgba(255,255,255,0.7);
+        text-decoration: none;
+        padding: 0.7rem 1rem;
+        border-radius: 6px;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        transition: all 0.2s;
+    }
+    .sidebar-nav a:hover, .sidebar-nav a.active {
+        background: rgba(255,255,255,0.15);
+        color: white;
+    }
+    .sidebar-nav a.active { background: rgba(255,255,255,0.2); }
+    .sidebar-footer {
+        margin-top: auto;
+        padding-top: 1rem;
+        border-top: 1px solid rgba(255,255,255,0.1);
+    }
+    .sidebar-footer a {
+        color: rgba(255,255,255,0.7);
+        text-decoration: none;
+        padding: 0.7rem 1rem;
+        border-radius: 6px;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .dashboard {
+        display: grid;
+        grid-template-columns: 260px 1fr;
+        min-height: 100vh;
+        background: #f5f5f5;
+    }
+    
+    /* ===== MAIN ===== */
+    .main-content {
+        padding: 2rem;
+    }
+    .main-header h1 {
+        font-size: 1.8rem;
+        color: #2d3748;
+        margin-bottom: 0.5rem;
+    }
+    .main-header p {
+        color: #718096;
+        margin-bottom: 2rem;
+    }
+    
+    /* ===== STAT CARDS ===== */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 1.2rem;
+        margin-bottom: 2.5rem;
+    }
+    .stat-card {
+        background: white;
+        border-radius: 10px;
+        padding: 1.5rem;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+    .stat-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.3rem;
+        flex-shrink: 0;
+    }
+    .stat-icon.blue { background: #EBF5FF; color: #3B82F6; }
+    .stat-icon.green { background: #ECFDF5; color: #10B981; }
+    .stat-icon.purple { background: #F3E8FF; color: #8B5CF6; }
+    
+    .stat-value {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: #1f2937;
+        line-height: 1;
+    }
+    .stat-label {
+        font-size: 0.8rem;
+        color: #6b7280;
+        margin-top: 2px;
+    }
+    
+    /* ===== SECTIONS RECENTES ===== */
+    .recent-sections {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+    }
+    
+    .section-title {
+        font-size: 1.2rem;
+        color: #374151;
+        font-weight: 600;
+        margin-bottom: 1rem;
+    }
+    
+    .recent-list {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        overflow: hidden;
+    }
+    
+    .recent-item {
+        padding: 1rem;
+        border-bottom: 1px solid #f3f4f6;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .recent-item:last-child {
+        border-bottom: none;
+    }
+    .recent-item-info strong {
+        display: block;
+        color: #374151;
+        font-size: 0.95rem;
+    }
+    .recent-item-info small {
+        color: #6b7280;
+        font-size: 0.8rem;
+    }
+    .recent-item-action {
+        color: #3182ce;
+        text-decoration: none;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+    
+    /* Mobile responsive */
+    @media (max-width: 768px) {
+        .dashboard {
+            grid-template-columns: 1fr;
+        }
+        .recent-sections {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block contenu %}
+<div class="dashboard">
+    <!-- Sidebar unifiée -->
+    {% include 'partials/sidebar.html' %}
+    
+    <main class="main-content">
+        <div class="main-header" style="display: flex; justify-content: space-between; align-items: flex-end;">
+            <div>
+                <h1>Tableau de bord Global</h1>
+                <p>Vue d'ensemble de toute votre activité sur ValoraPro</p>
+            </div>
+            <div class="quick-actions" style="display: flex; gap: 10px;">
+                <a href="{% url 'cv:creer_cv' %}" class="btn-nouveau" style="background: #3182ce; color: white; margin: 0; padding: 0.6rem 1rem; border: none; font-weight: 600;">
+                    <i class="fa-solid fa-plus"></i> Créer un CV
+                </a>
+                <a href="{% url 'certificats:creer_formation' %}" class="btn-nouveau" style="background: #805ad5; color: white; margin: 0; padding: 0.6rem 1rem; border: none; font-weight: 600;">
+                    <i class="fa-solid fa-plus"></i> Créer une Formation
+                </a>
+            </div>
+        </div>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon blue">
+                    <i class="fa-solid fa-file-lines"></i>
+                </div>
+                <div>
+                    <div class="stat-value">{{ nb_cvs }}</div>
+                    <div class="stat-label">Total CV créés</div>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon purple">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <div>
+                    <div class="stat-value">{{ nb_formations }}</div>
+                    <div class="stat-label">Total Formations créées</div>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon green">
+                    <i class="fa-solid fa-certificate"></i>
+                </div>
+                <div>
+                    <div class="stat-value">{{ nb_diplomes }}</div>
+                    <div class="stat-label">Certificats délivrés</div>
+                </div>
+            </div>
+        </div>
+        
+        <style>
+            .recent-sections-3 {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 1.5rem;
+            }
+            @media (max-width: 1100px) {
+                .recent-sections-3 {
+                    grid-template-columns: 1fr 1fr;
+                }
+            }
+            @media (max-width: 768px) {
+                .recent-sections-3 {
+                    grid-template-columns: 1fr;
+                }
+                .main-header {
+                    flex-direction: column;
+                    align-items: flex-start !important;
+                    gap: 15px;
+                }
+            }
+            .badge-status {
+                display: inline-block;
+                padding: 2px 8px;
+                border-radius: 12px;
+                font-size: 0.75rem;
+                font-weight: 600;
+                background: #ECFDF5;
+                color: #10B981;
+            }
+        </style>
+        
+        <div class="recent-sections-3">
+            <!-- CVs Récents -->
+            <div>
+                <h2 class="section-title"><i class="fa-solid fa-file-lines" style="color: #3182ce;"></i> Mes CV récents</h2>
+                <div class="recent-list">
+                    {% for cv in cvs_recents %}
+                    <div class="recent-item">
+                        <div class="recent-item-info">
+                            <strong>{{ cv.titre }}</strong>
+                            <small>Mis à jour le {{ cv.date_modification|date:"d/m/Y H:i" }}</small>
+                        </div>
+                        <a href="{% url 'cv:editeur' cv.pk %}" class="recent-item-action">Éditer</a>
+                    </div>
+                    {% empty %}
+                    <div class="recent-item">
+                        <span style="color: #6b7280; font-size: 0.9rem;">Aucun CV créé pour le moment.</span>
+                    </div>
+                    {% endfor %}
+                    {% if nb_cvs > 5 %}
+                    <div class="recent-item" style="justify-content: center; background: #f8fafc;">
+                        <a href="{% url 'cv:liste_cv' %}" style="color: #4a5568; text-decoration: none; font-size: 0.9rem; font-weight: 600;">Voir tous les CV →</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Formations Récentes -->
+            <div>
+                <h2 class="section-title"><i class="fa-solid fa-graduation-cap" style="color: #805ad5;"></i> Formations récentes</h2>
+                <div class="recent-list">
+                    {% for formation in formations_recentes %}
+                    <div class="recent-item">
+                        <div class="recent-item-info">
+                            <strong>{{ formation.nom }}</strong>
+                            <small>Créée le {{ formation.date_creation|date:"d/m/Y" }}</small>
+                        </div>
+                        <a href="{% url 'certificats:dashboard' formation.pk %}" class="recent-item-action">Gérer</a>
+                    </div>
+                    {% empty %}
+                    <div class="recent-item">
+                        <span style="color: #6b7280; font-size: 0.9rem;">Aucune formation créée.</span>
+                    </div>
+                    {% endfor %}
+                    {% if nb_formations > 5 %}
+                    <div class="recent-item" style="justify-content: center; background: #f8fafc;">
+                        <a href="{% url 'certificats:liste_formations' %}" style="color: #4a5568; text-decoration: none; font-size: 0.9rem; font-weight: 600;">Voir toutes les formations →</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Certificats / Diplômes Récents -->
+            <div>
+                <h2 class="section-title"><i class="fa-solid fa-certificate" style="color: #10B981;"></i> Derniers Certificats</h2>
+                <div class="recent-list">
+                    {% for diplome in diplomes_recents %}
+                    <div class="recent-item">
+                        <div class="recent-item-info">
+                            <strong>{{ diplome.etudiant_nom }} {{ diplome.etudiant_prenom }}</strong>
+                            <small>{{ diplome.formation.nom }} • Délivré le {{ diplome.date_generation|date:"d/m/Y" }}</small>
+                        </div>
+                        <span class="badge-status">Délivré</span>
+                    </div>
+                    {% empty %}
+                    <div class="recent-item">
+                        <span style="color: #6b7280; font-size: 0.9rem;">Aucun certificat délivré.</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        
+    </main>
+</div>
+{% endblock %}

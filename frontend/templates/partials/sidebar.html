@@ -1,0 +1,38 @@
+<aside class="sidebar">
+    <a href="{% url 'cv:accueil' %}" class="sidebar-logo">
+        <span class="logo-icon">CV</span>
+        C.V.F.R
+    </a>
+    
+    <a href="{% url 'cv:creer_cv' %}" class="btn-nouveau">
+        <span>+</span> Nouveau
+    </a>
+    
+    <nav class="sidebar-nav">
+        <!-- Dashboard global -->
+        <a href="{% url 'cv:tableau_de_bord' %}" class="{% if request.resolver_match.url_name == 'tableau_de_bord' %}active{% endif %}">
+            <span>🏠</span> Tableau de bord
+        </a>
+        <a href="{% url 'cv:liste_cv' %}" class="{% if request.resolver_match.app_name == 'cv' and request.resolver_match.url_name != 'tableau_de_bord' %}active{% endif %}">
+            <span>📄</span> Curriculum vitae
+        </a>
+        <a href="{% url 'certificats:liste_formations' %}" class="{% if request.resolver_match.app_name == 'certificats' and request.resolver_match.url_name != 'tableau_de_bord' %}active{% endif %}">
+            <span>🎓</span> Certificats
+        </a>
+        <a href="#">
+            <span>✉️</span> Lettres de motivation
+        </a>
+        <a href="#">
+            <span>💼</span> Offres d'emploi
+        </a>
+        <a href="#">
+            <span>📋</span> Candidatures
+        </a>
+    </nav>
+    
+    <div class="sidebar-footer">
+        <a href="{% url 'comptes:deconnexion' %}">
+            <span>👤</span> Se déconnecter ({{ user.username }})
+        </a>
+    </div>
+</aside>

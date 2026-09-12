@@ -1,0 +1,1127 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Éditeur — {{ formation.nom }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --topbar-h: 54px;
+            --sidebar-w: 320px;
+            --ink: #0F172A;
+            --ink2: #1E293B;
+            --border: #E2E8F0;
+            --bg: #F8FAFC;
+            --accent: #4F46E5;
+            --accent-light: #EEF2FF;
+            --text: #1E293B;
+            --muted: #64748B;
+            --success: #059669;
+            --white: #FFFFFF;
+            --shadow: 0 4px 24px rgba(0,0,0,0.10);
+        }
+
+        html, body {
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        /* ===================== TOP BAR ===================== */
+        .topbar {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            height: var(--topbar-h);
+            background: var(--ink);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px 0 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            height: 100%;
+        }
+        .topbar-back {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: rgba(255,255,255,0.65);
+            text-decoration: none;
+            padding: 0 16px;
+            height: 100%;
+            font-size: 0.82rem;
+            border-right: 1px solid rgba(255,255,255,0.08);
+            transition: color 0.2s, background 0.2s;
+        }
+        .topbar-back:hover { color: white; background: rgba(255,255,255,0.05); }
+        
+        .topbar-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0 18px;
+            color: white;
+        }
+        .topbar-title .chip {
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 20px;
+            background: rgba(79, 70, 229, 0.35);
+            color: #A5B4FC;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .topbar-title span:first-child {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .topbar-indicator {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.78rem;
+            color: rgba(255,255,255,0.5);
+        }
+        .topbar-indicator .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #22C55E;
+            animation: pulse-dot 2s infinite;
+        }
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .btn-topbar {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 15px;
+            border-radius: 7px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        .btn-topbar-ghost {
+            background: rgba(255,255,255,0.08);
+            color: rgba(255,255,255,0.8);
+            border: 1px solid rgba(255,255,255,0.12);
+        }
+        .btn-topbar-ghost:hover { background: rgba(255,255,255,0.15); color: white; }
+        .btn-topbar-accent {
+            background: var(--accent);
+            color: white;
+            box-shadow: 0 2px 12px rgba(79, 70, 229, 0.4);
+        }
+        .btn-topbar-accent:hover { background: #4338CA; transform: translateY(-1px); }
+
+        /* ===================== LAYOUT ===================== */
+        .editor-layout {
+            display: flex;
+            height: 100vh;
+            padding-top: var(--topbar-h);
+        }
+
+        /* ===================== SIDEBAR ===================== */
+        .sidebar {
+            width: var(--sidebar-w);
+            flex-shrink: 0;
+            background: var(--white);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .sidebar-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+        .sidebar-tab {
+            flex: 1;
+            padding: 12px 0;
+            text-align: center;
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--muted);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+            background: none;
+            border-top: none;
+            border-left: none;
+            border-right: none;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+        .sidebar-tab.active {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+        }
+        .sidebar-tab i { display: block; font-size: 1rem; margin-bottom: 3px; }
+
+        .sidebar-panels { flex: 1; overflow-y: auto; overflow-x: hidden; }
+        .sidebar-panels::-webkit-scrollbar { width: 4px; }
+        .sidebar-panels::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+        .tab-panel { display: none; padding: 16px; }
+        .tab-panel.active { display: block; }
+
+        /* Form Elements */
+        .form-group { margin-bottom: 16px; }
+        .form-label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            margin-bottom: 6px;
+        }
+        .form-input {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            font-size: 0.85rem;
+            font-family: inherit;
+            color: var(--text);
+            transition: border-color 0.2s, box-shadow 0.2s;
+            background: white;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+        textarea.form-input { resize: vertical; min-height: 80px; }
+
+        /* Model Selector Cards */
+        .model-cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+        .model-card {
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 6px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: white;
+        }
+        .model-card:hover {
+            border-color: var(--accent);
+            background: var(--accent-light);
+        }
+        .model-card.selected {
+            border-color: var(--accent);
+            background: var(--accent-light);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+        }
+        .model-card i { font-size: 1.4rem; display: block; margin-bottom: 5px; color: var(--muted); }
+        .model-card.selected i { color: var(--accent); }
+        .model-card span { font-size: 0.7rem; font-weight: 600; color: var(--muted); }
+        .model-card.selected span { color: var(--accent); }
+        .model-card input[type="radio"] { display: none; }
+
+        /* Color Grid */
+        .color-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .color-item label { display: block; font-size: 0.72rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+        .color-input-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            padding: 5px 10px;
+            background: white;
+        }
+        .color-input-wrap input[type="color"] {
+            width: 22px;
+            height: 22px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            padding: 0;
+            background: none;
+        }
+        .color-input-wrap input[type="text"] {
+            flex: 1;
+            border: none;
+            outline: none;
+            font-size: 0.82rem;
+            font-family: monospace;
+            color: var(--text);
+            background: none;
+        }
+
+        /* Divider */
+        .section-divider {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 18px 0 14px;
+            color: var(--muted);
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .section-divider::before, .section-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        /* AI Badge */
+        .ai-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: var(--accent-light);
+            border: 1px solid #C7D2FE;
+            color: var(--accent);
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 6px;
+            transition: all 0.2s;
+        }
+        .ai-badge:hover { background: #E0E7FF; }
+
+        /* Import zone */
+        .import-zone {
+            border: 2px dashed var(--border);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: var(--bg);
+        }
+        .import-zone:hover { border-color: var(--accent); background: var(--accent-light); }
+        .import-zone i { font-size: 2rem; color: var(--muted); margin-bottom: 8px; display: block; }
+        .import-zone p { font-size: 0.82rem; color: var(--muted); }
+        .import-zone input[type="file"] { display: none; }
+        .import-zone strong { color: var(--text); }
+
+        .btn-generate {
+            width: 100%;
+            margin-top: 12px;
+            padding: 10px;
+            background: var(--success);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background 0.2s;
+        }
+        .btn-generate:hover { background: #047857; }
+        .btn-generate:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        /* ===================== PREVIEW AREA ===================== */
+        .preview-area {
+            flex: 1;
+            background: #E8EBF0;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: auto;
+        }
+        
+        .preview-canvas {
+            /* A4 landscape = 297mm x 210mm */
+            /* We scale to fit nicely in the available area */
+            --cert-w: 794px;
+            --cert-h: 561px;
+            width: var(--cert-w);
+            height: var(--cert-h);
+            transform-origin: center center;
+            background: white;
+            box-shadow: 0 8px 40px rgba(0,0,0,0.18), 0 2px 8px rgba(0,0,0,0.08);
+            border-radius: 4px;
+            overflow: hidden;
+            transition: box-shadow 0.3s;
+            position: relative;
+        }
+        .preview-canvas:hover {
+            box-shadow: 0 16px 56px rgba(0,0,0,0.22), 0 2px 8px rgba(0,0,0,0.08);
+        }
+        .preview-canvas iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+        }
+
+        /* Scale wrapper to prevent overflow */
+        .preview-scaler {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: auto;
+            min-height: min-content;
+            min-width: min-content;
+            padding: 40px;
+            padding-bottom: 100px; /* Espace pour la barre flottante */
+        }
+
+        /* Bottom floating toolbar */
+        .preview-floating-bar {
+            position: absolute;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--ink2);
+            border-radius: 14px;
+            padding: 8px 14px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+            z-index: 10;
+        }
+        .float-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            padding: 8px 14px;
+            border-radius: 10px;
+            border: none;
+            background: transparent;
+            color: rgba(255,255,255,0.55);
+            cursor: pointer;
+            font-size: 0.65rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            transition: all 0.2s;
+        }
+        .float-btn i { font-size: 1rem; }
+        .float-btn:hover { background: rgba(255,255,255,0.1); color: white; }
+        .float-btn.active { color: #A5B4FC; background: rgba(79, 70, 229, 0.25); }
+        .float-sep { width: 1px; height: 30px; background: rgba(255,255,255,0.1); margin: 0 4px; }
+
+        /* ===================== Spinner overlay ===================== */
+        .saving-badge {
+            position: fixed;
+            top: calc(var(--topbar-h) + 12px);
+            right: 16px;
+            background: var(--ink2);
+            color: rgba(255,255,255,0.7);
+            font-size: 0.75rem;
+            padding: 5px 12px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+            z-index: 999;
+        }
+        .saving-badge.show { opacity: 1; }
+
+        /* ===================== Responsive scaling ===================== */
+        @media (max-height: 700px) {
+            :root { --topbar-h: 48px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<header class="topbar">
+    <div class="topbar-left">
+        <a href="{% url 'certificats:details_formation' formation.id %}" class="topbar-back">
+            <i class="fa-solid fa-arrow-left"></i> Retour
+        </a>
+        <div class="topbar-title">
+            <span>{{ formation.nom }}</span>
+            <span class="chip">Éditeur</span>
+        </div>
+    </div>
+    <div class="topbar-right">
+        <!-- Onglets rapides -->
+        <div style="display: flex; align-items: center; gap: 2px; background: rgba(255,255,255,0.06); border-radius: 8px; padding: 3px;">
+            <button class="btn-topbar btn-topbar-ghost" onclick="switchTab(document.querySelector('.sidebar-tab'), 'tab-design')" style="padding: 5px 10px; font-size: 0.75rem;">
+                <i class="fa-solid fa-palette"></i> Design
+            </button>
+            <button class="btn-topbar btn-topbar-ghost" onclick="switchTab(document.querySelectorAll('.sidebar-tab')[1], 'tab-texte')" style="padding: 5px 10px; font-size: 0.75rem;">
+                <i class="fa-solid fa-pen-nib"></i> Texte
+            </button>
+            <button class="btn-topbar btn-topbar-ghost" onclick="switchTab(document.querySelectorAll('.sidebar-tab')[2], 'tab-style')" style="padding: 5px 10px; font-size: 0.75rem;">
+                <i class="fa-solid fa-droplet"></i> Style
+            </button>
+        </div>
+
+        <!-- Zoom -->
+        <div style="display: flex; align-items: center; gap: 2px; background: rgba(255,255,255,0.06); border-radius: 8px; padding: 3px;">
+            <button class="btn-topbar btn-topbar-ghost" onclick="zoomOut()" style="padding: 5px 10px; font-size: 0.75rem;" title="Zoom −"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+            <button class="btn-topbar btn-topbar-ghost" onclick="zoomReset()" style="padding: 5px 10px; font-size: 0.75rem;" title="Ajuster"><i class="fa-solid fa-compress"></i></button>
+            <button class="btn-topbar btn-topbar-ghost" onclick="zoomIn()" style="padding: 5px 10px; font-size: 0.75rem;" title="Zoom +"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+        </div>
+
+        <div style="width:1px; height:28px; background:rgba(255,255,255,0.1);"></div>
+
+        <div class="topbar-indicator">
+            <span class="dot"></span>
+            Sauvegarde auto
+        </div>
+
+        <!-- Partager -->
+        <button class="btn-topbar btn-topbar-ghost" onclick="partagerFormation()" title="Copier le lien de vérification">
+            <i class="fa-solid fa-share-nodes"></i> Partager
+        </button>
+
+        <a href="{% url 'certificats:galerie_templates' formation.id %}" class="btn-topbar btn-topbar-ghost">
+            <i class="fa-solid fa-grid-2"></i> Modèle
+        </a>
+
+        <!-- Supprimer la formation -->
+        <a href="{% url 'certificats:supprimer_formation' formation.id %}" class="btn-topbar" style="background: rgba(239,68,68,0.15); color: #fca5a5; border: 1px solid rgba(239,68,68,0.3);" onclick="return confirm('Supprimer définitivement la formation {{ formation.nom|escapejs }} et tous ses certificats ?')" title="Supprimer la formation">
+            <i class="fa-solid fa-trash"></i>
+        </a>
+
+        <button class="btn-topbar btn-topbar-accent" onclick="openImportPanel()">
+            <i class="fa-solid fa-bolt"></i> Générer
+        </button>
+    </div>
+</header>
+
+<!-- Saving badge -->
+<div class="saving-badge" id="saving-badge">
+    <i class="fa-solid fa-circle-notch fa-spin"></i> Sauvegarde…
+</div>
+
+<!-- MAIN LAYOUT -->
+<div class="editor-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-tabs">
+            <button class="sidebar-tab active" onclick="switchTab(this,'tab-design')" title="Design">
+                <i class="fa-solid fa-palette"></i>Design
+            </button>
+            <button class="sidebar-tab" onclick="switchTab(this,'tab-texte')" title="Texte">
+                <i class="fa-solid fa-pen-nib"></i>Texte
+            </button>
+            <button class="sidebar-tab" onclick="switchTab(this,'tab-style')" title="Style">
+                <i class="fa-solid fa-droplet"></i>Style
+            </button>
+            <button class="sidebar-tab" onclick="switchTab(this,'tab-images')" title="Images">
+                <i class="fa-solid fa-image"></i>Images
+            </button>
+            <button class="sidebar-tab" onclick="switchTab(this,'tab-email')" title="Email">
+                <i class="fa-solid fa-envelope"></i>Email
+            </button>
+            <button class="sidebar-tab" onclick="switchTab(this,'tab-import')" id="tab-import-btn" title="Import">
+                <i class="fa-solid fa-file-excel"></i>Import
+            </button>
+        </div>
+
+        <div class="sidebar-panels">
+
+            <!-- ===== TAB: DESIGN (choix modèle) ===== -->
+            <div class="tab-panel active" id="tab-design">
+                <div class="section-divider">Modèle de base</div>
+                <div class="model-cards">
+                    <label class="model-card {% if template.nom_modele_html == 'classique' %}selected{% endif %}">
+                        <input type="radio" name="nom_modele_html" value="classique" class="auto-save" {% if template.nom_modele_html == 'classique' %}checked{% endif %}>
+                        <i class="fa-solid fa-scroll"></i>
+                        <span>Classique</span>
+                    </label>
+                    <label class="model-card {% if template.nom_modele_html == 'elegant' %}selected{% endif %}">
+                        <input type="radio" name="nom_modele_html" value="elegant" class="auto-save" {% if template.nom_modele_html == 'elegant' %}checked{% endif %}>
+                        <i class="fa-solid fa-gem"></i>
+                        <span>Élégant</span>
+                    </label>
+                    <label class="model-card {% if template.nom_modele_html == 'moderne' %}selected{% endif %}">
+                        <input type="radio" name="nom_modele_html" value="moderne" class="auto-save" {% if template.nom_modele_html == 'moderne' %}checked{% endif %}>
+                        <i class="fa-solid fa-layer-group"></i>
+                        <span>Moderne</span>
+                    </label>
+                </div>
+
+                <div class="section-divider">Options d'affichage</div>
+                <div class="form-group">
+                    <label class="form-label">Orientation</label>
+                    <select class="form-input">
+                        <option selected>Paysage (A4)</option>
+                        <option>Portrait (A4)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- ===== TAB: TEXTE ===== -->
+            <div class="tab-panel" id="tab-texte">
+                <div class="form-group">
+                    <label class="form-label">Police de caractères</label>
+                    <select name="police" class="form-input auto-save">
+                        <option value="Arial, sans-serif" {% if template.police == 'Arial, sans-serif' %}selected{% endif %}>Arial</option>
+                        <option value="'Times New Roman', serif" {% if template.police == "'Times New Roman', serif" %}selected{% endif %}>Times New Roman</option>
+                        <option value="'Roboto', sans-serif" {% if template.police == "'Roboto', sans-serif" %}selected{% endif %}>Roboto</option>
+                        <option value="'Montserrat', sans-serif" {% if template.police == "'Montserrat', sans-serif" %}selected{% endif %}>Montserrat</option>
+                        <option value="'Playfair Display', serif" {% if template.police == "'Playfair Display', serif" %}selected{% endif %}>Playfair Display</option>
+                        <option value="'Great Vibes', cursive" {% if template.police == "'Great Vibes', cursive" %}selected{% endif %}>Great Vibes (Manuscrit)</option>
+                    </select>
+                </div>
+
+                <div class="color-picker-grid">
+                    <div>
+                        <label class="form-label">Principale</label>
+                        <input type="color" name="couleur_principale" class="form-input color-input auto-save" value="{{ template.couleur_principale }}">
+                    </div>
+                <div class="form-group">
+                    <label class="form-label">Titre principal</label>
+                    <input type="text" name="titre_principal" class="form-input auto-save" value="{{ template.titre_principal }}">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Texte d'introduction</label>
+                    <input type="text" name="texte_intro" class="form-input auto-save" value="{{ template.texte_intro }}">
+                </div>
+                <div class="form-group">
+                    <div class="ai-badge" onclick="openAIAssistant('texte_felicitations')">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Assistant IA
+                    </div>
+                    <label class="form-label">Texte de félicitations</label>
+                    <textarea name="texte_felicitations" class="form-input auto-save">{{ template.texte_felicitations }}</textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Titre du formateur</label>
+                    <input type="text" name="mention_formateur" class="form-input auto-save" value="{{ template.mention_formateur }}">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Mention bas de page</label>
+                    <textarea name="mention_bas_de_page" class="form-input auto-save" rows="2">{{ template.mention_bas_de_page }}</textarea>
+                </div>
+            </div>
+
+            <!-- ===== TAB: STYLE (Couleurs) ===== -->
+            <div class="tab-panel" id="tab-style">
+                <div class="section-divider">Couleurs</div>
+                <div class="color-grid">
+                    <div class="color-item">
+                        <label>Accent / Bordures</label>
+                        <div class="color-input-wrap">
+                            <input type="color" value="{{ template.couleur_principale }}" oninput="syncColor(this,'couleur_principale')">
+                            <input type="text" value="{{ template.couleur_principale }}" name="couleur_principale" class="auto-save" oninput="syncColorText(this)">
+                        </div>
+                    </div>
+                    <div class="color-item">
+                        <label>Secondaire</label>
+                        <div class="color-input-wrap">
+                            <input type="color" value="{{ template.couleur_secondaire }}" oninput="syncColor(this,'couleur_secondaire')">
+                            <input type="text" value="{{ template.couleur_secondaire }}" name="couleur_secondaire" class="auto-save" oninput="syncColorText(this)">
+                        </div>
+                    </div>
+                    <div class="color-item">
+                        <label>En-tête</label>
+                        <div class="color-input-wrap">
+                            <input type="color" value="{{ template.couleur_entete }}" oninput="syncColor(this,'couleur_entete')">
+                            <input type="text" value="{{ template.couleur_entete }}" name="couleur_entete" class="auto-save" oninput="syncColorText(this)">
+                        </div>
+                    </div>
+                    <div class="color-item">
+                        <label>Fond</label>
+                        <div class="color-input-wrap">
+                            <input type="color" value="{{ template.couleur_fond }}" oninput="syncColor(this,'couleur_fond')">
+                            <input type="text" value="{{ template.couleur_fond }}" name="couleur_fond" class="auto-save" oninput="syncColorText(this)">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-divider">Typographie</div>
+                <div class="form-group">
+                    <label class="form-label">Police</label>
+                    <select name="police" class="form-input auto-save">
+                        <option value="Inter" {% if template.police == "Inter" %}selected{% endif %}>Inter</option>
+                        <option value="Georgia" {% if template.police == "Georgia" %}selected{% endif %}>Georgia</option>
+                        <option value="Times New Roman" {% if template.police == "Times New Roman" %}selected{% endif %}>Times New Roman</option>
+                        <option value="Helvetica" {% if template.police == "Helvetica" %}selected{% endif %}>Helvetica</option>
+                        <option value="Palatino" {% if template.police == "Palatino" %}selected{% endif %}>Palatino</option>
+                        <option value="Garamond" {% if template.police == "Garamond" %}selected{% endif %}>Garamond</option>
+                        <option value="Playfair Display" {% if template.police == "Playfair Display" %}selected{% endif %}>Playfair Display</option>
+                        <option value="Roboto" {% if template.police == "Roboto" %}selected{% endif %}>Roboto</option>
+                        <option value="Open Sans" {% if template.police == "Open Sans" %}selected{% endif %}>Open Sans</option>
+                        <option value="Lato" {% if template.police == "Lato" %}selected{% endif %}>Lato</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Taille de police</label>
+                    <input type="number" name="taille_police" class="form-input auto-save" value="{{ template.taille_police }}" min="8" max="24">
+                </div>
+
+                <div class="section-divider">Mise en page</div>
+                <div class="form-group">
+                    <label class="form-label">Marges (mm)</label>
+                    <input type="number" name="marges" class="form-input auto-save" value="{{ template.marges }}" min="5" max="50">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Hauteur de ligne</label>
+                    <input type="number" name="espacement_ligne" class="form-input auto-save" value="{{ template.espacement_ligne }}" min="1" max="3" step="0.1">
+                </div>
+            </div>
+
+            <!-- ===== TAB: IMAGES ===== -->
+            <div class="tab-panel" id="tab-images">
+                <div class="section-divider">Logo & Signature</div>
+                <div class="form-group">
+                    <label class="form-label">Logo de l'organisation (PNG/JPG)</label>
+                    {% if template.logo_organisation %}
+                        <div style="margin-bottom:10px;"><img src="{{ template.logo_organisation.url }}" style="max-height:50px;" alt="Logo"></div>
+                    {% endif %}
+                    <input type="file" name="logo_organisation" class="form-input auto-save-file" accept="image/png, image/jpeg">
+                </div>
+                
+                <div class="form-group" style="margin-top:20px;">
+                    <label class="form-label">Signature du formateur</label>
+                    <p style="font-size: 0.8rem; color: #6b7280; margin-bottom: 8px;">Option 1: Uploader une image (PNG transparent)</p>
+                    {% if template.signature_formateur %}
+                        <div style="margin-bottom:10px;"><img src="{{ template.signature_formateur.url }}" style="max-height:50px;" alt="Signature"></div>
+                    {% endif %}
+                    <input type="file" name="signature_formateur" class="form-input auto-save-file" accept="image/png">
+                    
+                    <div style="margin: 15px 0; border-top: 1px dashed #d1d5db;"></div>
+                    
+                    <p style="font-size: 0.8rem; color: #6b7280; margin-bottom: 8px;">Option 2: Signer directement ici</p>
+                    <div style="border: 1px solid #d1d5db; border-radius: 4px; background: #fff; overflow: hidden; position: relative;">
+                        <canvas id="signature-pad" style="width: 100%; height: 150px; display: block; touch-action: none; cursor: crosshair;"></canvas>
+                        <button type="button" onclick="clearSignature()" style="position: absolute; top: 5px; right: 5px; font-size: 0.7rem; padding: 2px 6px; border: 1px solid #d1d5db; background: #f3f4f6; color: #374151; border-radius: 4px; cursor: pointer;">
+                            <i class="fa-solid fa-eraser"></i> Effacer
+                        </button>
+                    </div>
+                    <button type="button" onclick="saveSignature()" class="btn-generate" style="margin-top: 10px; width: auto; font-size: 0.8rem; padding: 6px 12px; background: #2563eb;">
+                        <i class="fa-solid fa-check"></i> Valider la signature dessinée
+                    </button>
+                    <p id="signature-status" style="font-size: 0.75rem; color: #16a34a; display: none; margin-top: 5px;"><i class="fa-solid fa-check-circle"></i> Signature capturée avec succès. Régénérez les PDFs.</p>
+                </div>
+            </div>
+
+            <!-- ===== TAB: IMPORT ===== -->
+            <div class="tab-panel" id="tab-import">
+                <div class="section-divider">Import en masse</div>
+                <div class="import-zone" onclick="document.getElementById('excel-file').click()">
+                    <i class="fa-solid fa-file-excel" style="color: #16A34A;"></i>
+                    <strong>Cliquez pour choisir un fichier</strong>
+                    <p>Fichier .xlsx avec colonnes minimales :</p>
+                    <ul style="font-size: 0.75rem; text-align: left; display: inline-block;">
+                        <li>Prénom</li>
+                        <li>Nom</li>
+                        <li>Email</li>
+                    </ul>
+                    <input type="file" id="excel-file" accept=".xlsx" onchange="updateFileLabel(this)">
+                </div>
+                
+                <div class="form-group" style="margin-top: 15px; padding: 10px; background: rgba(13,148,136,0.1); border-left: 3px solid #0d9488; font-size: 0.85rem; border-radius: 4px;">
+                    <strong>💡 Champs Dynamiques :</strong>
+                    Vous pouvez ajouter autant de colonnes que vous voulez (ex: <i>Mention</i>, <i>Note</i>). Elles seront utilisables dans le texte avec `{{ diplome.donnees.Mention }}`.
+                </div>
+                
+                <p id="file-label" style="font-size: 0.78rem; color: var(--muted); text-align: center; margin-top: 8px; display: none;"></p>
+                <button class="btn-generate" id="btn-generer" onclick="handleImportAndGenerate()">
+                    <i class="fa-solid fa-bolt"></i> Générer les Certificats
+                </button>
+            </div>
+            
+            <!-- ===== TAB: EMAIL ===== -->
+            <div class="tab-panel" id="tab-email">
+                <div class="section-divider">Personnalisation de l'email</div>
+                <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 15px;">
+                    Cet email sera envoyé aux étudiants avec leur certificat en pièce jointe.
+                    <br><br>
+                    <strong>Variables disponibles :</strong><br>
+                    <code style="background:var(--bg-tertiary); padding:2px 4px; border-radius:4px;">{prenom}</code>, 
+                    <code style="background:var(--bg-tertiary); padding:2px 4px; border-radius:4px;">{nom}</code>, 
+                    <code style="background:var(--bg-tertiary); padding:2px 4px; border-radius:4px;">{formation}</code>
+                </p>
+                
+                <div class="section-divider">Images et Logos</div>
+                <div class="form-group">
+                    <label class="form-label">Logo Organisation (Haut centre)</label>
+                    <input type="file" name="logo_organisation" id="logoUpload" class="form-input file-input auto-upload" accept="image/*">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Image de fond personnalisée</label>
+                    <input type="file" name="fichier_fond" id="fondUpload" class="form-input file-input auto-upload" accept="image/*">
+                    <small style="color:#94a3b8; display:block; margin-top:4px;">Remplacera le fond du modèle si vous choisissez le mode "personnalisé".</small>
+                </div>
+                
+                <div class="section-divider">Filigrane (Watermark)</div>
+                <div class="form-group">
+                    <label class="form-label">Filigrane Texte (ex: CONFIDENTIEL)</label>
+                    <input type="text" name="filigrane_texte" class="form-input auto-save" value="{{ template.filigrane_texte|default:'' }}">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Filigrane Image (Logo transparent)</label>
+                    <input type="file" name="filigrane_image" id="filigraneImageUpload" class="form-input file-input auto-upload" accept="image/*">
+                </div>
+                
+                <div class="section-divider">Signature Formateur</div>
+                <div class="form-group">
+                    <label class="form-label">Sujet de l'email</label>
+                    <input type="text" name="sujet_email" class="form-input auto-save" value="{{ template.sujet_email }}">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Corps du message</label>
+                    <textarea name="corps_email" class="form-input auto-save" style="min-height: 250px; resize: vertical;">{{ template.corps_email }}</textarea>
+                </div>
+            </div>
+
+        </div>
+    </aside>
+
+    <!-- PREVIEW -->
+    <main class="preview-area" id="preview-area">
+        <div class="preview-scaler" id="preview-scaler">
+            <div class="preview-canvas" id="preview-canvas">
+                <iframe id="preview-frame"
+                    src="{% url 'certificats:preview_certificat_template' formation.id template.nom_modele_html %}"
+                    title="Aperçu du certificat"
+                    scrolling="no">
+                </iframe>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<script>
+    // ===================== TABS =====================
+    function switchTab(btn, panelId) {
+        document.querySelectorAll('.sidebar-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(panelId).classList.add('active');
+        
+        // Redimensionner le canvas si l'onglet Images est ouvert
+        if (panelId === 'tab-images' && typeof resizeCanvas === 'function') {
+            setTimeout(resizeCanvas, 50); // Petit délai pour laisser le display: block s'appliquer
+        }
+    }
+
+    function openImportPanel() {
+        const importBtn = document.getElementById('tab-import-btn');
+        switchTab(importBtn, 'tab-import');
+    }
+
+    // ===================== PREVIEW SCALING =====================
+    let currentScale = 1;
+
+    function fitPreview() {
+        const area = document.getElementById('preview-area');
+        const canvas = document.getElementById('preview-canvas');
+        const certW = 794;
+        const certH = 561;
+        const areaW = area.clientWidth - 80;
+        const areaH = area.clientHeight - 100;
+        const scaleX = areaW / certW;
+        const scaleY = areaH / certH;
+        currentScale = Math.min(scaleX, scaleY, 1);
+        canvas.style.transform = `scale(${currentScale})`;
+    }
+
+    function zoomIn()    { currentScale = Math.min(currentScale + 0.1, 1.5); document.getElementById('preview-canvas').style.transform = `scale(${currentScale})`; }
+    function zoomOut()   { currentScale = Math.max(currentScale - 0.1, 0.3); document.getElementById('preview-canvas').style.transform = `scale(${currentScale})`; }
+    function zoomReset() { fitPreview(); }
+
+    window.addEventListener('resize', fitPreview);
+    window.addEventListener('DOMContentLoaded', fitPreview);
+
+    // ===================== AUTO-SAVE =====================
+    let saveTimer = null;
+    const savingBadge = document.getElementById('saving-badge');
+
+    function showSaving() {
+        savingBadge.classList.add('show');
+    }
+    function hideSaving() {
+        savingBadge.classList.remove('show');
+    }
+
+    function collectFormData() {
+        const formData = new FormData();
+        
+        // Collecter les inputs classiques
+        document.querySelectorAll('.auto-save').forEach(input => {
+            if(input.type === 'radio' && !input.checked) return;
+            formData.append(input.name, input.value);
+        });
+        
+        // Collecter les fichiers (Logo, Signature)
+        document.querySelectorAll('.auto-save-file').forEach(input => {
+            if(input.files.length > 0) {
+                formData.append(input.name, input.files[0]);
+            }
+        });
+        
+        return formData;
+    }
+
+    function triggerSave() {
+        showSaving();
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => {
+            const formData = collectFormData();
+            formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+            // Récupérer l'éventuelle signature en base64
+            if (window.signatureBase64) {
+                formData.append('signature_base64', window.signatureBase64);
+            }
+
+            fetch("{% url 'certificats:api_maj_certificat' formation.id %}", { method: 'POST', body: formData })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success) refreshPreview();
+                    hideSaving();
+                })
+                .catch(() => hideSaving());
+        }, 600);
+    }
+    
+    function saveSettings() {
+        triggerSave();
+    }
+
+    function saveField(name, value) {
+        triggerSave();
+    }
+
+    document.querySelectorAll('.auto-save, .auto-save-file').forEach(el => {
+        const evt = (el.type === 'radio' || el.type === 'color' || el.type === 'file') ? 'change' : 'input';
+        el.addEventListener(evt, function() {
+            // Radio styling
+            if (this.type === 'radio' && this.name === 'nom_modele_html') {
+                document.querySelectorAll('.model-card').forEach(c => c.classList.remove('selected'));
+                this.parentElement.classList.add('selected');
+            }
+            triggerSave();
+        });
+        // Also on blur for text/textarea
+        if (el.type !== 'radio') {
+            el.addEventListener('change', function() { saveField(this.name, this.value); });
+        }
+    });
+
+    // ===================== PREVIEW REFRESH =====================
+    function refreshPreview() {
+        const frame = document.getElementById('preview-frame');
+        frame.src = frame.src.split('?')[0] + '?t=' + Date.now();
+    }
+
+    // ===================== COLOR SYNC =====================
+    function syncColor(colorPicker, fieldName) {
+        const textInput = document.querySelector(`input[name="${fieldName}"]`);
+        if (textInput) {
+            textInput.value = colorPicker.value;
+            saveField(fieldName, colorPicker.value);
+        }
+    }
+    function syncColorText(textInput) {
+        const wrap = textInput.closest('.color-input-wrap');
+        const colorPicker = wrap.querySelector('input[type="color"]');
+        if (/^#[0-9a-fA-F]{6}$/.test(textInput.value)) {
+            colorPicker.value = textInput.value;
+        }
+    }
+
+    // ===================== IMPORT =====================
+    function updateFileLabel(input) {
+        const label = document.getElementById('file-label');
+        if (input.files[0]) {
+            label.textContent = '📎 ' + input.files[0].name;
+            label.style.display = 'block';
+        }
+    }
+
+    function handleImportAndGenerate() {
+        const fileInput = document.getElementById('excel-file');
+        if (!fileInput.files[0]) {
+            alert('Veuillez sélectionner un fichier Excel (.xlsx).');
+            return;
+        }
+        const btn = document.getElementById('btn-generer');
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Génération en cours…';
+        btn.disabled = true;
+
+        let fd = new FormData();
+        fd.append('fichier_excel', fileInput.files[0]);
+        fd.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+
+        fetch('{% url "certificats:api_generer_masse" formation.id %}', { method: 'POST', body: fd })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    window.location.href = '{% url "certificats:details_formation" formation.id %}';
+                } else {
+                    alert('Erreur : ' + data.error);
+                    btn.innerHTML = '<i class="fa-solid fa-bolt"></i> Générer les Certificats';
+                    btn.disabled = false;
+                }
+            })
+            .catch(() => {
+                alert("Une erreur s'est produite.");
+                btn.innerHTML = '<i class="fa-solid fa-bolt"></i> Générer les Certificats';
+                btn.disabled = false;
+            });
+    }
+
+    // ===================== AI ASSISTANT =====================
+    function openAIAssistant(field) {
+        alert("✨ Assistant IA — Champ : " + field + "\n\nCette fonctionnalité arrive prochainement !");
+    }
+
+    // ===================== GESTION DU PAD DE SIGNATURE =====================
+    const canvas = document.getElementById('signature-pad');
+    if (canvas) {
+        const ctx = canvas.getContext('2d');
+        let isDrawing = false;
+        
+        // Ajuster la taille du canvas
+        window.resizeCanvas = function() {
+            const ratio =  Math.max(window.devicePixelRatio || 1, 1);
+            canvas.width = canvas.offsetWidth * ratio;
+            canvas.height = canvas.offsetHeight * ratio;
+            ctx.scale(ratio, ratio);
+            ctx.strokeStyle = '#000000';
+            ctx.lineWidth = 2;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+        };
+        
+        window.addEventListener("resize", resizeCanvas);
+        // Ne pas appeler tout de suite, sera appelé par switchTab
+        
+        function getCoordinates(event) {
+            const rect = canvas.getBoundingClientRect();
+            if (event.touches && event.touches.length > 0) {
+                return {
+                    x: event.touches[0].clientX - rect.left,
+                    y: event.touches[0].clientY - rect.top
+                };
+            }
+            return {
+                x: event.clientX - rect.left,
+                y: event.clientY - rect.top
+            };
+        }
+
+        function startDrawing(e) {
+            isDrawing = true;
+            const coords = getCoordinates(e);
+            ctx.beginPath();
+            ctx.moveTo(coords.x, coords.y);
+            e.preventDefault();
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+            const coords = getCoordinates(e);
+            ctx.lineTo(coords.x, coords.y);
+            ctx.stroke();
+            e.preventDefault();
+        }
+
+        function stopDrawing() {
+            isDrawing = false;
+        }
+
+        // Mouse Events
+        canvas.addEventListener('mousedown', startDrawing);
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('mouseup', stopDrawing);
+        canvas.addEventListener('mouseout', stopDrawing);
+
+        // Touch Events
+        canvas.addEventListener('touchstart', startDrawing, {passive: false});
+        canvas.addEventListener('touchmove', draw, {passive: false});
+        canvas.addEventListener('touchend', stopDrawing);
+        canvas.addEventListener('touchcancel', stopDrawing);
+
+        window.clearSignature = function() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            window.signatureBase64 = null;
+            document.getElementById('signature-status').style.display = 'none';
+        };
+
+        window.saveSignature = function() {
+            // Vérifier si le canvas est vide (très simple vérif)
+            const blank = document.createElement('canvas');
+            blank.width = canvas.width;
+            blank.height = canvas.height;
+            if (canvas.toDataURL() === blank.toDataURL()) {
+                alert("La signature est vide !");
+                return;
+            }
+            
+            // Exporter en PNG transparent
+            window.signatureBase64 = canvas.toDataURL("image/png");
+            document.getElementById('signature-status').style.display = 'block';
+            
+            // Déclencher une sauvegarde automatique de l'éditeur
+            triggerSave();
+        };
+    }
+    // ===================== PARTAGER =====================
+    function partagerFormation() {
+        // Copie le lien de la page de détails dans le presse-papier
+        const url = window.location.origin + "{% url 'certificats:details_formation' formation.id %}";
+        if (navigator.clipboard) {
+            navigator.clipboard.writeText(url).then(() => {
+                const btn = document.querySelector('[onclick="partagerFormation()"]');
+                const oldHtml = btn.innerHTML;
+                btn.innerHTML = '<i class="fa-solid fa-check"></i> Copié !';
+                btn.style.color = '#86efac';
+                setTimeout(() => { btn.innerHTML = oldHtml; btn.style.color = ''; }, 2000);
+            });
+        } else {
+            prompt("Copiez ce lien :", url);
+        }
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,485 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CV Prestige — {{ cv.prenom|default:'Jean' }} {{ cv.nom|default:'Dupont' }}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+  :root {
+    --accent: {{ cv.couleur_principale|default:'#b45309' }};
+    --accent-subtle: color-mix(in srgb, var(--accent) 12%, transparent);
+    --gold: #d97706;
+    --navy-dark: #0f172a;
+    --charcoal: #1e293b;
+    --text-muted: #64748b;
+    --border-light: #e2e8f0;
+    --cv-font: '{{ cv.police|default:"Plus Jakarta Sans" }}', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    background: #cbd5e1;
+    font-family: var(--cv-font);
+    color: var(--charcoal);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto;
+    background: #ffffff;
+    box-shadow: 0 15px 45px rgba(0,0,0,0.15);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Prestige Top Dual Bar */
+  .prestige-top-bar {
+    height: 6px;
+    background: linear-gradient(90deg, var(--navy-dark) 0%, var(--accent) 50%, var(--gold) 100%);
+  }
+
+  /* Header Box */
+  .prestige-header {
+    background: #ffffff;
+    padding: 14mm 18mm 12mm 18mm;
+    border-bottom: 2px solid var(--border-light);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .prestige-title-box {
+    flex: 1;
+  }
+
+  .prestige-name {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    color: var(--navy-dark);
+    line-height: 1.1;
+  }
+
+  .prestige-name span {
+    color: var(--accent);
+  }
+
+  .prestige-role {
+    font-size: 13.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    margin-top: 4px;
+    margin-bottom: 10px;
+  }
+
+  /* Contact Chips */
+  .prestige-contacts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    font-size: 10.5px;
+    color: var(--charcoal);
+  }
+
+  .p-contact {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .p-contact i {
+    color: var(--accent);
+    font-size: 11px;
+  }
+
+  .prestige-photo-wrap {
+    margin-left: 20px;
+    flex-shrink: 0;
+  }
+
+  .prestige-photo {
+    width: 82px;
+    height: 82px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid var(--accent);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+  }
+
+  /* Layout Body */
+  .prestige-body {
+    padding: 14mm 18mm 16mm 18mm;
+    display: grid;
+    grid-template-columns: 1fr 64mm;
+    gap: 22px;
+  }
+
+  /* Section Title */
+  .sec-title-pres {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 13.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--navy-dark);
+    border-bottom: 1.5px solid var(--border-light);
+    padding-bottom: 4px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .sec-title-pres::after {
+    content: '◆';
+    color: var(--accent);
+    font-size: 8px;
+  }
+
+  .prestige-summary {
+    font-size: 11px;
+    line-height: 1.65;
+    color: #334155;
+    background: #f8fafc;
+    border-left: 3px solid var(--accent);
+    padding: 10px 14px;
+    border-radius: 0 6px 6px 0;
+    margin-bottom: 16px;
+    text-align: justify;
+  }
+
+  /* Experience Entries */
+  .pres-entries {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .pres-entry {
+    border-bottom: 1px solid #f1f5f9;
+    padding-bottom: 10px;
+  }
+
+  .pres-entry:last-child {
+    border-bottom: none;
+  }
+
+  .pres-entry-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 2px;
+  }
+
+  .pres-entry-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--navy-dark);
+  }
+
+  .pres-entry-date {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .pres-entry-sub {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 3px;
+  }
+
+  .pres-entry-desc {
+    font-size: 10.5px;
+    line-height: 1.55;
+    color: #475569;
+  }
+
+  /* Sidebar blocks */
+  .pres-side-box {
+    margin-bottom: 16px;
+  }
+
+  /* Skills */
+  .pres-skills-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .pres-skill-item {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .pres-skill-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--navy-dark);
+  }
+
+  .pres-skill-track {
+    height: 4px;
+    background: #e2e8f0;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .pres-skill-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent) 0%, var(--gold) 100%);
+  }
+
+  /* Languages */
+  .pres-lang-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .pres-lang-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10.5px;
+    padding: 3px 0;
+    border-bottom: 1px dashed var(--border-light);
+  }
+
+  .pres-lang-row strong {
+    color: var(--navy-dark);
+  }
+
+  .pres-lang-row span {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* Hobbies */
+  .pres-hobbies-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .pres-hobby-tag {
+    font-size: 9.5px;
+    background: #f8fafc;
+    border: 1px solid var(--border-light);
+    padding: 3px 8px;
+    border-radius: 4px;
+    color: var(--charcoal);
+  }
+
+  @media print {
+    body { background: #ffffff; }
+    .page { margin: 0; box-shadow: none; width: 100%; min-height: 100%; }
+    @page { size: A4; margin: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <div class="prestige-top-bar"></div>
+
+  <!-- Header -->
+  <header class="prestige-header">
+    <div class="prestige-title-box">
+      <h1 class="prestige-name">
+        <span data-cv="prenom">{{ cv.prenom|default:'Jean' }}</span>
+        <span data-cv="nom">{{ cv.nom|default:'Dupont' }}</span>
+      </h1>
+      <div class="prestige-role" data-cv="poste">{{ cv.poste_recherche|default:'Executive Leader / Directeur Associé' }}</div>
+
+      <div class="prestige-contacts">
+        {% if cv.email %}
+        <div class="p-contact">
+          <i class="fa-solid fa-envelope"></i>
+          <span data-cv="email">{{ cv.email }}</span>
+        </div>
+        {% endif %}
+        {% if cv.telephone %}
+        <div class="p-contact">
+          <i class="fa-solid fa-phone"></i>
+          <span data-cv="telephone">{{ cv.telephone }}</span>
+        </div>
+        {% endif %}
+        {% if cv.ville %}
+        <div class="p-contact">
+          <i class="fa-solid fa-location-dot"></i>
+          <span data-cv="ville">{{ cv.ville }}{% if cv.pays %}, {{ cv.pays }}{% endif %}</span>
+        </div>
+        {% endif %}
+        {% if cv.linkedin %}
+        <div class="p-contact">
+          <i class="fa-brands fa-linkedin"></i>
+          <span data-cv="linkedin">{{ cv.linkedin }}</span>
+        </div>
+        {% endif %}
+        {% if cv.site_web %}
+        <div class="p-contact">
+          <i class="fa-solid fa-globe"></i>
+          <span data-cv="site_web">{{ cv.site_web }}</span>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if cv.photo %}
+    <div class="prestige-photo-wrap">
+      <img src="{{ cv.photo.url }}" alt="Photo" class="prestige-photo">
+    </div>
+    {% endif %}
+  </header>
+
+  <!-- Body -->
+  <div class="prestige-body">
+    <!-- Main Left Column -->
+    <div>
+      <!-- Profile -->
+      {% if cv.description %}
+      <div class="prestige-summary" data-cv="description">
+        {{ cv.description|linebreaksbr }}
+      </div>
+      {% endif %}
+
+      <!-- Experiences -->
+      {% for section in sections %}
+        {% if section.type_section == 'experience' and section.elements.all %}
+        <div class="pres-entries">
+          <h2 class="sec-title-pres">{{ section.titre_affiche|default:'Expérience Professionnelle' }}</h2>
+          {% for el in section.elements.all %}
+          <div class="pres-entry">
+            <div class="pres-entry-head">
+              <span class="pres-entry-title">{{ el.titre }}</span>
+              {% if el.periode_affiche %}
+              <span class="pres-entry-date">{{ el.periode_affiche }}</span>
+              {% endif %}
+            </div>
+            <div class="pres-entry-sub">{{ el.sous_titre }}{% if el.lieu %} · {{ el.lieu }}{% endif %}</div>
+            {% if el.description %}
+            <div class="pres-entry-desc">{{ el.description|linebreaksbr }}</div>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      {% endfor %}
+
+      <!-- Formations -->
+      {% for section in sections %}
+        {% if section.type_section == 'formation' and section.elements.all %}
+        <div class="pres-entries">
+          <h2 class="sec-title-pres">{{ section.titre_affiche|default:'Formation & Titres' }}</h2>
+          {% for el in section.elements.all %}
+          <div class="pres-entry">
+            <div class="pres-entry-head">
+              <span class="pres-entry-title">{{ el.titre }}</span>
+              {% if el.periode_affiche %}
+              <span class="pres-entry-date">{{ el.periode_affiche }}</span>
+              {% endif %}
+            </div>
+            <div class="pres-entry-sub">{{ el.sous_titre }}{% if el.lieu %} · {{ el.lieu }}{% endif %}</div>
+            {% if el.description %}
+            <div class="pres-entry-desc">{{ el.description|linebreaksbr }}</div>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      {% endfor %}
+
+      <!-- Other Custom Sections -->
+      {% for section in sections %}
+        {% if section.type_section != 'experience' and section.type_section != 'formation' and section.elements.all %}
+        <div class="pres-entries">
+          <h2 class="sec-title-pres">{{ section.titre_affiche }}</h2>
+          {% for el in section.elements.all %}
+          <div class="pres-entry">
+            <div class="pres-entry-head">
+              <span class="pres-entry-title">{{ el.titre }}</span>
+              {% if el.periode_affiche %}
+              <span class="pres-entry-date">{{ el.periode_affiche }}</span>
+              {% endif %}
+            </div>
+            <div class="pres-entry-sub">{{ el.sous_titre }}{% if el.lieu %} · {{ el.lieu }}{% endif %}</div>
+            {% if el.description %}
+            <div class="pres-entry-desc">{{ el.description|linebreaksbr }}</div>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    <!-- Right Column Sidebar -->
+    <div>
+      <!-- Skills -->
+      {% if competences %}
+      <div class="pres-side-box">
+        <h3 class="sec-title-pres">Expertises Clés</h3>
+        <div class="pres-skills-list">
+          {% for comp in competences %}
+          <div class="pres-skill-item">
+            <div class="pres-skill-top">
+              <span>{{ comp.nom }}</span>
+            </div>
+            <div class="pres-skill-track">
+              <div class="pres-skill-fill" style="width: {% if comp.niveau == '5' %}100{% elif comp.niveau == '4' %}80{% elif comp.niveau == '3' %}60{% elif comp.niveau == '2' %}40{% else %}25{% endif %}%;"></div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Languages -->
+      {% if langues %}
+      <div class="pres-side-box">
+        <h3 class="sec-title-pres">Langues</h3>
+        <div class="pres-lang-list">
+          {% for lang in langues %}
+          <div class="pres-lang-row">
+            <strong>{{ lang.nom }}</strong>
+            <span>{{ lang.get_niveau_display }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Hobbies -->
+      {% if hobbies %}
+      <div class="pres-side-box">
+        <h3 class="sec-title-pres">Activités & Intérêts</h3>
+        <div class="pres-hobbies-wrap">
+          {% for h in hobbies %}
+          <span class="pres-hobby-tag">{{ h.icone|default:'' }} {{ h.nom }}</span>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

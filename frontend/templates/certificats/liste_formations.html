@@ -1,0 +1,269 @@
+{% extends 'base.html' %}
+
+{% block titre %}Certificats & Formations - ValoraPro{% endblock %}
+
+{% block extra_css %}
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    .dashboard {
+        display: grid;
+        grid-template-columns: 260px 1fr;
+        min-height: 100vh;
+        background: #f5f5f5;
+    }
+    
+    /* ===== SIDEBAR NOIR ===== */
+    .sidebar {
+        background: #1a1a2e;
+        color: white;
+        padding: 1.5rem;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .sidebar-logo {
+        font-size: 1.3rem;
+        font-weight: 800;
+        color: white;
+        text-decoration: none;
+        margin-bottom: 2rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .logo-icon {
+        width: 32px;
+        height: 32px;
+        background: #4a5568;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.9rem;
+    }
+    
+    .btn-nouveau {
+        background: transparent;
+        color: white;
+        border: 1px solid rgba(255,255,255,0.3);
+        padding: 0.7rem;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        margin-bottom: 2rem;
+        transition: all 0.3s;
+        text-decoration: none;
+    }
+    
+    .btn-nouveau:hover {
+        background: rgba(255,255,255,0.1);
+    }
+    
+    .sidebar-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+        flex: 1;
+    }
+    
+    .sidebar-nav a {
+        color: rgba(255,255,255,0.7);
+        text-decoration: none;
+        padding: 0.7rem 1rem;
+        border-radius: 6px;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        transition: all 0.2s;
+    }
+    
+    .sidebar-nav a:hover,
+    .sidebar-nav a.active {
+        background: rgba(255,255,255,0.15);
+        color: white;
+    }
+    
+    .sidebar-nav a.active {
+        background: rgba(255,255,255,0.2);
+    }
+    
+    .sidebar-footer {
+        margin-top: auto;
+        padding-top: 1rem;
+        border-top: 1px solid rgba(255,255,255,0.1);
+    }
+    
+    .sidebar-footer a {
+        color: rgba(255,255,255,0.7);
+        text-decoration: none;
+        padding: 0.7rem 1rem;
+        border-radius: 6px;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    
+    /* ===== MAIN CONTENT ===== */
+    .main-content {
+        padding: 2rem;
+    }
+    
+    .main-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+    
+    .main-header h1 {
+        font-size: 1.8rem;
+        color: #2d3748;
+    }
+    
+    /* ===== GRILLE FORMATIONS ===== */
+    .cv-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 1.5rem;
+    }
+    
+    .cv-card {
+        background: white;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        transition: all 0.3s;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .cv-card:hover {
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    
+    .cv-card-info {
+        padding: 1.5rem;
+        flex: 1;
+    }
+    
+    .cv-card-info h3 {
+        font-size: 1.1rem;
+        color: #2d3748;
+        margin-bottom: 0.5rem;
+    }
+    
+    .cv-card-info p {
+        color: #718096;
+        font-size: 0.9rem;
+        margin-bottom: 1rem;
+    }
+
+    .badge-count {
+        display: inline-block;
+        background: #ebf8ff;
+        color: #3182ce;
+        padding: 0.2rem 0.6rem;
+        border-radius: 12px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+    
+    /* Card nouveau */
+    .cv-card-new {
+        border: 2px dashed #cbd5e0;
+        background: transparent;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 200px;
+        color: #3182ce;
+        text-decoration: none;
+        transition: all 0.3s;
+    }
+    
+    .cv-card-new:hover {
+        border-color: #3182ce;
+        background: rgba(49, 130, 206, 0.05);
+    }
+    
+    .cv-card-new .plus {
+        font-size: 3rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .cv-card-new span {
+        font-size: 0.9rem;
+    }
+    
+    .btn-dupliquer {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 0.75rem;
+        color: #6b7280;
+        text-decoration: none;
+        padding: 4px 8px;
+        border-radius: 4px;
+        border: 1px solid #e5e7eb;
+        background: #f9fafb;
+        cursor: pointer;
+        transition: all 0.2s;
+        margin-top: 8px;
+    }
+    .btn-dupliquer:hover {
+        background: #eef2ff;
+        color: #4f46e5;
+        border-color: #c7d2fe;
+    }
+</style>
+{% endblock %}
+
+{% block contenu %}
+<div class="dashboard">
+    <!-- Sidebar -->
+    {% include 'partials/sidebar.html' %}
+    
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="main-header">
+            <h1>Mes Formations (Génération de certificats)</h1>
+        </div>
+        
+        <div class="cv-grid">
+            <!-- Card Nouveau -->
+            <a href="{% url 'certificats:creer_formation' %}" class="cv-card cv-card-new">
+                <span class="plus">+</span>
+                <span>Nouvelle formation</span>
+            </a>
+            
+            {% for formation in formations %}
+            <div class="cv-card" onclick="window.location.href='{% url 'certificats:details_formation' formation.id %}'">
+                <div class="cv-card-info">
+                    <h3>{{ formation.nom }}</h3>
+                    <p>Session: {{ formation.date_session|date:"d M Y"|default:"Non définie" }}</p>
+                    <span class="badge-count">{{ formation.diplomes.count }} certificats générés</span>
+                    <br>
+                    <a href="{% url 'certificats:dupliquer_formation' formation.id %}" class="btn-dupliquer" onclick="event.stopPropagation();">
+                        <i class="fa-solid fa-copy"></i> Dupliquer
+                    </a>
+                </div>
+            </div>
+            {% empty %}
+            <div style="grid-column: 1/-1; padding: 2rem; text-align: center; color: #a0aec0;">
+                Vous n'avez pas encore créé de formation.
+            </div>
+            {% endfor %}
+        </div>
+    </main>
+</div>
+{% endblock %}

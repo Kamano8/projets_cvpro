@@ -1,0 +1,6 @@
+{% load static %}
+{% if cv.template %}
+    {% include cv.template.fichier_template|default:'cv/modeles/classique.html' %}
+{% else %}
+    {% include 'cv/modeles/classique.html' %}
+{% endif %}

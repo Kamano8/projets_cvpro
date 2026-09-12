@@ -1,0 +1,456 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CV — {{ cv.prenom|default:'Jean' }} {{ cv.nom|default:'Dupont' }}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+  :root {
+    --accent: {{ cv.couleur_principale|default:'#1e3a8a' }};
+    --accent-subtle: color-mix(in srgb, var(--accent) 10%, transparent);
+    --gold: #b45309;
+    --navy-dark: #0f172a;
+    --slate-text: #334155;
+    --slate-muted: #64748b;
+    --border-line: #cbd5e1;
+    --bg-light: #f8fafc;
+    --cv-font: '{{ cv.police|default:"DM Sans" }}', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    background: #cbd5e1;
+    font-family: var(--cv-font);
+    color: var(--navy-dark);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto;
+    background: #ffffff;
+    padding: 16mm 20mm 16mm 20mm;
+    box-shadow: 0 10px 35px rgba(0,0,0,0.12);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Executive Header */
+  .exec-header {
+    text-align: center;
+    border-bottom: 2px solid var(--navy-dark);
+    padding-bottom: 14px;
+    margin-bottom: 18px;
+    position: relative;
+  }
+
+  .exec-header::after {
+    content: '';
+    display: block;
+    width: 60px;
+    height: 3px;
+    background: var(--accent);
+    margin: 10px auto 0;
+  }
+
+  .exec-name {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--navy-dark);
+    line-height: 1.15;
+    text-transform: uppercase;
+  }
+
+  .exec-name span {
+    color: var(--accent);
+  }
+
+  .exec-title {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--slate-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    margin-top: 4px;
+  }
+
+  /* Contact Line Centered */
+  .exec-contacts {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    font-size: 10.5px;
+    color: var(--slate-text);
+    margin-top: 10px;
+  }
+
+  .exec-contact-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .exec-contact-item i {
+    color: var(--accent);
+    font-size: 11px;
+  }
+
+  /* Executive Summary Box */
+  .exec-summary-box {
+    background: var(--bg-light);
+    border-left: 3px solid var(--accent);
+    padding: 10px 14px;
+    margin-bottom: 18px;
+    border-radius: 0 6px 6px 0;
+  }
+
+  .exec-summary-text {
+    font-size: 11px;
+    line-height: 1.65;
+    color: var(--slate-text);
+    font-style: italic;
+    text-align: justify;
+  }
+
+  /* 2-Column Grid */
+  .exec-grid {
+    display: grid;
+    grid-template-columns: 1fr 62mm;
+    gap: 22px;
+  }
+
+  /* Section Titles */
+  .sec-title-exec {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--navy-dark);
+    border-bottom: 1.5px solid var(--border-line);
+    padding-bottom: 4px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .sec-title-exec i {
+    color: var(--accent);
+    font-size: 12px;
+  }
+
+  /* Experience Entries */
+  .exec-entries {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  .exec-entry-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 2px;
+  }
+
+  .exec-role-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--navy-dark);
+  }
+
+  .exec-role-date {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--accent);
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .exec-role-org {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--slate-muted);
+    margin-bottom: 3px;
+  }
+
+  .exec-role-desc {
+    font-size: 10.5px;
+    line-height: 1.6;
+    color: var(--slate-text);
+  }
+
+  /* Sidebar Blocks */
+  .exec-side-block {
+    margin-bottom: 16px;
+  }
+
+  .exec-skills-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .exec-skill-pill {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    padding: 4px 8px;
+    background: var(--bg-light);
+    border-left: 2px solid var(--accent);
+    border-radius: 2px;
+  }
+
+  .exec-skill-name {
+    font-weight: 600;
+    color: var(--navy-dark);
+  }
+
+  .exec-skill-dots {
+    display: flex;
+    gap: 3px;
+  }
+
+  .exec-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #cbd5e1;
+  }
+
+  .exec-dot.active {
+    background: var(--accent);
+  }
+
+  /* Languages */
+  .exec-lang-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10.5px;
+    padding: 3px 0;
+    border-bottom: 1px dashed var(--border-line);
+  }
+
+  .exec-lang-lvl {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* Hobbies */
+  .exec-hobbies-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .exec-hobby-tag {
+    font-size: 9.5px;
+    background: var(--bg-light);
+    border: 1px solid var(--border-line);
+    padding: 2px 7px;
+    border-radius: 4px;
+    color: var(--slate-text);
+  }
+
+  @media print {
+    body { background: #ffffff; }
+    .page { margin: 0; box-shadow: none; width: 100%; min-height: 100%; }
+    @page { size: A4; margin: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <!-- Executive Header -->
+  <header class="exec-header">
+    <h1 class="exec-name">
+      <span data-cv="prenom">{{ cv.prenom|default:'Jean' }}</span>
+      <span data-cv="nom">{{ cv.nom|default:'Dupont' }}</span>
+    </h1>
+    <div class="exec-title" data-cv="poste">{{ cv.poste_recherche|default:'Directeur Général / Cadre Dirigeant' }}</div>
+
+    <div class="exec-contacts">
+      {% if cv.email %}
+      <div class="exec-contact-item">
+        <i class="fa-solid fa-envelope"></i>
+        <span data-cv="email">{{ cv.email }}</span>
+      </div>
+      {% endif %}
+      {% if cv.telephone %}
+      <div class="exec-contact-item">
+        <i class="fa-solid fa-phone"></i>
+        <span data-cv="telephone">{{ cv.telephone }}</span>
+      </div>
+      {% endif %}
+      {% if cv.ville %}
+      <div class="exec-contact-item">
+        <i class="fa-solid fa-location-dot"></i>
+        <span data-cv="ville">{{ cv.ville }}{% if cv.pays %}, {{ cv.pays }}{% endif %}</span>
+      </div>
+      {% endif %}
+      {% if cv.linkedin %}
+      <div class="exec-contact-item">
+        <i class="fa-brands fa-linkedin"></i>
+        <span data-cv="linkedin">{{ cv.linkedin }}</span>
+      </div>
+      {% endif %}
+      {% if cv.site_web %}
+      <div class="exec-contact-item">
+        <i class="fa-solid fa-globe"></i>
+        <span data-cv="site_web">{{ cv.site_web }}</span>
+      </div>
+      {% endif %}
+    </div>
+  </header>
+
+  <!-- Summary -->
+  {% if cv.description %}
+  <div class="exec-summary-box">
+    <p class="exec-summary-text" data-cv="description">{{ cv.description|linebreaksbr }}</p>
+  </div>
+  {% endif %}
+
+  <!-- 2 Columns Grid -->
+  <div class="exec-grid">
+    <!-- Main Left Column -->
+    <div class="exec-main-col">
+      <!-- Experiences -->
+      {% for section in sections %}
+        {% if section.type_section == 'experience' and section.elements.all %}
+        <section class="exec-entries">
+          <h2 class="sec-title-exec"><i class="fa-solid fa-briefcase"></i> {{ section.titre_affiche|default:'Parcours Professionnel' }}</h2>
+          {% for el in section.elements.all %}
+          <div class="exec-entry">
+            <div class="exec-entry-head">
+              <span class="exec-role-title">{{ el.titre }}</span>
+              {% if el.periode_affiche %}
+              <span class="exec-role-date">{{ el.periode_affiche }}</span>
+              {% endif %}
+            </div>
+            <div class="exec-role-org">{{ el.sous_titre }}{% if el.lieu %} · {{ el.lieu }}{% endif %}</div>
+            {% if el.description %}
+            <div class="exec-role-desc">{{ el.description|linebreaksbr }}</div>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </section>
+        {% endif %}
+      {% endfor %}
+
+      <!-- Formations -->
+      {% for section in sections %}
+        {% if section.type_section == 'formation' and section.elements.all %}
+        <section class="exec-entries">
+          <h2 class="sec-title-exec"><i class="fa-solid fa-graduation-cap"></i> {{ section.titre_affiche|default:'Formation Académique & Diplômes' }}</h2>
+          {% for el in section.elements.all %}
+          <div class="exec-entry">
+            <div class="exec-entry-head">
+              <span class="exec-role-title">{{ el.titre }}</span>
+              {% if el.periode_affiche %}
+              <span class="exec-role-date">{{ el.periode_affiche }}</span>
+              {% endif %}
+            </div>
+            <div class="exec-role-org">{{ el.sous_titre }}{% if el.lieu %} · {{ el.lieu }}{% endif %}</div>
+            {% if el.description %}
+            <div class="exec-role-desc">{{ el.description|linebreaksbr }}</div>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </section>
+        {% endif %}
+      {% endfor %}
+
+      <!-- Other Custom Sections -->
+      {% for section in sections %}
+        {% if section.type_section != 'experience' and section.type_section != 'formation' and section.elements.all %}
+        <section class="exec-entries">
+          <h2 class="sec-title-exec"><i class="fa-solid fa-award"></i> {{ section.titre_affiche }}</h2>
+          {% for el in section.elements.all %}
+          <div class="exec-entry">
+            <div class="exec-entry-head">
+              <span class="exec-role-title">{{ el.titre }}</span>
+              {% if el.periode_affiche %}
+              <span class="exec-role-date">{{ el.periode_affiche }}</span>
+              {% endif %}
+            </div>
+            <div class="exec-role-org">{{ el.sous_titre }}{% if el.lieu %} · {{ el.lieu }}{% endif %}</div>
+            {% if el.description %}
+            <div class="exec-role-desc">{{ el.description|linebreaksbr }}</div>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </section>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    <!-- Sidebar Right Column -->
+    <div class="exec-side-col">
+      <!-- Skills -->
+      {% if competences %}
+      <div class="exec-side-block">
+        <h3 class="sec-title-exec"><i class="fa-solid fa-crosshairs"></i> Compétences Clés</h3>
+        <div class="exec-skills-grid">
+          {% for comp in competences %}
+          <div class="exec-skill-pill">
+            <span class="exec-skill-name">{{ comp.nom }}</span>
+            <div class="exec-skill-dots">
+              <span class="exec-dot active"></span>
+              <span class="exec-dot {% if comp.niveau in '2,3,4,5' %}active{% endif %}"></span>
+              <span class="exec-dot {% if comp.niveau in '3,4,5' %}active{% endif %}"></span>
+              <span class="exec-dot {% if comp.niveau in '4,5' %}active{% endif %}"></span>
+              <span class="exec-dot {% if comp.niveau == '5' %}active{% endif %}"></span>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Languages -->
+      {% if langues %}
+      <div class="exec-side-block">
+        <h3 class="sec-title-exec"><i class="fa-solid fa-language"></i> Langues</h3>
+        <div>
+          {% for lang in langues %}
+          <div class="exec-lang-row">
+            <strong>{{ lang.nom }}</strong>
+            <span class="exec-lang-lvl">{{ lang.get_niveau_display }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Hobbies -->
+      {% if hobbies %}
+      <div class="exec-side-block">
+        <h3 class="sec-title-exec"><i class="fa-solid fa-compass"></i> Engagements & Intérêts</h3>
+        <div class="exec-hobbies-list">
+          {% for h in hobbies %}
+          <span class="exec-hobby-tag">{{ h.icone|default:'' }} {{ h.nom }}</span>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,321 @@
+{% extends 'base.html' %}
+
+{% block titre %}Curriculum vitae - CVPro{% endblock %}
+
+{% block extra_css %}
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    .dashboard {
+        display: grid;
+        grid-template-columns: 260px 1fr;
+        min-height: 100vh;
+        background: #f5f5f5;
+    }
+    
+    /* ===== SIDEBAR NOIR ===== */
+    .sidebar {
+        background: #1a1a2e;
+        color: white;
+        padding: 1.5rem;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .sidebar-logo {
+        font-size: 1.3rem;
+        font-weight: 800;
+        color: white;
+        text-decoration: none;
+        margin-bottom: 2rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .logo-icon {
+        width: 32px;
+        height: 32px;
+        background: #4a5568;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.9rem;
+    }
+    
+    .btn-nouveau {
+        background: transparent;
+        color: white;
+        border: 1px solid rgba(255,255,255,0.3);
+        padding: 0.7rem;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        margin-bottom: 2rem;
+        transition: all 0.3s;
+        text-decoration: none;
+    }
+    
+    .btn-nouveau:hover {
+        background: rgba(255,255,255,0.1);
+    }
+    
+    .sidebar-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+        flex: 1;
+    }
+    
+    .sidebar-nav a {
+        color: rgba(255,255,255,0.7);
+        text-decoration: none;
+        padding: 0.7rem 1rem;
+        border-radius: 6px;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        transition: all 0.2s;
+    }
+    
+    .sidebar-nav a:hover,
+    .sidebar-nav a.active {
+        background: rgba(255,255,255,0.15);
+        color: white;
+    }
+    
+    .sidebar-nav a.active {
+        background: rgba(255,255,255,0.2);
+    }
+    
+    .sidebar-footer {
+        margin-top: auto;
+        padding-top: 1rem;
+        border-top: 1px solid rgba(255,255,255,0.1);
+    }
+    
+    .sidebar-footer a {
+        color: rgba(255,255,255,0.7);
+        text-decoration: none;
+        padding: 0.7rem 1rem;
+        border-radius: 6px;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    
+    /* ===== MAIN CONTENT ===== */
+    .main-content {
+        padding: 2rem;
+    }
+    
+    .main-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+    
+    .main-header h1 {
+        font-size: 1.8rem;
+        color: #2d3748;
+    }
+    
+    .view-toggle {
+        display: flex;
+        gap: 0;
+        border: 1px solid #e2e8f0;
+        border-radius: 6px;
+        overflow: hidden;
+    }
+    
+    .view-toggle button {
+        background: white;
+        border: none;
+        padding: 0.5rem 0.8rem;
+        cursor: pointer;
+        color: #718096;
+    }
+    
+    .view-toggle button.active {
+        background: #3182ce;
+        color: white;
+    }
+    
+    /* ===== GRILLE CV ===== */
+    .cv-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 1.5rem;
+    }
+    
+    .cv-card {
+        background: white;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        transition: all 0.3s;
+        cursor: pointer;
+    }
+    
+    .cv-card:hover {
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    
+    .cv-card-preview {
+        height: 280px;
+        background: #f7fafc;
+        padding: 15px;
+        position: relative;
+    }
+    
+    .cv-card-actions {
+        position: absolute;
+        bottom: 10px;
+        right: 10px;
+        display: flex;
+        gap: 0.3rem;
+        opacity: 0;
+        transition: opacity 0.3s;
+    }
+    
+    .cv-card:hover .cv-card-actions {
+        opacity: 1;
+    }
+    
+    .cv-card-actions button {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        border: none;
+        background: white;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.8rem;
+    }
+    
+    .cv-card-info {
+        padding: 1rem;
+    }
+    
+    .cv-card-info h3 {
+        font-size: 0.95rem;
+        color: #2d3748;
+        margin-bottom: 0.3rem;
+    }
+    
+    .cv-card-info p {
+        color: #a0aec0;
+        font-size: 0.8rem;
+    }
+    
+    /* Card nouveau */
+    .cv-card-new {
+        border: 2px dashed #cbd5e0;
+        background: transparent;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 280px;
+        color: #3182ce;
+        text-decoration: none;
+        transition: all 0.3s;
+    }
+    
+    .cv-card-new:hover {
+        border-color: #3182ce;
+        background: rgba(49, 130, 206, 0.05);
+    }
+    
+    .cv-card-new .plus {
+        font-size: 3rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .cv-card-new span {
+        font-size: 0.9rem;
+    }
+    
+    /* Mini CV dans preview via iframe */
+    .template-iframe-container {
+        width: 100%;
+        height: 100%;
+        position: relative;
+        overflow: hidden;
+        background: #f8fafc;
+    }
+
+    .template-iframe-scale {
+        width: 794px;
+        height: 1123px;
+        transform: scale(0.32);
+        transform-origin: top left;
+        pointer-events: none;
+    }
+
+    .template-iframe-scale iframe {
+        width: 100%;
+        height: 100%;
+        border: none;
+        background: white;
+    }
+</style>
+{% endblock %}
+
+{% block contenu %}
+<div class="dashboard">
+    <!-- Sidebar -->
+    {% include 'partials/sidebar.html' %}
+    
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="main-header">
+            <h1>Curriculum vitae</h1>
+            <div class="view-toggle">
+                <button class="active">⊞</button>
+                <button>☰</button>
+            </div>
+        </div>
+        
+        <div class="cv-grid">
+            <!-- Card Nouveau -->
+            <a href="{% url 'cv:creer_cv' %}" class="cv-card cv-card-new">
+                <span class="plus">+</span>
+                <span>Créer un nouveau CV</span>
+            </a>
+            
+            {% for cv in cvs %}
+            <div class="cv-card" onclick="window.location.href='{% url 'cv:editeur' cv.pk %}'">
+                <div class="cv-card-preview">
+                    <div class="template-iframe-container">
+                        <div class="template-iframe-scale">
+                            <iframe src="{% url 'cv:preview_cv' cv.pk %}" loading="lazy" scrolling="no"></iframe>
+                        </div>
+                    </div>
+                    <div class="cv-card-actions">
+                        <button onclick="event.stopPropagation(); window.location.href='{% url 'cv:editeur' cv.pk %}'" title="Éditer">✏️</button>
+                        <button onclick="event.stopPropagation(); window.location.href='{% url 'export_pdf:exporter_pdf' cv.pk %}'" title="PDF">📄</button>
+                        <button onclick="event.stopPropagation(); window.location.href='{% url 'cv:supprimer_cv' cv.pk %}'" title="Supprimer">🗑️</button>
+                    </div>
+                </div>
+                <div class="cv-card-info">
+                    <h3>{{ cv.titre|default:"CV sans titre" }}</h3>
+                    <p>Modifié le {{ cv.date_modification|date:"d/m/Y à H:i" }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </main>
+</div>
+{% endblock %}
