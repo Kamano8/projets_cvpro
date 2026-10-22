@@ -1,6 +1,8 @@
 .ven/
 ven/
+venv/
 __pycache__/
 *.pyc
+*.bak
 .env
 db.sqlite3

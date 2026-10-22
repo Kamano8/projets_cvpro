@@ -3,11 +3,12 @@ Configuration Django pour le projet CVPro
 """
 
 import os
+from dotenv import load_dotenv
 from pathlib import Path
 
 # Repertoire de base du projet (pointe vers backend/)
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
-
+load_dotenv(BASE_DIR.parent / '.env')
 # ==============================================================================
 # SECURITE
 # ==============================================================================
@@ -79,15 +80,25 @@ TEMPLATES = [
 # Application WSGI
 WSGI_APPLICATION = 'config.wsgi.application'
 
-# Base de donnees - SQLite (developpement)
-# La BD est restée à la racine
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR.parent / 'db.sqlite3',
+# Configuration de la base de données (PostgreSQL si DB_HOST configuré, sinon SQLite)
+if os.environ.get('DB_HOST'):
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': os.environ.get('DB_NAME', 'postgres'),
+            'USER': os.environ.get('DB_USER', 'postgres'),
+            'PASSWORD': os.environ.get('DB_PASSWORD', ''),
+            'HOST': os.environ.get('DB_HOST', ''),
+            'PORT': os.environ.get('DB_PORT', '5432'),
+        }
     }
-}
-
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR.parent / 'db.sqlite3',
+        }
+    }
 # Validation des mots de passe
 AUTH_PASSWORD_VALIDATORS = [
     {
@@ -150,9 +161,9 @@ EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 EMAIL_HOST = 'smtp.gmail.com'
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
-EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', 'amadoukamano73@gmail.com')
-EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', 'pwae xgmu pgzc zyey')
-DEFAULT_FROM_EMAIL = f'ValoraPro <{EMAIL_HOST_USER}>'
+EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
+DEFAULT_FROM_EMAIL = f'ValoraPro <{EMAIL_HOST_USER}>' if EMAIL_HOST_USER else 'ValoraPro <noreply@valorapro.com>'
 
 # ==============================================================================
 # CLES API EXTERNES (IA)
