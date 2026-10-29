@@ -1,0 +1,526 @@
+{% load static %}
+<!-- ═══════════════════════════════════════════════════════════
+     WIDGET FLOTTANT UNIVERSEL : AIDE, SUPPORT & SIGNALEMENT
+     Compatible avec tous les thèmes, responsive et sécurisé
+     ═══════════════════════════════════════════════════════════ -->
+
+<div id="valora-support-widget" class="support-widget-container">
+    <!-- Bouton Déclencheur Flottant -->
+    <button type="button" id="support-widget-trigger" class="support-trigger-btn" aria-label="Aide et Assistance ValoraPro" title="Besoin d'aide ? Contactez notre support">
+        <span class="trigger-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                <circle cx="12" cy="10" r="0.7" fill="currentColor"></circle>
+                <circle cx="8" cy="10" r="0.7" fill="currentColor"></circle>
+                <circle cx="16" cy="10" r="0.7" fill="currentColor"></circle>
+            </svg>
+        </span>
+        <span class="trigger-text">Aide & Contact</span>
+    </button>
+
+    <!-- Fenêtre Modale d'Assistance -->
+    <div id="support-modal-backdrop" class="support-modal-backdrop" aria-hidden="true">
+        <div class="support-modal-card" role="dialog" aria-modal="true" aria-labelledby="support-modal-title">
+            <!-- En-tête Modal -->
+            <div class="support-modal-header">
+                <div class="support-header-info">
+                    <div class="support-badge-pulse">
+                        <span class="pulse-dot"></span>
+                        Support en direct
+                    </div>
+                    <h3 id="support-modal-title" class="support-modal-title">Besoin d'assistance ?</h3>
+                    <p class="support-modal-desc">Notre équipe vous accompagne 7j/7 pour toutes vos questions.</p>
+                </div>
+                <button type="button" id="support-modal-close" class="support-close-btn" aria-label="Fermer">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+
+            <!-- Canaux d'Accès Rapides -->
+            <div class="support-channels-grid">
+                {% if parametres_site.canal_whatsapp_actif and parametres_site.lien_whatsapp_web %}
+                <a href="{{ parametres_site.lien_whatsapp_web }}" target="_blank" rel="noopener noreferrer" class="channel-chip whatsapp-chip" title="Échanger directement par WhatsApp">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                    <span>WhatsApp</span>
+                </a>
+                {% endif %}
+
+                {% if parametres_site.canal_email_actif and parametres_site.email_support %}
+                <a href="mailto:{{ parametres_site.email_support }}" class="channel-chip email-chip" title="Envoyer un email directement">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></svg>
+                    <span>Email direct</span>
+                </a>
+                {% endif %}
+
+                {% if parametres_site.canal_telephone_actif and parametres_site.telephone %}
+                <a href="tel:{{ parametres_site.telephone }}" class="channel-chip phone-chip" title="Appel téléphonique d'assistance">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                    <span>{{ parametres_site.telephone }}</span>
+                </a>
+                {% endif %}
+            </div>
+
+            <!-- Formulaire de Ticket Intégré -->
+            <form id="support-ajax-form" class="support-ticket-form" method="POST" action="{% url 'gestion:creer_ticket_public' %}" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                <!-- Anti-Spam Honeypot (Champ Piège) -->
+                <input type="text" name="website_hp" style="display:none !important;" tabindex="-1" autocomplete="off" aria-hidden="true">
+                <!-- Détection automatique de l'URL courante -->
+                <input type="hidden" name="page_url" id="support_auto_page_url" value="">
+
+                <div id="support-feedback-alert" class="support-feedback-alert" style="display: none;"></div>
+
+                <div class="form-row-duo">
+                    <div class="support-field-group">
+                        <label for="supp_nom">Nom complet</label>
+                        <input type="text" id="supp_nom" name="nom" class="support-input" value="{% if user.is_authenticated %}{{ user.get_full_name|default:user.username }}{% endif %}" placeholder="Ex: Jean Dupont" required>
+                    </div>
+                    <div class="support-field-group">
+                        <label for="supp_email">Email pour la réponse</label>
+                        <input type="email" id="supp_email" name="email" class="support-input" value="{% if user.is_authenticated %}{{ user.email }}{% endif %}" placeholder="nom@exemple.com" required>
+                    </div>
+                </div>
+
+                <div class="form-row-duo">
+                    <div class="support-field-group">
+                        <label for="supp_type">Type de demande</label>
+                        <select id="supp_type" name="type_demande" class="support-select">
+                            <option value="question">❓ Question / Aide</option>
+                            <option value="bug">🐛 Signaler un bug</option>
+                            <option value="suggestion">💡 Suggestion</option>
+                            <option value="signalement">🛡️ Sécurité / Signalement</option>
+                            <option value="autre">💬 Autre</option>
+                        </select>
+                    </div>
+                    <div class="support-field-group">
+                        <label for="supp_sujet">Sujet bref</label>
+                        <input type="text" id="supp_sujet" name="sujet" class="support-input" placeholder="Ex: Problème d'export PDF..." required>
+                    </div>
+                </div>
+
+                <div class="support-field-group">
+                    <label for="supp_message">Votre message détaillé</label>
+                    <textarea id="supp_message" name="message" class="support-textarea" rows="3" placeholder="Expliquez-nous précisément ce que vous souhaitez accomplir ou le problème rencontré..." required></textarea>
+                </div>
+
+                <div class="support-field-group">
+                    <label for="supp_capture" class="capture-label">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                        <span>Joindre une capture d'écran (optionnel)</span>
+                    </label>
+                    <input type="file" id="supp_capture" name="capture_ecran" accept="image/*" class="support-file-input">
+                </div>
+
+                <div class="support-form-actions">
+                    <button type="submit" id="support-submit-btn" class="support-btn-primary">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                        <span>Envoyer ma demande</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+/* ═══════════════════════════════════════════════════════════
+   STYLES DU WIDGET SUPPORT FLOTTANT
+   ═══════════════════════════════════════════════════════════ */
+.support-widget-container {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 99999;
+    font-family: inherit;
+}
+
+.support-trigger-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 12px 20px;
+    background: linear-gradient(135deg, var(--accent, #2F5BEA) 0%, #1e4bd8 100%);
+    color: #ffffff;
+    border: none;
+    border-radius: 50px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    box-shadow: 0 8px 24px rgba(47, 91, 234, 0.35), 0 2px 6px rgba(0,0,0,0.1);
+    cursor: pointer;
+    transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.support-trigger-btn:hover {
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 12px 30px rgba(47, 91, 234, 0.45);
+}
+
+.support-trigger-btn:active {
+    transform: translateY(0) scale(0.98);
+}
+
+.trigger-icon {
+    display: flex;
+    align-items: center;
+}
+
+/* Modale */
+.support-modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 20, 32, 0.65);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    z-index: 100000;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    animation: fadeInModal 0.22s ease-out forwards;
+}
+
+.support-modal-backdrop.active {
+    display: flex;
+}
+
+@keyframes fadeInModal {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.support-modal-card {
+    background: var(--bg-surface, #ffffff);
+    color: var(--text-primary, #14213D);
+    width: 100%;
+    max-width: 520px;
+    border-radius: 20px;
+    border: 1px solid var(--border, #E7E5DF);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    padding: 24px 28px;
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+    animation: slideUpModal 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes slideUpModal {
+    from { transform: translateY(20px) scale(0.96); opacity: 0; }
+    to { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+.support-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 18px;
+}
+
+.support-badge-pulse {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #16a34a;
+    background: rgba(22, 163, 74, 0.1);
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 6px;
+}
+
+.pulse-dot {
+    width: 7px;
+    height: 7px;
+    background: #16a34a;
+    border-radius: 50%;
+    box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.7);
+    animation: pulseGlow 1.8s infinite;
+}
+
+@keyframes pulseGlow {
+    0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.7); }
+    70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(22, 163, 74, 0); }
+    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(22, 163, 74, 0); }
+}
+
+.support-modal-title {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.support-modal-desc {
+    margin: 4px 0 0;
+    font-size: 0.85rem;
+    color: var(--text-secondary, #5B6475);
+}
+
+.support-close-btn {
+    background: none;
+    border: none;
+    color: var(--text-muted, #8E96A3);
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    transition: color 0.15s;
+}
+
+.support-close-btn:hover {
+    color: var(--text-primary, #14213D);
+}
+
+/* Canaux */
+.support-channels-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border, #E7E5DF);
+}
+
+.channel-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 14px;
+    border-radius: 12px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s;
+}
+
+.whatsapp-chip {
+    background: rgba(37, 211, 102, 0.12);
+    color: #128c7e;
+    border: 1px solid rgba(37, 211, 102, 0.3);
+}
+.whatsapp-chip:hover {
+    background: #25d366;
+    color: #ffffff;
+}
+
+.email-chip {
+    background: var(--bg-surface-2, #F5F5F2);
+    color: var(--text-primary, #14213D);
+    border: 1px solid var(--border, #E7E5DF);
+}
+.email-chip:hover {
+    border-color: var(--accent, #2F5BEA);
+    color: var(--accent, #2F5BEA);
+}
+
+.phone-chip {
+    background: var(--bg-surface-2, #F5F5F2);
+    color: var(--text-secondary, #5B6475);
+    border: 1px solid var(--border, #E7E5DF);
+}
+
+/* Formulaire */
+.support-ticket-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.form-row-duo {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+@media (max-width: 520px) {
+    .form-row-duo { grid-template-columns: 1fr; }
+    .support-widget-container { bottom: 16px; right: 16px; }
+    .support-trigger-btn .trigger-text { display: none; }
+    .support-trigger-btn { padding: 14px; border-radius: 50%; }
+}
+
+.support-field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.support-field-group label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-secondary, #5B6475);
+}
+
+.support-input,
+.support-select,
+.support-textarea {
+    width: 100%;
+    padding: 9px 12px;
+    background: var(--bg-surface-2, #F5F5F2);
+    border: 1px solid var(--border, #E7E5DF);
+    border-radius: 10px;
+    color: var(--text-primary, #14213D);
+    font-size: 0.88rem;
+    font-family: inherit;
+    box-sizing: border-box;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.support-input:focus,
+.support-select:focus,
+.support-textarea:focus {
+    outline: none;
+    border-color: var(--accent, #2F5BEA);
+    box-shadow: 0 0 0 3px rgba(47, 91, 234, 0.12);
+}
+
+.capture-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+}
+
+.support-file-input {
+    font-size: 0.8rem;
+    color: var(--text-muted, #8E96A3);
+}
+
+.support-form-actions {
+    margin-top: 6px;
+}
+
+.support-btn-primary {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px;
+    background: var(--accent, #2F5BEA);
+    color: #ffffff;
+    border: none;
+    border-radius: 12px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+}
+
+.support-btn-primary:hover {
+    background: var(--accent-hover, #1E4BD8);
+}
+
+.support-btn-primary:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.support-feedback-alert {
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    margin-bottom: 6px;
+}
+.support-feedback-alert.succes {
+    background: #f0fdf4;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+}
+.support-feedback-alert.erreur {
+    background: #fef2f2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+}
+</style>
+
+<script>
+(function() {
+    const trigger = document.getElementById('support-widget-trigger');
+    const backdrop = document.getElementById('support-modal-backdrop');
+    const closeBtn = document.getElementById('support-modal-close');
+    const form = document.getElementById('support-ajax-form');
+    const autoUrlInput = document.getElementById('support_auto_page_url');
+    const feedbackBox = document.getElementById('support-feedback-alert');
+    const submitBtn = document.getElementById('support-submit-btn');
+
+    if (!trigger || !backdrop) return;
+
+    // Détection automatique de la page actuelle
+    if (autoUrlInput) {
+        autoUrlInput.value = window.location.href;
+    }
+
+    function openSupport() {
+        backdrop.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeSupport() {
+        backdrop.classList.remove('active');
+        document.body.style.overflow = '';
+    }
+
+    trigger.addEventListener('click', openSupport);
+    if (closeBtn) closeBtn.addEventListener('click', closeSupport);
+
+    backdrop.addEventListener('click', function(e) {
+        if (e.target === backdrop) closeSupport();
+    });
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && backdrop.classList.contains('active')) {
+            closeSupport();
+        }
+    });
+
+    // Envoi AJAX fluide
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            feedbackBox.style.display = 'none';
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span>Transmission en cours...</span>';
+
+            const formData = new FormData(form);
+
+            fetch(form.action, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(res => res.json())
+            .then(data => {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg><span>Envoyer ma demande</span>';
+
+                if (data.succes) {
+                    feedbackBox.className = 'support-feedback-alert succes';
+                    feedbackBox.textContent = data.message || "Votre message a été transmis avec succès !";
+                    feedbackBox.style.display = 'block';
+                    form.reset();
+                    setTimeout(function() {
+                        closeSupport();
+                        feedbackBox.style.display = 'none';
+                    }, 2800);
+                } else {
+                    feedbackBox.className = 'support-feedback-alert erreur';
+                    feedbackBox.textContent = data.erreur || "Une erreur est survenue lors de l'envoi.";
+                    feedbackBox.style.display = 'block';
+                }
+            })
+            .catch(err => {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<span>Envoyer ma demande</span>';
+                feedbackBox.className = 'support-feedback-alert erreur';
+                feedbackBox.textContent = "Erreur de connexion. Veuillez réessayer.";
+                feedbackBox.style.display = 'block';
+            });
+        });
+    }
+})();
+</script>

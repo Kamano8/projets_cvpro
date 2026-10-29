@@ -207,3 +207,82 @@ class PermissionsGestionTests(TestCase):
         self.assertEqual(response.status_code, 404)
         nb_apres = JournalAudit.objects.filter(action='tentative_intrusion').count()
         self.assertEqual(nb_apres, nb_avant + 1)
+
+
+class Phase3SupportEtCommunicationTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.client = Client()
+        self.user_client = Utilisateur.objects.create_user(
+            username='client1', email='client1@test.com', password='Password123!',
+            role_admin=Utilisateur.ROLE_UTILISATEUR
+        )
+        self.admin_support = Utilisateur.objects.create_user(
+            username='support_agent', email='support@test.com', password='Password123!',
+            role_admin=Utilisateur.ROLE_SUPPORT
+        )
+
+    def test_soumission_ticket_public_succes(self):
+        """Un utilisateur ou visiteur peut déposer un ticket légitime."""
+        url = reverse('gestion:creer_ticket_public')
+        data = {
+            'nom': 'Jean Test',
+            'email': 'jean@test.com',
+            'sujet': 'Besoin d aide export',
+            'type_demande': 'question',
+            'message': 'Bonjour, comment exporter mon CV en PDF ?',
+            'website_hp': '', # honeypot vide = légitime
+        }
+        res = self.client.post(url, data, HTTP_X_REQUESTED_WITH='XMLHttpRequest')
+        self.assertEqual(res.status_code, 200)
+        json_data = res.json()
+        self.assertTrue(json_data['succes'])
+        
+        from .models import TicketSupport
+        self.assertTrue(TicketSupport.objects.filter(email_demandeur='jean@test.com').exists())
+
+    def test_piege_honeypot_anti_spam(self):
+        """Un robot remplissant le champ piège website_hp ne crée pas de ticket réel."""
+        from .models import TicketSupport
+        url = reverse('gestion:creer_ticket_public')
+        data = {
+            'nom': 'Spam Bot',
+            'email': 'bot@spam.com',
+            'sujet': 'Cheap meds',
+            'type_demande': 'autre',
+            'message': 'Buy cheap crypto now',
+            'website_hp': 'http://spamsite.com', # robot détecté
+        }
+        res = self.client.post(url, data, HTTP_X_REQUESTED_WITH='XMLHttpRequest')
+        self.assertEqual(res.status_code, 200)
+        self.assertFalse(TicketSupport.objects.filter(email_demandeur='bot@spam.com').exists())
+
+    def test_permissions_support_tickets_admin(self):
+        """Un utilisateur normal ne peut pas accéder à /gestion/support/ (403), l'admin support y a accès."""
+        # Utilisateur standard -> 403
+        self.client.force_login(self.user_client)
+        session = self.client.session
+        session['admin_2fa_verifie'] = True
+        session.save()
+        res_user = self.client.get(reverse('gestion:liste_tickets'))
+        self.assertEqual(res_user.status_code, 403)
+
+        # Agent support -> 200
+        self.client.force_login(self.admin_support)
+        session = self.client.session
+        session['admin_2fa_verifie'] = True
+        session.save()
+        res_support = self.client.get(reverse('gestion:liste_tickets'))
+        self.assertEqual(res_support.status_code, 200)
+
+    def test_substitution_variables_campagne(self):
+        """Vérifie le remplacement dynamique des balises {prenom}, {nom}, {site_nom}."""
+        from .views_campagnes import personnaliser_message
+        self.user_client.first_name = "Alice"
+        self.user_client.last_name = "Dubois"
+        self.user_client.save()
+
+        modele = "Bonjour {prenom} {nom}, bienvenue sur {site_nom} !"
+        rendu = personnaliser_message(modele, self.user_client, site_nom="ValoraPro")
+        self.assertEqual(rendu, "Bonjour Alice Dubois, bienvenue sur ValoraPro !")
+

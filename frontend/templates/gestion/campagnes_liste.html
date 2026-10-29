@@ -1,0 +1,151 @@
+{% extends "gestion/base_gestion.html" %}
+
+{% block content_admin %}
+<div class="admin-page-container">
+    <div class="page-top-bar">
+        <div>
+            <div class="top-nav-breadcrumbs">
+                <a href="{% url 'gestion:dashboard' %}">Tableau de bord</a>
+                <span>/</span>
+                <span class="current">Campagnes & Messagerie</span>
+            </div>
+            <h1 class="page-main-title">Campagnes de Communication</h1>
+            <p class="page-main-subtitle">Annonces ciblées par segment, limitation de débit et variables de personnalisation.</p>
+        </div>
+        <div class="action-buttons-group">
+            <a href="{% url 'gestion:creer_campagne' %}" class="btn-admin-primary">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <span>Nouvelle Campagne</span>
+            </a>
+            <a href="{% url 'gestion:dashboard' %}" class="btn-admin-secondary">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                <span>Tableau de bord</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- ── Statistiques Campagnes ── -->
+    <div class="kpi-quad-grid">
+        <div class="kpi-stat-card">
+            <div class="kpi-stat-header">
+                <span class="kpi-stat-label">Total Campagnes</span>
+                <span class="kpi-stat-icon">📢</span>
+            </div>
+            <div class="kpi-stat-value">{{ total_campagnes }}</div>
+            <div class="kpi-stat-sub">Annonces créées</div>
+        </div>
+
+        <div class="kpi-stat-card">
+            <div class="kpi-stat-header">
+                <span class="kpi-stat-label">Emails Expédiés</span>
+                <span class="kpi-stat-icon">📨</span>
+            </div>
+            <div class="kpi-stat-value text-green">{{ total_envoyes }}</div>
+            <div class="kpi-stat-sub">Délivrés avec succès</div>
+        </div>
+
+        <div class="kpi-stat-card">
+            <div class="kpi-stat-header">
+                <span class="kpi-stat-label">Échecs d'expédition</span>
+                <span class="kpi-stat-icon">⚠️</span>
+            </div>
+            <div class="kpi-stat-value {% if total_echecs > 0 %}text-amber{% else %}text-muted{% endif %}">{{ total_echecs }}</div>
+            <div class="kpi-stat-sub">Erreurs d'envoi</div>
+        </div>
+
+        <div class="kpi-stat-card">
+            <div class="kpi-stat-header">
+                <span class="kpi-stat-label">Protection Débit</span>
+                <span class="kpi-stat-icon">🛡️</span>
+            </div>
+            <div class="kpi-stat-value" style="font-size: 1.25rem; font-weight: 700; color: #16a34a;">Queue Active</div>
+            <div class="kpi-stat-sub">Rate-limiting 50/lot</div>
+        </div>
+    </div>
+
+    <!-- ── Tableau des campagnes ── -->
+    <div class="admin-table-card">
+        <div class="table-responsive">
+            <table class="admin-data-table">
+                <thead>
+                    <tr>
+                        <th>Titre / Sujet</th>
+                        <th>Segment Cible</th>
+                        <th>Destinataires</th>
+                        <th>Progression</th>
+                        <th>Statut</th>
+                        <th>Créé par</th>
+                        <th>Date</th>
+                        <th style="text-align: right;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in campagnes %}
+                    <tr class="table-row-hover">
+                        <td>
+                            <a href="{% url 'gestion:detail_campagne' c.id %}" class="ticket-link-title font-semibold">
+                                {{ c.titre }}
+                            </a>
+                            <div class="text-muted" style="font-size: 0.8rem;">{{ c.sujet_email }}</div>
+                        </td>
+                        <td>
+                            <span class="segment-badge">{{ c.get_segment_cible_display }}</span>
+                        </td>
+                        <td><strong>{{ c.nb_destinataires }}</strong> contact(s)</td>
+                        <td>
+                            <div class="progress-mini-bar">
+                                <span class="progress-counts">{{ c.nb_envoyes }} envoyés / {{ c.nb_echecs }} échecs</span>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge-status status-{{ c.statut }}">
+                                {{ c.get_statut_display }}
+                            </span>
+                        </td>
+                        <td style="font-size: 0.85rem;">{{ c.cree_par.username|default:"Système" }}</td>
+                        <td style="font-size: 0.82rem; color: var(--text-muted); white-space: nowrap;">
+                            {{ c.date_creation|date:"d/m/Y H:i" }}
+                        </td>
+                        <td style="text-align: right;">
+                            <a href="{% url 'gestion:detail_campagne' c.id %}" class="btn-action-view">
+                                Suivi →
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="empty-table-state">
+                            <div class="empty-icon">📢</div>
+                            <h3>Aucune campagne pour l'instant</h3>
+                            <p>Lancez votre première campagne d'annonces ciblée par segment.</p>
+                            <a href="{% url 'gestion:creer_campagne' %}" class="btn-admin-primary" style="display: inline-flex; margin-top: 10px;">
+                                Créer une campagne
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if campagnes.has_other_pages %}
+        <div class="pagination-footer">
+            <span class="pagination-info">Page {{ campagnes.number }} sur {{ campagnes.paginator.num_pages }}</span>
+            <div class="pagination-buttons">
+                {% if campagnes.has_previous %}
+                <a href="?page={{ campagnes.previous_page_number }}" class="btn-admin-ghost">Précédent</a>
+                {% endif %}
+                {% if campagnes.has_next %}
+                <a href="?page={{ campagnes.next_page_number }}" class="btn-admin-ghost">Suivant</a>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.segment-badge { background: var(--accent-subtle); color: var(--accent); padding: 3px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; }
+.progress-mini-bar { font-size: 0.8rem; color: var(--text-secondary); }
+</style>
+{% endblock %}

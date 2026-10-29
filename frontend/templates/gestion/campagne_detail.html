@@ -1,0 +1,131 @@
+{% extends "gestion/base_gestion.html" %}
+
+{% block content_admin %}
+<div class="admin-page-container">
+    <div class="page-top-bar">
+        <div>
+            <div class="top-nav-breadcrumbs">
+                <a href="{% url 'gestion:dashboard' %}">Tableau de bord</a>
+                <span>/</span>
+                <a href="{% url 'gestion:liste_campagnes' %}">Campagnes</a>
+                <span>/</span>
+                <span class="current">Campagne #{{ campagne.id }}</span>
+            </div>
+            <h1 class="page-main-title">{{ campagne.titre }}</h1>
+            <p class="page-main-subtitle">Créée par {{ campagne.cree_par.username|default:"Système" }} le {{ campagne.date_creation|date:"d F Y à H:i" }}</p>
+        </div>
+        <div class="action-buttons-group">
+            <a href="{% url 'gestion:liste_campagnes' %}" class="btn-admin-secondary">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                <span>Retour aux campagnes</span>
+            </a>
+            <a href="{% url 'gestion:dashboard' %}" class="btn-admin-ghost">Tableau de bord</a>
+        </div>
+    </div>
+
+    <!-- ── Carte de Progression ── -->
+    <div class="kpi-stat-card" style="margin-bottom: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+            <div>
+                <span class="badge-status status-{{ campagne.statut }}" style="font-size: 0.82rem;">
+                    {{ campagne.get_statut_display }}
+                </span>
+                <span style="font-size: 0.85rem; color: var(--text-secondary); margin-left: 8px;">
+                    Segment : <strong>{{ campagne.get_segment_cible_display }}</strong>
+                </span>
+            </div>
+            <div style="font-weight: 800; font-size: 1.15rem; color: var(--accent);">
+                {{ pourcentage }}% achevé
+            </div>
+        </div>
+
+        <div class="progress-track" style="height: 10px; background: var(--bg-surface-2); border-radius: 8px; overflow: hidden; margin-bottom: 1rem;">
+            <div class="progress-fill" style="width: {{ pourcentage }}%; height: 100%; background: linear-gradient(90deg, var(--accent) 0%, #16a34a 100%);"></div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center;">
+            <div style="background: var(--bg-surface-2); padding: 10px; border-radius: 8px;">
+                <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">Ciblés</div>
+                <div style="font-size: 1.25rem; font-weight: 800;">{{ campagne.nb_destinataires }}</div>
+            </div>
+            <div style="background: #f0fdf4; padding: 10px; border-radius: 8px;">
+                <div style="font-size: 0.75rem; color: #166534; font-weight: 600;">Envoyés avec succès</div>
+                <div style="font-size: 1.25rem; font-weight: 800; color: #166534;">{{ campagne.nb_envoyes }}</div>
+            </div>
+            <div style="background: #fef2f2; padding: 10px; border-radius: 8px;">
+                <div style="font-size: 0.75rem; color: #991b1b; font-weight: 600;">Échecs</div>
+                <div style="font-size: 1.25rem; font-weight: 800; color: #991b1b;">{{ campagne.nb_echecs }}</div>
+            </div>
+        </div>
+
+        {% if campagne.statut == 'en_cours' %}
+        <div style="margin-top: 1rem; text-align: right;">
+            <form method="POST" style="display: inline;">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="traiter_queue">
+                <button type="submit" class="btn-admin-primary">
+                    ⚡ Traiter le lot suivant (limitation de débit)
+                </button>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- ── Suivi individuel des messages ── -->
+    <div class="admin-table-card">
+        <h3 class="panel-section-title" style="padding: 1.25rem 1.25rem 0.5rem;">File d'attente des messages individuels</h3>
+        <div class="table-responsive">
+            <table class="admin-data-table">
+                <thead>
+                    <tr>
+                        <th>Destinataire</th>
+                        <th>Email</th>
+                        <th>Statut</th>
+                        <th>Date expédition</th>
+                        <th>Détails</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in messages_queue %}
+                    <tr>
+                        <td><strong>{{ item.destinataire_nom|default:"Utilisateur" }}</strong></td>
+                        <td>{{ item.destinataire_email }}</td>
+                        <td>
+                            <span class="badge-status status-{{ item.statut }}">
+                                {{ item.get_statut_display }}
+                            </span>
+                        </td>
+                        <td style="font-size: 0.82rem; color: var(--text-muted);">
+                            {{ item.date_envoi|date:"d/m/Y H:i:s"|default:"En file d'attente" }}
+                        </td>
+                        <td style="font-size: 0.8rem; color: var(--text-secondary);">
+                            {{ item.erreur_details|default:"Prêt pour acheminement"|truncatechars:40 }}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="empty-table-state">
+                            <p>Aucun message dans la file.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if messages_queue.has_other_pages %}
+        <div class="pagination-footer">
+            <span class="pagination-info">Page {{ messages_queue.number }} sur {{ messages_queue.paginator.num_pages }}</span>
+            <div class="pagination-buttons">
+                {% if messages_queue.has_previous %}
+                <a href="?page={{ messages_queue.previous_page_number }}" class="btn-admin-ghost">Précédent</a>
+                {% endif %}
+                {% if messages_queue.has_next %}
+                <a href="?page={{ messages_queue.next_page_number }}" class="btn-admin-ghost">Suivant</a>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

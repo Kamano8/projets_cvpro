@@ -411,6 +411,12 @@
             });
         });
     </script>
+
+    <!-- Widget Universel Aide, Support & Signalement (Phase 3) -->
+    {% if not '/gestion/' in request.path %}
+    {% include 'partials/widget_support.html' %}
+    {% endif %}
+
     {% block extra_js %}{% endblock %}
 </body>
 </html>

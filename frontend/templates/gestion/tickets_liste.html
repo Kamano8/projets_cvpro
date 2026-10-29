@@ -1,0 +1,234 @@
+{% extends "gestion/base_gestion.html" %}
+
+{% block content_admin %}
+<div class="admin-page-container">
+    <div class="page-top-bar">
+        <div>
+            <div class="top-nav-breadcrumbs">
+                <a href="{% url 'gestion:dashboard' %}">Tableau de bord</a>
+                <span>/</span>
+                <span class="current">Support & Tickets</span>
+            </div>
+            <h1 class="page-main-title">Boîte de Réception & Assistance</h1>
+            <p class="page-main-subtitle">Gérez les questions, retours de bugs et demandes utilisateurs en temps réel.</p>
+        </div>
+        <div class="action-buttons-group">
+            <a href="{% url 'gestion:dashboard' %}" class="btn-admin-secondary">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                <span>Retour Tableau de bord</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- ── Cartes KPIs ── -->
+    <div class="kpi-quad-grid">
+        <div class="kpi-stat-card">
+            <div class="kpi-stat-header">
+                <span class="kpi-stat-label">Total Tickets</span>
+                <span class="kpi-stat-icon">📨</span>
+            </div>
+            <div class="kpi-stat-value">{{ total_tickets }}</div>
+            <div class="kpi-stat-sub">Depuis le lancement</div>
+        </div>
+
+        <div class="kpi-stat-card border-pulse-amber">
+            <div class="kpi-stat-header">
+                <span class="kpi-stat-label">Nouveaux (non traités)</span>
+                <span class="kpi-stat-icon">🔔</span>
+            </div>
+            <div class="kpi-stat-value text-amber">{{ nouveaux_count }}</div>
+            <div class="kpi-stat-sub">Nécessitent une réponse</div>
+        </div>
+
+        <div class="kpi-stat-card">
+            <div class="kpi-stat-header">
+                <span class="kpi-stat-label">En cours d'analyse</span>
+                <span class="kpi-stat-icon">⏳</span>
+            </div>
+            <div class="kpi-stat-value text-blue">{{ en_cours_count }}</div>
+            <div class="kpi-stat-sub">Pris en charge par l'équipe</div>
+        </div>
+
+        <div class="kpi-stat-card">
+            <div class="kpi-stat-header">
+                <span class="kpi-stat-label">Résolus</span>
+                <span class="kpi-stat-icon">✅</span>
+            </div>
+            <div class="kpi-stat-value text-green">{{ resolus_count }}</div>
+            <div class="kpi-stat-sub">Demandes clôturées</div>
+        </div>
+    </div>
+
+    <!-- ── Filtres & Barre de recherche ── -->
+    <div class="admin-filters-card">
+        <form method="GET" class="filters-inline-form">
+            <div class="filter-search-wrap">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" name="q" value="{{ recherche }}" placeholder="Rechercher par sujet, message, email ou nom..." class="admin-search-input">
+            </div>
+
+            <select name="statut" class="admin-select-input" onchange="this.form.submit()">
+                <option value="">Tous les statuts</option>
+                <option value="nouveau" {% if statut_filtre == 'nouveau' %}selected{% endif %}>🔔 Nouveau</option>
+                <option value="en_cours" {% if statut_filtre == 'en_cours' %}selected{% endif %}>⏳ En cours</option>
+                <option value="resolu" {% if statut_filtre == 'resolu' %}selected{% endif %}>✅ Résolu</option>
+                <option value="ferme" {% if statut_filtre == 'ferme' %}selected{% endif %}>🔒 Fermé</option>
+            </select>
+
+            <select name="type" class="admin-select-input" onchange="this.form.submit()">
+                <option value="">Tous les types</option>
+                <option value="question" {% if type_filtre == 'question' %}selected{% endif %}>Question / Aide</option>
+                <option value="bug" {% if type_filtre == 'bug' %}selected{% endif %}>Bug / Dysfonctionnement</option>
+                <option value="suggestion" {% if type_filtre == 'suggestion' %}selected{% endif %}>Suggestion</option>
+                <option value="signalement" {% if type_filtre == 'signalement' %}selected{% endif %}>Signalement</option>
+            </select>
+
+            <select name="priorite" class="admin-select-input" onchange="this.form.submit()">
+                <option value="">Toutes priorités</option>
+                <option value="urgente" {% if priorite_filtre == 'urgente' %}selected{% endif %}>🚨 Urgente</option>
+                <option value="haute" {% if priorite_filtre == 'haute' %}selected{% endif %}>⚠️ Haute</option>
+                <option value="normale" {% if priorite_filtre == 'normale' %}selected{% endif %}>Normale</option>
+                <option value="basse" {% if priorite_filtre == 'basse' %}selected{% endif %}>Basse</option>
+            </select>
+
+            <button type="submit" class="btn-admin-primary" style="padding: 0.5rem 1rem;">Filtrer</button>
+            {% if recherche or statut_filtre or type_filtre or priorite_filtre %}
+            <a href="{% url 'gestion:liste_tickets' %}" class="btn-admin-ghost">Réinitialiser</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- ── Tableau des tickets ── -->
+    <div class="admin-table-card">
+        <div class="table-responsive">
+            <table class="admin-data-table">
+                <thead>
+                    <tr>
+                        <th style="width: 70px;">ID</th>
+                        <th>Demandeur</th>
+                        <th>Type</th>
+                        <th>Sujet</th>
+                        <th>Priorité</th>
+                        <th>Statut</th>
+                        <th>Date</th>
+                        <th>Assigné à</th>
+                        <th style="text-align: right;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ticket in tickets %}
+                    <tr class="table-row-hover {% if ticket.statut == 'nouveau' %}row-unread{% endif %}">
+                        <td><strong>#{{ ticket.id }}</strong></td>
+                        <td>
+                            <div class="cell-user-info">
+                                <div class="cell-user-name">{{ ticket.nom_demandeur }}</div>
+                                <div class="cell-user-email">{{ ticket.email_demandeur }}</div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="type-pill type-{{ ticket.type_demande }}">
+                                {{ ticket.get_type_demande_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <a href="{% url 'gestion:detail_ticket' ticket.id %}" class="ticket-link-title">
+                                {{ ticket.sujet|truncatechars:45 }}
+                            </a>
+                            {% if ticket.capture_ecran %}
+                            <span title="Capture d'écran jointe" style="color: var(--accent); margin-left: 4px;">📎</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="prio-tag prio-{{ ticket.priorite }}">
+                                {{ ticket.get_priorite_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge-status status-{{ ticket.statut }}">
+                                {{ ticket.get_statut_display }}
+                            </span>
+                        </td>
+                        <td style="font-size: 0.82rem; color: var(--text-muted); white-space: nowrap;">
+                            {{ ticket.date_creation|date:"d/m/Y H:i" }}
+                        </td>
+                        <td>
+                            {% if ticket.assigne_a %}
+                            <span class="assignee-badge">{{ ticket.assigne_a.get_full_name|default:ticket.assigne_a.username }}</span>
+                            {% else %}
+                            <span class="text-muted" style="font-size: 0.8rem;">Non assigné</span>
+                            {% endif %}
+                        </td>
+                        <td style="text-align: right;">
+                            <a href="{% url 'gestion:detail_ticket' ticket.id %}" class="btn-action-view" title="Ouvrir le ticket">
+                                Répondre →
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="9" class="empty-table-state">
+                            <div class="empty-icon">📭</div>
+                            <h3>Aucun ticket trouvé</h3>
+                            <p>Toutes les demandes de support ont été traitées ou aucun résultat ne correspond aux filtres.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if tickets.has_other_pages %}
+        <div class="pagination-footer">
+            <span class="pagination-info">Page {{ tickets.number }} sur {{ tickets.paginator.num_pages }}</span>
+            <div class="pagination-buttons">
+                {% if tickets.has_previous %}
+                <a href="?page={{ tickets.previous_page_number }}&q={{ recherche }}&statut={{ statut_filtre }}&type={{ type_filtre }}" class="btn-admin-ghost">Précédent</a>
+                {% endif %}
+                {% if tickets.has_next %}
+                <a href="?page={{ tickets.next_page_number }}&q={{ recherche }}&statut={{ statut_filtre }}&type={{ type_filtre }}" class="btn-admin-ghost">Suivant</a>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.kpi-quad-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+.kpi-stat-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem; }
+.kpi-stat-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
+.kpi-stat-label { font-size: 0.82rem; font-weight: 600; color: var(--text-secondary); }
+.kpi-stat-value { font-size: 1.85rem; font-weight: 800; color: var(--text-primary); }
+.kpi-stat-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 0.25rem; }
+.border-pulse-amber { border-left: 4px solid #f59e0b; }
+.text-amber { color: #f59e0b; }
+.text-blue { color: #2563eb; }
+.text-green { color: #16a34a; }
+
+.ticket-link-title { color: var(--text-primary); font-weight: 600; text-decoration: none; transition: color 0.15s; }
+.ticket-link-title:hover { color: var(--accent); text-decoration: underline; }
+.row-unread { background: rgba(47, 91, 234, 0.03); font-weight: 500; }
+
+.type-pill { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; }
+.type-bug { background: #fee2e2; color: #b91c1c; }
+.type-question { background: #e0f2fe; color: #0369a1; }
+.type-suggestion { background: #fef3c7; color: #92400e; }
+.type-signalement { background: #fce7f3; color: #9d174d; }
+.type-autre { background: #f3f4f6; color: #4b5563; }
+
+.prio-tag { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; }
+.prio-urgente { background: #dc2626; color: #ffffff; }
+.prio-haute { background: #f97316; color: #ffffff; }
+.prio-normale { background: var(--bg-surface-2); color: var(--text-secondary); }
+.prio-basse { background: var(--bg-surface-2); color: var(--text-muted); }
+
+.status-nouveau { background: #fef3c7; color: #b45309; }
+.status-en_cours { background: #dbeafe; color: #1d4ed8; }
+.status-resolu { background: #dcfce7; color: #15803d; }
+.status-ferme { background: #f3f4f6; color: #6b7280; }
+
+.assignee-badge { background: var(--bg-surface-2); border: 1px solid var(--border); padding: 2px 8px; border-radius: 12px; font-size: 0.78rem; }
+.btn-action-view { color: var(--accent); font-size: 0.82rem; font-weight: 600; text-decoration: none; padding: 4px 10px; border-radius: 6px; background: var(--accent-subtle); transition: background 0.15s; }
+.btn-action-view:hover { background: var(--accent); color: #fff; }
+</style>
+{% endblock %}

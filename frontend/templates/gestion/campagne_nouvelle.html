@@ -1,0 +1,232 @@
+{% extends "gestion/base_gestion.html" %}
+
+{% block content_admin %}
+<div class="admin-page-container">
+    <div class="page-top-bar">
+        <div>
+            <div class="top-nav-breadcrumbs">
+                <a href="{% url 'gestion:dashboard' %}">Tableau de bord</a>
+                <span>/</span>
+                <a href="{% url 'gestion:liste_campagnes' %}">Campagnes</a>
+                <span>/</span>
+                <span class="current">Nouvelle Campagne</span>
+            </div>
+            <h1 class="page-main-title">Composer une Campagne d'Annonce</h1>
+            <p class="page-main-subtitle">Personnalisation par balises dynamiques, aperçu en direct et test à soi-même.</p>
+        </div>
+        <div class="action-buttons-group">
+            <a href="{% url 'gestion:liste_campagnes' %}" class="btn-admin-secondary">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                <span>Retour aux campagnes</span>
+            </a>
+            <a href="{% url 'gestion:dashboard' %}" class="btn-admin-ghost">Tableau de bord</a>
+        </div>
+    </div>
+
+    <form method="POST" id="campaign-form">
+        {% csrf_token %}
+        <div class="campaign-split-grid">
+            <!-- ── Éditeur de Campagne ── -->
+            <div class="campaign-editor-card">
+                <h3 class="panel-section-title">Paramètres & Contenu du Message</h3>
+
+                <div class="form-group-admin">
+                    <label class="form-label-admin">Titre interne de la campagne *</label>
+                    <input type="text" name="titre" value="{{ titre }}" class="admin-input" placeholder="Ex: Annonce nouveaux modèles de CV - Novembre" required>
+                </div>
+
+                <div class="form-group-admin">
+                    <label class="form-label-admin">Segment cible d'utilisateurs *</label>
+                    <select name="segment_cible" id="segment_select" class="admin-select-input" style="width: 100%;">
+                        <option value="tous" {% if segment_cible == 'tous' %}selected{% endif %}>👥 Tous les utilisateurs inscrits</option>
+                        <option value="formateurs" {% if segment_cible == 'formateurs' %}selected{% endif %}>🎓 Formateurs actifs (au moins 1 formation créée)</option>
+                        <option value="inactifs" {% if segment_cible == 'inactifs' %}selected{% endif %}>💤 Utilisateurs inactifs (> 30 jours sans login)</option>
+                        <option value="recents" {% if segment_cible == 'recents' %}selected{% endif %}>✨ Nouveaux inscrits récents (< 7 jours)</option>
+                    </select>
+                    <div id="segment-estimate-box" class="segment-estimate-pill">
+                        Calcul de l'audience en cours...
+                    </div>
+                </div>
+
+                <div class="form-group-admin">
+                    <label class="form-label-admin">Objet de l'email (Sujet) *</label>
+                    <input type="text" name="sujet_email" id="sujet_input" value="{{ sujet_email }}" class="admin-input" placeholder="Ex: Découvrez vos nouveaux modèles exclusifs sur ValoraPro" required>
+                </div>
+
+                <!-- Barre de balises dynamiques cliquables -->
+                <div class="tags-helper-bar">
+                    <span class="tags-helper-title">Variables dynamiques :</span>
+                    <button type="button" class="btn-var-tag" data-tag="{prenom}">{prenom}</button>
+                    <button type="button" class="btn-var-tag" data-tag="{nom}">{nom}</button>
+                    <button type="button" class="btn-var-tag" data-tag="{email}">{email}</button>
+                    <button type="button" class="btn-var-tag" data-tag="{site_nom}">{site_nom}</button>
+                </div>
+
+                <div class="form-group-admin">
+                    <label class="form-label-admin">Corps du message (Texte / Markdown simple) *</label>
+                    <textarea name="contenu_corps" id="corps_textarea" rows="10" class="admin-textarea" placeholder="Bonjour {prenom},&#10;&#10;Nous avons le plaisir de vous annoncer..." required>{{ contenu_corps|default:"Bonjour {prenom},
+
+Nous avons le plaisir de vous annoncer de nouvelles fonctionnalités sur {site_nom}.
+
+Connectez-vous dès maintenant pour les découvrir !
+
+L'équipe {site_nom}" }}</textarea>
+                </div>
+
+                <div class="campaign-actions-bar">
+                    <button type="submit" name="action" value="tester_moi_meme" class="btn-admin-secondary">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/></svg>
+                        <span>Tester sur moi-même ({{ request.user.email }})</span>
+                    </button>
+
+                    <button type="button" id="btn-preparer-lancement" class="btn-admin-primary">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                        <span>Lancer la campagne</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ── Aperçu en direct (Live Preview) ── -->
+            <div class="campaign-preview-card">
+                <h3 class="panel-section-title">Aperçu en Direct pour le Destinataire</h3>
+                <div class="email-mockup-frame">
+                    <div class="email-mockup-header">
+                        <div class="mockup-meta"><strong>De :</strong> {{ parametres_site.nom_site }} &lt;{{ parametres_site.email_support }}&gt;</div>
+                        <div class="mockup-meta"><strong>À :</strong> <span id="preview-dest-email">jean.dupont@exemple.com</span></div>
+                        <div class="mockup-meta"><strong>Objet :</strong> <span id="preview-subject-text">Sujet de l'annonce</span></div>
+                    </div>
+                    <div class="email-mockup-body" id="preview-body-content">
+                        Bonjour Jean,...
+                    </div>
+                    <div class="email-mockup-footer">
+                        Vous recevez cet email car vous êtes inscrit sur {{ parametres_site.nom_site }}.
+                        <br><a href="#" style="color: inherit; text-decoration: underline;">Se désinscrire des annonces</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Modal de Confirmation avant Envoi Réel ── -->
+        <div id="confirm-campaign-modal" class="modal-backdrop-rgpd" style="display: none;">
+            <div class="modal-card-rgpd">
+                <div class="modal-header-rgpd">
+                    <h3 style="margin: 0; color: var(--text-primary);">Confirmation de diffusion</h3>
+                </div>
+                <div class="modal-body-rgpd">
+                    <p>Vous êtes sur le point de planifier la diffusion de cette campagne par email.</p>
+                    <div class="alert-info-box" style="margin: 12px 0;">
+                        <strong>Audience ciblée :</strong> <span id="modal-confirm-audience">0</span> utilisateur(s).<br>
+                        L'expédition se fera via la file d'attente sécurisée avec limitation de débit (50 emails/lot) pour éviter le blocage de notre serveur SMTP.
+                    </div>
+                </div>
+                <div class="modal-actions-rgpd">
+                    <button type="button" id="modal-cancel-btn" class="btn-admin-ghost">Annuler</button>
+                    <button type="submit" name="action" value="lancer" class="btn-admin-primary">Confirmer et Lancer</button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<style>
+.campaign-split-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 1.5rem; align-items: start; }
+@media (max-width: 960px) { .campaign-split-grid { grid-template-columns: 1fr; } }
+
+.campaign-editor-card, .campaign-preview-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.5rem; }
+.segment-estimate-pill { margin-top: 6px; font-size: 0.82rem; font-weight: 600; color: var(--accent); background: var(--accent-subtle); padding: 4px 10px; border-radius: 6px; display: inline-block; }
+
+.tags-helper-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.tags-helper-title { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); }
+.btn-var-tag { background: var(--bg-surface-2); border: 1px solid var(--border); border-radius: 6px; font-size: 0.76rem; font-family: monospace; font-weight: 600; color: var(--accent); padding: 2px 7px; cursor: pointer; transition: all 0.15s; }
+.btn-var-tag:hover { background: var(--accent); color: #fff; }
+
+.campaign-actions-bar { display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border); gap: 10px; flex-wrap: wrap; }
+
+.email-mockup-frame { border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg-body); overflow: hidden; }
+.email-mockup-header { padding: 12px 16px; background: var(--bg-surface-2); border-bottom: 1px solid var(--border); font-size: 0.82rem; display: flex; flex-direction: column; gap: 4px; }
+.email-mockup-body { padding: 18px 16px; background: #ffffff; color: #14213d; font-size: 0.9rem; line-height: 1.6; min-height: 240px; white-space: pre-wrap; }
+.email-mockup-footer { padding: 12px 16px; background: var(--bg-surface-2); border-top: 1px solid var(--border); font-size: 0.74rem; color: var(--text-muted); text-align: center; }
+
+.modal-backdrop-rgpd { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; z-index: 99999; }
+.modal-card-rgpd { background: var(--bg-surface); border-radius: var(--radius-lg); width: 100%; max-width: 480px; padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+.modal-actions-rgpd { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+.alert-info-box { background: var(--accent-subtle); color: var(--accent); padding: 10px; border-radius: 8px; font-size: 0.85rem; }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const segmentSelect = document.getElementById('segment_select');
+    const estimateBox = document.getElementById('segment-estimate-box');
+    const sujetInput = document.getElementById('sujet_input');
+    const corpsTextarea = document.getElementById('corps_textarea');
+    const previewSubject = document.getElementById('preview-subject-text');
+    const previewBody = document.getElementById('preview-body-content');
+    const modal = document.getElementById('confirm-campaign-modal');
+    const btnOpenModal = document.getElementById('btn-preparer-lancement');
+    const btnCancelModal = document.getElementById('modal-cancel-btn');
+    const modalAudience = document.getElementById('modal-confirm-audience');
+
+    let currentCount = 0;
+
+    function refreshEstimate() {
+        const seg = segmentSelect.value;
+        estimateBox.textContent = "Calcul de l'audience en cours...";
+        fetch("{% url 'gestion:estimer_segment' %}?segment=" + encodeURIComponent(seg))
+            .then(res => res.json())
+            .then(data => {
+                currentCount = data.total;
+                estimateBox.textContent = "✓ Audience estimée : " + data.total + " utilisateur(s) éligible(s)";
+            })
+            .catch(() => {
+                estimateBox.textContent = "Audience estimée disponible au lancement.";
+            });
+    }
+
+    segmentSelect.addEventListener('change', refreshEstimate);
+    refreshEstimate();
+
+    function updatePreview() {
+        previewSubject.textContent = sujetInput.value || "Sujet de l'annonce";
+        let body = corpsTextarea.value || "";
+        body = body.replace(/{prenom}/g, "Jean");
+        body = body.replace(/{nom}/g, "Dupont");
+        body = body.replace(/{email}/g, "jean.dupont@exemple.com");
+        body = body.replace(/{site_nom}/g, "{{ parametres_site.nom_site }}");
+        previewBody.textContent = body;
+    }
+
+    sujetInput.addEventListener('input', updatePreview);
+    corpsTextarea.addEventListener('input', updatePreview);
+    updatePreview();
+
+    // Insertion variables au clic
+    document.querySelectorAll('.btn-var-tag').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const tag = this.getAttribute('data-tag');
+            const start = corpsTextarea.selectionStart;
+            const end = corpsTextarea.selectionEnd;
+            const val = corpsTextarea.value;
+            corpsTextarea.value = val.substring(0, start) + tag + val.substring(end);
+            corpsTextarea.focus();
+            corpsTextarea.selectionStart = corpsTextarea.selectionEnd = start + tag.length;
+            updatePreview();
+        });
+    });
+
+    // Modal
+    if (btnOpenModal && modal) {
+        btnOpenModal.addEventListener('click', function() {
+            if (!sujetInput.value.trim() || !corpsTextarea.value.trim()) {
+                alert("Veuillez renseigner un objet et un corps de message.");
+                return;
+            }
+            modalAudience.textContent = currentCount;
+            modal.style.display = 'flex';
+        });
+        btnCancelModal.addEventListener('click', function() {
+            modal.style.display = 'none';
+        });
+    }
+});
+</script>
+{% endblock %}

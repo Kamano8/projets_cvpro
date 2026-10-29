@@ -52,6 +52,18 @@
                 <span>Modules & Modèles</span>
             </a>
 
+            <div class="nav-section-title">Support & Communication</div>
+
+            <a href="{% url 'gestion:liste_tickets' %}" class="nav-link-item {% if request.resolver_match.url_name in 'liste_tickets,detail_ticket' %}active{% endif %}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                <span>Support & Tickets</span>
+            </a>
+
+            <a href="{% url 'gestion:liste_campagnes' %}" class="nav-link-item {% if request.resolver_match.url_name in 'liste_campagnes,creer_campagne,detail_campagne' %}active{% endif %}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                <span>Campagnes & Messages</span>
+            </a>
+
             <div class="nav-section-title">Sécurité & Paramètres</div>
 
             {% if request.user.est_super_admin %}

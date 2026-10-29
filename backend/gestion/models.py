@@ -319,3 +319,226 @@ class ModulePlateforme(models.Model):
         super().save(*args, **kwargs)
         cache.delete(f"module_actif_{self.code}")
 
+
+# ==============================================================================
+# PHASE 3 : SUPPORT, TICKETS & ASSISTANCE UTILISATEUR
+# ==============================================================================
+
+class TicketSupport(models.Model):
+    """
+    Ticket d'assistance ou signalement transmis par un utilisateur ou visiteur.
+    Inclut automatiquement les métadonnées de navigation et supporte les captures.
+    """
+    TYPES_CHOICES = [
+        ('question', 'Question / Aide générale'),
+        ('bug', 'Signalement de bug ou dysfonctionnement'),
+        ('suggestion', 'Suggestion d\'amélioration'),
+        ('signalement', 'Signalement de contenu ou sécurité'),
+        ('autre', 'Autre demande'),
+    ]
+
+    STATUTS_CHOICES = [
+        ('nouveau', 'Nouveau (non traité)'),
+        ('en_cours', 'En cours d\'analyse'),
+        ('resolu', 'Résolu'),
+        ('ferme', 'Fermé / Sans suite'),
+    ]
+
+    PRIORITES_CHOICES = [
+        ('basse', 'Basse'),
+        ('normale', 'Normale'),
+        ('haute', 'Haute'),
+        ('urgente', 'Urgente / Critique'),
+    ]
+
+    # Demandeur
+    demandeur = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='tickets_support',
+        verbose_name="Compte utilisateur (si connecté)"
+    )
+    nom_demandeur = models.CharField(max_length=150, verbose_name="Nom complet")
+    email_demandeur = models.EmailField(verbose_name="Adresse email")
+
+    # Contenu
+    type_demande = models.CharField(max_length=30, choices=TYPES_CHOICES, default='question', verbose_name="Type de demande")
+    sujet = models.CharField(max_length=200, verbose_name="Sujet de la demande")
+    message = models.TextField(verbose_name="Message / Description")
+    capture_ecran = models.ImageField(
+        upload_to='support_captures/%Y/%m/',
+        blank=True,
+        null=True,
+        verbose_name="Capture d'écran (optionnel)"
+    )
+
+    # Contexte technique automatique
+    page_url = models.CharField(max_length=500, blank=True, verbose_name="URL de la page concernée")
+    user_agent = models.CharField(max_length=500, blank=True, verbose_name="Navigateur & OS")
+    ip_adresse = models.GenericIPAddressField(null=True, blank=True, verbose_name="Adresse IP")
+
+    # Gestion interne & Statut
+    statut = models.CharField(max_length=20, choices=STATUTS_CHOICES, default='nouveau', db_index=True, verbose_name="Statut")
+    priorite = models.CharField(max_length=20, choices=PRIORITES_CHOICES, default='normale', db_index=True, verbose_name="Priorité")
+    assigne_a = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='tickets_assignes',
+        verbose_name="Assigné à"
+    )
+
+    date_creation = models.DateTimeField(auto_now_add=True, db_index=True, verbose_name="Date d'ouverture")
+    date_mise_a_jour = models.DateTimeField(auto_now=True, verbose_name="Dernière mise à jour")
+
+    class Meta:
+        verbose_name = "Ticket de Support"
+        verbose_name_plural = "Tickets de Support"
+        ordering = ['-date_creation']
+        indexes = [
+            models.Index(fields=['statut', '-date_creation']),
+            models.Index(fields=['email_demandeur']),
+        ]
+
+    def __str__(self):
+        return f"Ticket #{self.id} [{self.get_statut_display()}] - {self.sujet}"
+
+
+class ReponseTicket(models.Model):
+    """
+    Message ou échange au sein d'un ticket.
+    Peut être envoyé par un administrateur par email au demandeur,
+    ou servir de note interne pour l'équipe support.
+    """
+    ticket = models.ForeignKey(TicketSupport, on_delete=models.CASCADE, related_name='reponses', verbose_name="Ticket")
+    auteur = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        verbose_name="Auteur de la réponse"
+    )
+    message = models.TextField(verbose_name="Contenu de la réponse")
+    est_note_interne = models.BooleanField(
+        default=False,
+        verbose_name="Note interne (visible uniquement par l'équipe admin)"
+    )
+    envoye_par_email = models.BooleanField(default=True, verbose_name="Notification email expédiée au demandeur")
+    date_creation = models.DateTimeField(auto_now_add=True, verbose_name="Date d'envoi")
+
+    class Meta:
+        verbose_name = "Réponse à un Ticket"
+        verbose_name_plural = "Réponses aux Tickets"
+        ordering = ['date_creation']
+
+    def __str__(self):
+        auteur_nom = self.auteur.get_full_name() if self.auteur else "Système"
+        return f"Réponse #{self.id} sur Ticket #{self.ticket_id} par {auteur_nom}"
+
+
+# ==============================================================================
+# PHASE 3 : MESSAGERIE, ANNONCES & CAMPAGNES SEGMENTÉES
+# ==============================================================================
+
+class CampagneMessage(models.Model):
+    """
+    Campagne d'information, newsletter ou annonce ciblée par segment.
+    Permet l'envoi asynchrone avec limitation de débit et variables de fusion.
+    """
+    SEGMENTS_CHOICES = [
+        ('tous', 'Tous les utilisateurs inscrits'),
+        ('formateurs', 'Formateurs actifs (ayant créé au moins une formation)'),
+        ('inactifs', 'Utilisateurs inactifs (> 30 jours sans connexion)'),
+        ('recents', 'Nouveaux inscrits (< 7 jours)'),
+    ]
+
+    STATUTS_CHOICES = [
+        ('brouillon', 'Brouillon'),
+        ('en_cours', 'Envoi en cours'),
+        ('termine', 'Envoyée avec succès'),
+        ('annule', 'Annulée'),
+    ]
+
+    titre = models.CharField(max_length=200, verbose_name="Titre interne de la campagne")
+    sujet_email = models.CharField(max_length=255, verbose_name="Objet de l'email")
+    segment_cible = models.CharField(max_length=30, choices=SEGMENTS_CHOICES, default='tous', verbose_name="Segment cible")
+    contenu_corps = models.TextField(
+        verbose_name="Corps du message",
+        help_text="Balises autorisées : {prenom}, {nom}, {email}, {site_nom}"
+    )
+
+    statut = models.CharField(max_length=20, choices=STATUTS_CHOICES, default='brouillon', db_index=True)
+    nb_destinataires = models.PositiveIntegerField(default=0, verbose_name="Nombre de destinataires ciblés")
+    nb_envoyes = models.PositiveIntegerField(default=0, verbose_name="Emails expédiés avec succès")
+    nb_echecs = models.PositiveIntegerField(default=0, verbose_name="Échecs d'expédition")
+
+    cree_par = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        verbose_name="Créateur"
+    )
+    date_creation = models.DateTimeField(auto_now_add=True, verbose_name="Date de création")
+    date_envoi = models.DateTimeField(null=True, blank=True, verbose_name="Date d'expédition effective")
+
+    class Meta:
+        verbose_name = "Campagne de Message"
+        verbose_name_plural = "Campagnes de Messages"
+        ordering = ['-date_creation']
+
+    def __str__(self):
+        return f"{self.titre} ({self.get_segment_cible_display()}) - {self.get_statut_display()}"
+
+
+class MessageQueue(models.Model):
+    """
+    File d'attente pour chaque message individuel avec suivi du statut.
+    Évite les envois massifs synchrones et garantit le rate limiting.
+    """
+    STATUTS_CHOICES = [
+        ('en_attente', 'En attente'),
+        ('envoye', 'Envoyé'),
+        ('echec', 'Échec'),
+    ]
+
+    campagne = models.ForeignKey(
+        CampagneMessage,
+        on_delete=models.CASCADE,
+        related_name='messages_queue',
+        null=True,
+        blank=True,
+        verbose_name="Campagne parente"
+    )
+    destinataire_user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        verbose_name="Utilisateur ciblé"
+    )
+    destinataire_email = models.EmailField(verbose_name="Email destinataire")
+    destinataire_nom = models.CharField(max_length=150, blank=True, verbose_name="Nom complet")
+
+    sujet = models.CharField(max_length=255, verbose_name="Objet")
+    corps_html = models.TextField(verbose_name="Corps HTML personnalisé")
+    statut = models.CharField(max_length=20, choices=STATUTS_CHOICES, default='en_attente', db_index=True)
+    erreur_details = models.TextField(blank=True, verbose_name="Détails de l'erreur éventuelle")
+
+    date_creation = models.DateTimeField(auto_now_add=True, db_index=True)
+    date_envoi = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        verbose_name = "Message en File d'Attente"
+        verbose_name_plural = "Messages en File d'Attente"
+        ordering = ['date_creation']
+        indexes = [
+            models.Index(fields=['statut', 'date_creation']),
+        ]
+
+    def __str__(self):
+        return f"Queue #{self.id} -> {self.destinataire_email} ({self.statut})"
+
+

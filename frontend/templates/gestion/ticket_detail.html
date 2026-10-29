@@ -1,0 +1,264 @@
+{% extends "gestion/base_gestion.html" %}
+
+{% block content_admin %}
+<div class="admin-page-container">
+    <div class="page-top-bar">
+        <div>
+            <div class="top-nav-breadcrumbs">
+                <a href="{% url 'gestion:dashboard' %}">Tableau de bord</a>
+                <span>/</span>
+                <a href="{% url 'gestion:liste_tickets' %}">Support</a>
+                <span>/</span>
+                <span class="current">Ticket #{{ ticket.id }}</span>
+            </div>
+            <h1 class="page-main-title">Ticket #{{ ticket.id }} : {{ ticket.sujet }}</h1>
+            <p class="page-main-subtitle">Ouvert le {{ ticket.date_creation|date:"d F Y à H:i" }} par {{ ticket.nom_demandeur }} ({{ ticket.email_demandeur }})</p>
+        </div>
+        <div class="action-buttons-group">
+            <a href="{% url 'gestion:liste_tickets' %}" class="btn-admin-secondary">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                <span>Retour à la liste des tickets</span>
+            </a>
+            <a href="{% url 'gestion:dashboard' %}" class="btn-admin-ghost">Tableau de bord</a>
+        </div>
+    </div>
+
+    <div class="ticket-split-layout">
+        <!-- ── Colonne Principale : Conversation & Réponses ── -->
+        <div class="ticket-main-col">
+            <!-- Message Initial du Demandeur -->
+            <div class="ticket-message-card initial-message">
+                <div class="msg-header">
+                    <div class="msg-author-info">
+                        <div class="author-avatar-chip">{{ ticket.nom_demandeur|slice:":1"|upper }}</div>
+                        <div>
+                            <div class="author-name">{{ ticket.nom_demandeur }} <span class="author-tag-user">Demandeur</span></div>
+                            <div class="author-email">{{ ticket.email_demandeur }}</div>
+                        </div>
+                    </div>
+                    <div class="msg-timestamp">{{ ticket.date_creation|date:"d/m/Y H:i" }}</div>
+                </div>
+
+                <div class="msg-body">
+                    {{ ticket.message|linebreaks }}
+                </div>
+
+                {% if ticket.capture_ecran %}
+                <div class="msg-attachment-box">
+                    <div class="attachment-label">📎 Capture d'écran jointe :</div>
+                    <a href="{{ ticket.capture_ecran.url }}" target="_blank" rel="noopener noreferrer" class="attachment-preview-link">
+                        <img src="{{ ticket.capture_ecran.url }}" alt="Capture d'écran" class="attachment-thumb">
+                        <span>Agrandir l'image dans un nouvel onglet</span>
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Fil des Réponses & Notes Internes -->
+            {% for rep in reponses %}
+            <div class="ticket-message-card {% if rep.est_note_interne %}internal-note{% else %}staff-reply{% endif %}">
+                <div class="msg-header">
+                    <div class="msg-author-info">
+                        <div class="author-avatar-chip staff-avatar">{{ rep.auteur.first_name|default:rep.auteur.username|slice:":1"|upper }}</div>
+                        <div>
+                            <div class="author-name">
+                                {{ rep.auteur.get_full_name|default:rep.auteur.username }}
+                                {% if rep.est_note_interne %}
+                                <span class="tag-internal-note">🔒 Note Interne</span>
+                                {% else %}
+                                <span class="tag-staff-reply">✉️ Réponse par Email</span>
+                                {% endif %}
+                            </div>
+                            <div class="author-email">{{ rep.auteur.email }}</div>
+                        </div>
+                    </div>
+                    <div class="msg-timestamp">{{ rep.date_creation|date:"d/m/Y H:i" }}</div>
+                </div>
+
+                <div class="msg-body">
+                    {{ rep.message|linebreaks }}
+                </div>
+
+                {% if rep.envoye_par_email and not rep.est_note_interne %}
+                <div class="msg-footer-notice">
+                    ✓ Notification expédiée par email à {{ ticket.email_demandeur }}
+                </div>
+                {% endif %}
+            </div>
+            {% empty %}
+            <div class="no-replies-yet">
+                <p>Aucune réponse apportée pour l'instant. Utilisez le formulaire ci-dessous pour répondre par email.</p>
+            </div>
+            {% endfor %}
+
+            <!-- Formulaire de Réponse -->
+            <div class="reply-composer-card">
+                <h3 class="composer-title">Ajouter une réponse ou une note</h3>
+                <form method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="repondre">
+
+                    <div class="form-group-admin" style="margin-bottom: 12px;">
+                        <textarea name="message_reponse" rows="5" class="admin-textarea" placeholder="Rédigez votre réponse à {{ ticket.nom_demandeur }} (elle lui sera expédiée par email)..." required></textarea>
+                    </div>
+
+                    <div class="composer-options-row">
+                        <label class="checkbox-label-custom">
+                            <input type="checkbox" name="est_note_interne" value="1">
+                            <span><strong>Note interne uniquement</strong> (visible seulement par l'équipe admin, aucun email envoyé)</span>
+                        </label>
+
+                        <label class="checkbox-label-custom">
+                            <input type="checkbox" name="marquer_resolu" value="1">
+                            <span>Marquer ce ticket comme <strong>Résolu</strong> après l'envoi</span>
+                        </label>
+                    </div>
+
+                    <div class="composer-submit-row">
+                        <button type="submit" class="btn-admin-primary">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                            <span>Envoyer la réponse</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- ── Colonne Latérale : Métadonnées & Statut ── -->
+        <div class="ticket-side-col">
+            <!-- Boîte de Statut & Actions -->
+            <div class="side-panel-card">
+                <h3 class="panel-section-title">Gestion du Ticket</h3>
+                <form method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="modifier_statut">
+
+                    <div class="form-group-admin" style="margin-bottom: 10px;">
+                        <label class="form-label-admin">Statut actuel</label>
+                        <select name="statut" class="admin-select-input" style="width: 100%;">
+                            <option value="nouveau" {% if ticket.statut == 'nouveau' %}selected{% endif %}>🔔 Nouveau</option>
+                            <option value="en_cours" {% if ticket.statut == 'en_cours' %}selected{% endif %}>⏳ En cours</option>
+                            <option value="resolu" {% if ticket.statut == 'resolu' %}selected{% endif %}>✅ Résolu</option>
+                            <option value="ferme" {% if ticket.statut == 'ferme' %}selected{% endif %}>🔒 Fermé</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group-admin" style="margin-bottom: 14px;">
+                        <label class="form-label-admin">Priorité</label>
+                        <select name="priorite" class="admin-select-input" style="width: 100%;">
+                            <option value="urgente" {% if ticket.priorite == 'urgente' %}selected{% endif %}>🚨 Urgente</option>
+                            <option value="haute" {% if ticket.priorite == 'haute' %}selected{% endif %}>⚠️ Haute</option>
+                            <option value="normale" {% if ticket.priorite == 'normale' %}selected{% endif %}>Normale</option>
+                            <option value="basse" {% if ticket.priorite == 'basse' %}selected{% endif %}>Basse</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn-admin-secondary" style="width: 100%; justify-content: center;">
+                        Mettre à jour statut
+                    </button>
+                </form>
+
+                <hr style="border: 0; border-top: 1px solid var(--border); margin: 16px 0;">
+
+                <form method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="assigner">
+                    <input type="hidden" name="assigner_a_moi" value="1">
+                    <button type="submit" class="btn-admin-ghost" style="width: 100%; justify-content: center;">
+                        🙋 M'assigner ce ticket
+                    </button>
+                </form>
+            </div>
+
+            <!-- Métadonnées Techniques Automatiques -->
+            <div class="side-panel-card">
+                <h3 class="panel-section-title">Contexte Technique (Auto)</h3>
+                
+                <div class="meta-item-row">
+                    <span class="meta-lbl">Type :</span>
+                    <span class="meta-val font-semibold">{{ ticket.get_type_demande_display }}</span>
+                </div>
+
+                <div class="meta-item-row">
+                    <span class="meta-lbl">Compte ValoraPro :</span>
+                    <span class="meta-val">
+                        {% if ticket.demandeur %}
+                        <a href="{% url 'gestion:fiche_utilisateur' ticket.demandeur.id %}" style="color: var(--accent); font-weight: 600;">
+                            {{ ticket.demandeur.username }} (Fiche)
+                        </a>
+                        {% else %}
+                        <span class="text-muted">Visiteur non connecté</span>
+                        {% endif %}
+                    </span>
+                </div>
+
+                <div class="meta-item-row">
+                    <span class="meta-lbl">Adresse IP :</span>
+                    <span class="meta-val code-font">{{ ticket.ip_adresse|default:"Non détectée" }}</span>
+                </div>
+
+                <div class="meta-item-row">
+                    <span class="meta-lbl">Page concernée :</span>
+                    <span class="meta-val text-break" style="font-size: 0.8rem;">
+                        {% if ticket.page_url %}
+                        <a href="{{ ticket.page_url }}" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">{{ ticket.page_url }}</a>
+                        {% else %}
+                        <span class="text-muted">Non précisée</span>
+                        {% endif %}
+                    </span>
+                </div>
+
+                <div class="meta-item-row" style="border-bottom: none;">
+                    <span class="meta-lbl">Navigateur & OS :</span>
+                    <span class="meta-val text-break" style="font-size: 0.76rem; color: var(--text-secondary);">
+                        {{ ticket.user_agent|default:"Non communiqué" }}
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.ticket-split-layout { display: grid; grid-template-columns: 1fr 340px; gap: 1.5rem; align-items: start; }
+@media (max-width: 900px) { .ticket-split-layout { grid-template-columns: 1fr; } }
+
+.ticket-message-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.5rem; margin-bottom: 1.25rem; }
+.ticket-message-card.initial-message { border-left: 4px solid var(--accent); }
+.ticket-message-card.staff-reply { border-left: 4px solid #16a34a; background: rgba(22, 163, 74, 0.02); }
+.ticket-message-card.internal-note { border-left: 4px solid #f59e0b; background: rgba(245, 158, 11, 0.04); }
+
+.msg-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border); }
+.msg-author-info { display: flex; align-items: center; gap: 10px; }
+.author-avatar-chip { width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.author-avatar-chip.staff-avatar { background: #16a34a; }
+.author-name { font-weight: 700; font-size: 0.95rem; color: var(--text-primary); }
+.author-email { font-size: 0.8rem; color: var(--text-muted); }
+.msg-timestamp { font-size: 0.8rem; color: var(--text-muted); }
+
+.author-tag-user { font-size: 0.7rem; background: var(--bg-surface-2); padding: 2px 6px; border-radius: 4px; color: var(--text-secondary); margin-left: 6px; }
+.tag-staff-reply { font-size: 0.7rem; background: #dcfce7; color: #166534; padding: 2px 6px; border-radius: 4px; margin-left: 6px; }
+.tag-internal-note { font-size: 0.7rem; background: #fef3c7; color: #92400e; padding: 2px 6px; border-radius: 4px; margin-left: 6px; }
+
+.msg-body { font-size: 0.92rem; line-height: 1.6; color: var(--text-primary); }
+.msg-footer-notice { margin-top: 10px; font-size: 0.78rem; color: #16a34a; font-weight: 500; }
+
+.msg-attachment-box { margin-top: 1rem; padding: 0.75rem; background: var(--bg-surface-2); border-radius: var(--radius-md); }
+.attachment-label { font-size: 0.82rem; font-weight: 600; margin-bottom: 6px; }
+.attachment-preview-link { display: inline-flex; align-items: center; gap: 8px; font-size: 0.82rem; color: var(--accent); text-decoration: none; }
+.attachment-thumb { width: 60px; height: 40px; object-fit: cover; border-radius: 4px; border: 1px solid var(--border); }
+
+.reply-composer-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.5rem; }
+.composer-title { font-size: 1.1rem; font-weight: 700; margin-top: 0; margin-bottom: 1rem; }
+.composer-options-row { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.checkbox-label-custom { display: flex; align-items: center; gap: 8px; font-size: 0.86rem; color: var(--text-secondary); cursor: pointer; }
+.composer-submit-row { display: flex; justify-content: flex-end; }
+
+.side-panel-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem; margin-bottom: 1.25rem; }
+.panel-section-title { font-size: 0.95rem; font-weight: 700; margin-top: 0; margin-bottom: 1rem; }
+.meta-item-row { display: flex; flex-direction: column; gap: 2px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.meta-lbl { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; }
+.meta-val { font-size: 0.86rem; color: var(--text-primary); }
+.no-replies-yet { padding: 1.5rem; text-align: center; color: var(--text-muted); background: var(--bg-surface-2); border-radius: var(--radius-md); margin-bottom: 1.25rem; }
+</style>
+{% endblock %}

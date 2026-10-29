@@ -3,7 +3,10 @@ Routage d'URL pour l'espace d'administration ValoraPro (/gestion/).
 """
 
 from django.urls import path
-from . import views_auth, views_dashboard, views_parametres, views_journal, views_utilisateurs, views_modules
+from . import (
+    views_auth, views_dashboard, views_parametres, views_journal,
+    views_utilisateurs, views_modules, views_support, views_campagnes
+)
 
 app_name = 'gestion'
 
@@ -26,9 +29,21 @@ urlpatterns = [
     path('modules/', views_modules.liste_modules_vue, name='liste_modules'),
     path('modules/<int:module_id>/toggle/', views_modules.toggle_module_vue, name='toggle_module'),
 
+    # Support, Assistance & Contact (Public + Admin)
+    path('contact/envoyer/', views_support.creer_ticket_public_vue, name='creer_ticket_public'),
+    path('support/', views_support.liste_tickets_vue, name='liste_tickets'),
+    path('support/<int:ticket_id>/', views_support.detail_ticket_vue, name='detail_ticket'),
+
+    # Messagerie & Campagnes segmentées
+    path('campagnes/', views_campagnes.liste_campagnes_vue, name='liste_campagnes'),
+    path('campagnes/nouvelle/', views_campagnes.creer_campagne_vue, name='creer_campagne'),
+    path('campagnes/estimer-segment/', views_campagnes.estimer_segment_vue, name='estimer_segment'),
+    path('campagnes/<int:campagne_id>/', views_campagnes.detail_campagne_vue, name='detail_campagne'),
+
     # Paramètres de la plateforme (Singleton & Canaux de contact)
     path('parametres/', views_parametres.parametres_site_vue, name='parametres'),
 
     # Journal d'audit immuable
     path('journal/', views_journal.journal_audit_vue, name='journal_audit'),
 ]
+
