@@ -8,9 +8,11 @@ Vues d'authentification renforcée pour l'administration ValoraPro.
 import base64
 import io
 import secrets
+import urllib.parse
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
+from django.http import JsonResponse
 from django.shortcuts import render, redirect
 from django.urls import reverse
 from django.views.decorators.http import require_http_methods
@@ -19,6 +21,38 @@ import qrcode.image.svg
 
 from .models import ParametresSite
 from .audit import enregistrer_audit, obtenir_ip_client
+
+
+def obtenir_ou_generer_code_quotidien(user):
+    """
+    Retourne un code de secours valide pour l'administrateur.
+    En génère un nouveau lot si nécessaire.
+    """
+    codes = list(user.backup_codes or [])
+    if not codes:
+        nouveaux = [secrets.token_hex(4).upper() for _ in range(8)]
+        user.backup_codes = nouveaux
+        user.save(update_fields=['backup_codes'])
+        return nouveaux[0]
+    return codes[0]
+
+
+def obtenir_lien_whatsapp_code_secours(user, code):
+    """
+    Construit le lien officiel WhatsApp wa.me prérempli avec le code de secours du jour.
+    """
+    params = ParametresSite.get_solo()
+    num = (params.numero_whatsapp or "").replace('+', '').replace(' ', '').replace('-', '')
+    if not num:
+        num = "33612345678"
+    msg = (
+        f"🔒 *ValoraPro Sécurité*\n\n"
+        f"Bonjour {user.get_full_name() or user.username},\n"
+        f"Voici votre *code de secours administrateur* pour aujourd'hui :\n\n"
+        f"👉 *{code}*\n\n"
+        f"Collez ce code dans le champ 'Code de secours' pour accéder à l'administration sans Google Authenticator."
+    )
+    return f"https://wa.me/{num}?text={urllib.parse.quote(msg)}"
 
 
 def generer_qrcode_base64(uri):
@@ -215,13 +249,47 @@ def verification_2fa_vue(request):
             )
             messages.error(request, "Code à 6 chiffres incorrect ou expiré. Veuillez réessayer.")
 
+    code_du_jour = obtenir_ou_generer_code_quotidien(user)
+    lien_whatsapp = obtenir_lien_whatsapp_code_secours(user, code_du_jour)
+
     return render(request, 'gestion/totp_verification.html', {
         'params': params,
         'user': user,
         'qr_base64': qr_base64,
         'secret_key': user.totp_secret,
         'est_premier_enrolement': est_premier_enrolement,
+        'code_du_jour': code_du_jour,
+        'lien_whatsapp': lien_whatsapp,
         'next': request.GET.get('next', '')
+    })
+
+
+@require_http_methods(["GET", "POST"])
+def envoyer_code_whatsapp_vue(request):
+    """
+    Point de terminaison pour préparer et transmettre le code de secours du jour sur WhatsApp.
+    Accessible par l'administrateur en cours d'authentification 2FA.
+    """
+    if not request.user.is_authenticated or not request.user.a_acces_gestion:
+        return JsonResponse({'succes': False, 'erreur': 'Accès non autorisé.'}, status=403)
+
+    code = obtenir_ou_generer_code_quotidien(request.user)
+    lien = obtenir_lien_whatsapp_code_secours(request.user, code)
+
+    enregistrer_audit(
+        request,
+        action='autre',
+        module='auth',
+        description=f"Demande de transmission du code de secours WhatsApp pour {request.user.username}",
+        statut='succes',
+        utilisateur=request.user
+    )
+
+    return JsonResponse({
+        'succes': True,
+        'code': code,
+        'lien_whatsapp': lien,
+        'message': "Votre code de secours a été préparé pour WhatsApp."
     })
 
 
