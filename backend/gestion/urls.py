@@ -18,6 +18,7 @@ urlpatterns = [
     path('connexion/', views_auth.connexion_admin_vue, name='connexion'),
     path('2fa/', views_auth.verification_2fa_vue, name='verification_2fa'),
     path('2fa/whatsapp/', views_auth.envoyer_code_whatsapp_vue, name='envoyer_code_whatsapp'),
+    path('2fa/email-secours/', views_auth.envoyer_code_email_vue, name='envoyer_code_email'),
     path('deconnexion/', views_auth.deconnexion_admin_vue, name='deconnexion'),
 
     # Annuaire & Fiche Utilisateur (Détails activités, CVs, Certificats, Modération)

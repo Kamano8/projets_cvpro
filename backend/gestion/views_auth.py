@@ -293,6 +293,58 @@ def envoyer_code_whatsapp_vue(request):
     })
 
 
+@require_http_methods(["GET", "POST"])
+def envoyer_code_email_vue(request):
+    """
+    Envoie immédiatement le code de secours par email à l'adresse personnelle de l'administrateur
+    pour qu'il reçoive une notification directe sur son téléphone.
+    """
+    if not request.user.is_authenticated or not request.user.a_acces_gestion:
+        return JsonResponse({'succes': False, 'erreur': 'Accès non autorisé.'}, status=403)
+
+    code = obtenir_ou_generer_code_quotidien(request.user)
+    params = ParametresSite.get_solo()
+    destinataire = request.user.email
+
+    from django.core.mail import EmailMultiAlternatives
+    try:
+        sujet = f"[{params.nom_site}] Votre code de secours administrateur"
+        corps = (
+            f"Bonjour {request.user.get_full_name() or request.user.username},\n\n"
+            f"Voici votre code de secours d'administration :\n\n"
+            f"Code : {code}\n\n"
+            f"Collez ce code dans le champ 'Code de secours' de la page 2FA pour vous connecter sans Google Authenticator.\n\n"
+            f"Équipe Sécurité {params.nom_site}"
+        )
+        email_msg = EmailMultiAlternatives(
+            subject=sujet,
+            body=corps,
+            from_email=f"{params.nom_site} Sécurité <{settings.DEFAULT_FROM_EMAIL}>",
+            to=[destinataire]
+        )
+        email_msg.send(fail_silently=False)
+        succes = True
+        msg_rep = f"Un email contenant votre code de secours a été envoyé à {destinataire}."
+    except Exception as e:
+        succes = False
+        msg_rep = f"Impossible d'envoyer l'email : {e}"
+
+    enregistrer_audit(
+        request,
+        action='autre',
+        module='auth',
+        description=f"Envoi code secours par email à {destinataire} : {'succès' if succes else 'échec'}",
+        statut='succes' if succes else 'echec',
+        utilisateur=request.user
+    )
+
+    return JsonResponse({
+        'succes': succes,
+        'code': code if succes else None,
+        'message': msg_rep
+    })
+
+
 def deconnexion_admin_vue(request):
     """Déconnexion sécurisée de l'espace d'administration."""
     if request.user.is_authenticated:
