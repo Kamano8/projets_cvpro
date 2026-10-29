@@ -2,400 +2,313 @@
 {% load static %}
 
 {% block messages_block %}{% endblock %}
-
 {% block titre %}Inscription — CVPro{% endblock %}
 
 {% block extra_css %}
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <style>
-    :root {
-        --dark-bg: #0B0F19;
-        --card-bg: rgba(17, 24, 39, 0.85);
-        --border-color: rgba(255, 255, 255, 0.08);
-        --primary: #6366F1;
-        --secondary: #A855F7;
-        --teal: #14B8A6;
-        --text-primary: #F3F4F6;
-        --text-secondary: #9CA3AF;
-        --gradient: linear-gradient(135deg, var(--primary), var(--secondary));
-        --error: #F87171;
-    }
-
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-
-    body {
-        font-family: 'Plus Jakarta Sans', sans-serif;
-        background: var(--dark-bg);
-        color: var(--text-primary);
+    /* ══ PAGE INSCRIPTION ══ */
+    .auth-body {
         min-height: 100vh;
         display: flex;
         align-items: center;
         justify-content: center;
-        overflow-x: hidden;
-        position: relative;
+        padding: 40px 20px;
+        background: var(--bg-body);
     }
-
-    /* Animated background orbs */
-    .bg-orb {
-        position: fixed;
-        border-radius: 50%;
-        pointer-events: none;
-        z-index: 0;
-        filter: blur(80px);
-    }
-    .bg-orb-1 {
-        width: 500px; height: 500px;
-        background: radial-gradient(circle, rgba(99,102,241,0.18) 0%, transparent 70%);
-        top: -100px; left: -100px;
-    }
-    .bg-orb-2 {
-        width: 400px; height: 400px;
-        background: radial-gradient(circle, rgba(168,85,247,0.14) 0%, transparent 70%);
-        bottom: -80px; right: -80px;
-    }
-
-    /* Grid dots background */
-    body::before {
-        content: '';
-        position: fixed;
-        inset: 0;
-        background-image: radial-gradient(rgba(255,255,255,0.04) 1px, transparent 1px);
-        background-size: 32px 32px;
-        z-index: 0;
-    }
-
     .auth-wrapper {
-        position: relative;
-        z-index: 1;
         width: 100%;
         max-width: 440px;
-        padding: 1.5rem;
     }
-
-    .auth-card {
-        background: var(--card-bg);
-        backdrop-filter: blur(24px);
-        -webkit-backdrop-filter: blur(24px);
-        border: 1px solid var(--border-color);
-        padding: 2.5rem 2.2rem;
-        border-radius: 28px;
-        box-shadow: 0 25px 60px rgba(0,0,0,0.5), 0 0 60px rgba(99,102,241,0.07);
-    }
-
-    /* Logo */
     .auth-logo {
         text-align: center;
-        margin-bottom: 2rem;
+        margin-bottom: 32px;
     }
     .auth-logo a {
-        font-family: 'Outfit', sans-serif;
-        font-size: 2rem;
-        font-weight: 800;
-        color: white;
-        text-decoration: none;
-        letter-spacing: -0.5px;
-    }
-    .auth-logo a .logo-gradient {
-        background: var(--gradient);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-    }
-    .logo-dot {
-        display: inline-block;
-        width: 7px; height: 7px;
-        border-radius: 50%;
-        background: var(--teal);
-        margin-left: 2px;
-        vertical-align: middle;
-        margin-bottom: 4px;
-    }
-
-    /* Heading */
-    .auth-card h1 {
-        font-family: 'Outfit', sans-serif;
-        text-align: center;
-        font-size: 1.55rem;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 22px;
         font-weight: 700;
-        color: white;
-        margin-bottom: 0.3rem;
+        color: var(--text-primary);
+        text-decoration: none;
+        letter-spacing: -0.3px;
     }
-    .auth-card .subtitle {
+    .auth-logo .logo-accent { color: var(--accent); }
+
+    .auth-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-xl);
+        padding: 40px;
+        box-shadow: var(--shadow-md);
+    }
+    .auth-card h1 {
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--text-primary);
         text-align: center;
+        margin-bottom: 6px;
+    }
+    .auth-subtitle {
+        text-align: center;
+        font-size: 14px;
         color: var(--text-secondary);
-        font-size: 0.875rem;
-        margin-bottom: 2rem;
+        margin-bottom: 32px;
     }
 
-    /* Messages Django */
-    .django-messages {
-        margin-bottom: 1.2rem;
-    }
-    .django-msg {
-        padding: 0.7rem 1rem;
-        border-radius: 10px;
-        font-size: 0.85rem;
-        font-weight: 500;
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        margin-bottom: 0.5rem;
-    }
-    .django-msg.error {
-        background: rgba(248, 113, 113, 0.12);
-        border: 1px solid rgba(248, 113, 113, 0.3);
-        color: var(--error);
-    }
-    .django-msg.success {
-        background: rgba(20, 184, 166, 0.12);
-        border: 1px solid rgba(20, 184, 166, 0.3);
-        color: var(--teal);
-    }
-
-    /* Form fields */
-    .form-field {
-        margin-bottom: 1.1rem;
-    }
+    /* Champs */
+    .form-field { margin-bottom: 18px; }
     .form-field label {
         display: block;
-        margin-bottom: 0.4rem;
-        font-size: 0.78rem;
+        font-size: 13px;
         font-weight: 600;
-        color: var(--text-secondary);
-        text-transform: uppercase;
-        letter-spacing: 0.6px;
-    }
-    .field-wrap {
-        position: relative;
-    }
-    .field-wrap i {
-        position: absolute;
-        left: 0.95rem;
-        top: 50%;
-        transform: translateY(-50%);
-        color: rgba(255,255,255,0.25);
-        font-size: 0.85rem;
-        pointer-events: none;
+        color: var(--text-primary);
+        margin-bottom: 6px;
     }
     .form-field input {
+        font-family: 'Inter', sans-serif;
+        font-size: 14px;
+        color: var(--text-primary);
+        background: var(--bg-body);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 11px 14px;
         width: 100%;
-        padding: 0.78rem 1rem 0.78rem 2.5rem;
-        background: rgba(255,255,255,0.04);
-        border: 1px solid var(--border-color);
-        border-radius: 12px;
-        font-size: 0.95rem;
-        color: white;
-        font-family: inherit;
-        transition: all 0.2s ease;
+        transition: border-color 0.15s, box-shadow 0.15s;
+        appearance: none;
     }
-    .form-field input::placeholder {
-        color: rgba(255,255,255,0.2);
-    }
+    .form-field input::placeholder { color: var(--text-muted); }
     .form-field input:focus {
         outline: none;
-        border-color: var(--primary);
-        background: rgba(99,102,241,0.06);
-        box-shadow: 0 0 0 3px rgba(99,102,241,0.18);
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(47, 91, 234, 0.12);
     }
-    .form-field input.is-error {
-        border-color: var(--error);
-        box-shadow: 0 0 0 3px rgba(248,113,113,0.15);
+    [data-theme="dark"] .form-field input:focus {
+        box-shadow: 0 0 0 3px rgba(108, 140, 255, 0.18);
     }
+    .form-field input.is-error { border-color: var(--error); }
     .field-error {
-        color: var(--error);
-        font-size: 0.76rem;
-        font-weight: 500;
-        margin-top: 0.35rem;
         display: flex;
         align-items: center;
-        gap: 0.3rem;
+        gap: 5px;
+        font-size: 12px;
+        color: var(--error);
+        margin-top: 5px;
+        font-weight: 500;
     }
+    .field-error svg { flex-shrink: 0; }
+
+    /* Messages */
+    .form-msgs {
+        background: var(--error-subtle);
+        border: 1px solid var(--error);
+        border-radius: var(--radius-md);
+        padding: 12px 14px;
+        margin-bottom: 20px;
+    }
+    .form-msgs p {
+        font-size: 13px;
+        color: var(--error);
+        margin-bottom: 3px;
+    }
+    .form-msgs p:last-child { margin-bottom: 0; }
 
     /* Submit */
-    .btn-submit {
+    .btn-auth {
         width: 100%;
-        background: var(--gradient);
-        color: white;
+        background: var(--accent);
+        color: var(--accent-text);
         border: none;
-        padding: 0.9rem;
-        border-radius: 12px;
+        border-radius: var(--radius-md);
+        padding: 13px;
+        font-family: 'Inter', sans-serif;
+        font-size: 15px;
+        font-weight: 600;
         cursor: pointer;
-        font-weight: 700;
-        font-size: 1rem;
-        font-family: inherit;
-        box-shadow: 0 4px 18px rgba(99,102,241,0.35);
-        transition: all 0.2s ease;
-        margin-top: 1.2rem;
-        margin-bottom: 1.2rem;
-        letter-spacing: 0.2px;
+        transition: background 0.15s, transform 0.15s, box-shadow 0.15s;
+        margin-top: 8px;
+        margin-bottom: 24px;
     }
-    .btn-submit:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 8px 25px rgba(99,102,241,0.5);
+    .btn-auth:hover {
+        background: var(--accent-hover);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(47, 91, 234, 0.25);
     }
-    .btn-submit:active { transform: translateY(0); }
+    .btn-auth:active { transform: translateY(0); }
 
-    /* Separator */
-    .separator {
+    .auth-sep {
         display: flex;
         align-items: center;
-        gap: 1rem;
-        margin: 0.5rem 0 1.2rem;
-        color: var(--text-secondary);
-        font-size: 0.78rem;
-        letter-spacing: 0.8px;
-        text-transform: uppercase;
+        gap: 12px;
+        margin-bottom: 20px;
     }
-    .separator::before, .separator::after {
+    .auth-sep::before, .auth-sep::after {
         content: '';
         flex: 1;
         height: 1px;
-        background: var(--border-color);
+        background: var(--border);
+    }
+    .auth-sep span {
+        font-size: 12px;
+        color: var(--text-muted);
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
     }
 
-    /* Secondary button */
-    .btn-secondary {
+    .auth-link-btn {
         display: block;
         width: 100%;
         text-align: center;
-        background: rgba(255,255,255,0.03);
+        background: var(--bg-body);
         color: var(--text-primary);
-        border: 1px solid var(--border-color);
-        padding: 0.78rem;
-        border-radius: 12px;
-        cursor: pointer;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 12px;
+        font-family: 'Inter', sans-serif;
+        font-size: 14px;
         font-weight: 600;
-        font-size: 0.9rem;
         text-decoration: none;
-        font-family: inherit;
-        transition: all 0.2s ease;
+        transition: background 0.15s, border-color 0.15s;
+        margin-bottom: 20px;
     }
-    .btn-secondary:hover {
-        background: rgba(255,255,255,0.07);
-        border-color: rgba(255,255,255,0.18);
-        color: white;
+    .auth-link-btn:hover {
+        background: var(--bg-surface-2);
+        border-color: var(--border-strong);
+        color: var(--text-primary);
     }
-
-    /* Footer */
-    .auth-footer {
-        text-align: center;
-        margin-top: 1.5rem;
-    }
-    .auth-footer a {
+    .auth-back { text-align: center; }
+    .auth-back a {
+        font-size: 13px;
         color: var(--text-secondary);
         text-decoration: none;
-        font-size: 0.82rem;
-        transition: color 0.2s;
         display: inline-flex;
         align-items: center;
-        gap: 0.4rem;
+        gap: 4px;
+        transition: color 0.15s;
     }
-    .auth-footer a:hover { color: white; }
+    .auth-back a:hover { color: var(--text-primary); }
 </style>
 {% endblock %}
 
 {% block contenu %}
-<div class="bg-orb bg-orb-1"></div>
-<div class="bg-orb bg-orb-2"></div>
-
-<div class="auth-wrapper">
-    <div class="auth-card">
-
+<div class="auth-body" style="position: relative;">
+    <div style="position: absolute; top: 20px; right: 20px;">
+        {% include 'partials/theme_toggle.html' %}
+    </div>
+    <div class="auth-wrapper">
         <div class="auth-logo">
-            <a href="{% url 'cv:accueil' %}">
-                <span class="logo-gradient">CV</span>Pro<span class="logo-dot"></span>
-            </a>
+            <a href="{% url 'cv:accueil' %}">CV<span class="logo-accent">Pro</span></a>
         </div>
 
-        <h1>Créer un compte</h1>
-        <p class="subtitle">Rejoignez CVPro et commencez gratuitement</p>
+        <div class="auth-card">
+            <h1>Créer un compte</h1>
+            <p class="auth-subtitle">Rejoignez CVPro et créez votre CV gratuitement</p>
 
-        {% if messages %}
-        <div class="django-messages">
-            {% for message in messages %}
-            <div class="django-msg {{ message.tags }}">
-                <i class="fa-solid {% if 'error' in message.tags %}fa-circle-exclamation{% else %}fa-circle-check{% endif %}"></i>
-                {{ message }}
+            {% if messages %}
+            <div class="form-msgs" role="alert">
+                {% for message in messages %}
+                <p>{{ message }}</p>
+                {% endfor %}
             </div>
-            {% endfor %}
-        </div>
-        {% endif %}
+            {% endif %}
 
-        <form method="post" novalidate>
-            {% csrf_token %}
+            {% if form.non_field_errors %}
+            <div class="form-msgs" role="alert">
+                {% for error in form.non_field_errors %}
+                <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
 
-            <div class="form-field">
-                <label for="id_username">Nom d'utilisateur</label>
-                <div class="field-wrap">
-                    <i class="fa-regular fa-user"></i>
-                    <input type="text" id="id_username" name="username" required autofocus
-                           placeholder="ex: amadou_kane"
+            {% if inscriptions_fermees %}
+            <div style="background: #FEF3C7; border: 1px solid #FCD34D; border-radius: var(--radius-md); padding: 18px; text-align: center; color: #92400E; margin-bottom: 24px;">
+                <h3 style="margin: 0 0 6px 0; font-size: 1rem; font-weight: 700;">Inscriptions momentanément closes</h3>
+                <p style="margin: 0; font-size: 0.85rem;">Les inscriptions publiques sont actuellement suspendues par l'administration. Veuillez revenir ultérieurement ou contacter le support.</p>
+            </div>
+            {% else %}
+            <form method="post" novalidate>
+                {% csrf_token %}
+                <!-- Honeypot anti-spam -->
+                <input type="text" name="hp_inscription_check" style="display:none !important;" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+                <div class="form-field">
+                    <label for="id_username">Nom d'utilisateur</label>
+                    <input type="text"
+                           id="id_username" name="username"
+                           required autofocus
+                           autocomplete="username"
+                           placeholder="ex : amadou_kamano"
                            value="{{ form.username.value|default:'' }}"
                            class="{% if form.username.errors %}is-error{% endif %}">
+                    {% if form.username.errors %}
+                    <div class="field-error">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                        {{ form.username.errors.0 }}
+                    </div>
+                    {% endif %}
                 </div>
-                {% if form.username.errors %}
-                    <div class="field-error"><i class="fa-solid fa-triangle-exclamation"></i>{{ form.username.errors.0 }}</div>
-                {% endif %}
-            </div>
 
-            <div class="form-field">
-                <label for="id_email">Adresse e-mail</label>
-                <div class="field-wrap">
-                    <i class="fa-regular fa-envelope"></i>
-                    <input type="email" id="id_email" name="email"
+                <div class="form-field">
+                    <label for="id_email">Adresse e-mail <span style="color:var(--text-muted); font-weight:400">(optionnel)</span></label>
+                    <input type="email"
+                           id="id_email" name="email"
+                           autocomplete="email"
                            placeholder="exemple@email.com"
                            value="{{ form.email.value|default:'' }}"
                            class="{% if form.email.errors %}is-error{% endif %}">
+                    {% if form.email.errors %}
+                    <div class="field-error">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                        {{ form.email.errors.0 }}
+                    </div>
+                    {% endif %}
                 </div>
-                {% if form.email.errors %}
-                    <div class="field-error"><i class="fa-solid fa-triangle-exclamation"></i>{{ form.email.errors.0 }}</div>
-                {% endif %}
-            </div>
 
-            <div class="form-field">
-                <label for="id_password1">Mot de passe</label>
-                <div class="field-wrap">
-                    <i class="fa-solid fa-lock"></i>
-                    <input type="password" id="id_password1" name="password1" required
-                           placeholder="Choisissez un mot de passe"
+                <div class="form-field">
+                    <label for="id_password1">Mot de passe</label>
+                    <input type="password"
+                           id="id_password1" name="password1"
+                           required
+                           autocomplete="new-password"
+                           placeholder="Minimum 8 caractères"
                            class="{% if form.password1.errors %}is-error{% endif %}">
+                    {% if form.password1.errors %}
+                    <div class="field-error">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                        {{ form.password1.errors.0 }}
+                    </div>
+                    {% endif %}
                 </div>
-                {% if form.password1.errors %}
-                    <div class="field-error"><i class="fa-solid fa-triangle-exclamation"></i>{{ form.password1.errors.0 }}</div>
-                {% endif %}
-            </div>
 
-            <div class="form-field">
-                <label for="id_password2">Confirmer le mot de passe</label>
-                <div class="field-wrap">
-                    <i class="fa-solid fa-lock"></i>
-                    <input type="password" id="id_password2" name="password2" required
+                <div class="form-field">
+                    <label for="id_password2">Confirmer le mot de passe</label>
+                    <input type="password"
+                           id="id_password2" name="password2"
+                           required
+                           autocomplete="new-password"
                            placeholder="Répétez votre mot de passe"
                            class="{% if form.password2.errors %}is-error{% endif %}">
+                    {% if form.password2.errors %}
+                    <div class="field-error">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                        {{ form.password2.errors.0 }}
+                    </div>
+                    {% endif %}
                 </div>
-                {% if form.password2.errors %}
-                    <div class="field-error"><i class="fa-solid fa-triangle-exclamation"></i>{{ form.password2.errors.0 }}</div>
-                {% endif %}
+
+                <button type="submit" class="btn-auth">Créer mon compte</button>
+            </form>
+            {% endif %}
+
+            <div class="auth-sep"><span>ou</span></div>
+            <a href="{% url 'comptes:connexion' %}" class="auth-link-btn">Se connecter</a>
+
+            <div class="auth-back">
+                <a href="{% url 'cv:accueil' %}">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+                    Retour à l'accueil
+                </a>
             </div>
-
-            <button type="submit" class="btn-submit">
-                <i class="fa-solid fa-rocket" style="margin-right:0.4rem;"></i>Créer mon compte
-            </button>
-        </form>
-
-        <div class="separator">ou</div>
-
-        <a href="{% url 'comptes:connexion' %}" class="btn-secondary">
-            <i class="fa-solid fa-arrow-right-to-bracket" style="margin-right:0.4rem;"></i>
-            Se connecter
-        </a>
-
-        <div class="auth-footer">
-            <a href="{% url 'cv:accueil' %}">
-                <i class="fa-solid fa-arrow-left"></i> Retour à l'accueil
-            </a>
         </div>
-
     </div>
 </div>
 {% endblock %}
