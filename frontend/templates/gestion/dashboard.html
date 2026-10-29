@@ -1,0 +1,276 @@
+{% extends "gestion/base_gestion.html" %}
+
+{% block content %}
+
+<!-- Modal / Carte d'alerte pour les Nouveaux Codes de Secours (affiché une seule fois) -->
+{% if nouveaux_codes_secours %}
+<div class="admin-card" style="border: 2px solid #F59E0B; background: #FFFBEB;">
+    <div class="admin-card-header" style="background: #FEF3C7; border-bottom: 1px solid #FDE68A;">
+        <h2 class="admin-card-title" style="color: #92400E;">
+            <span>⚠️</span> CODES DE SECOURS DE RÉCUPÉRATION 2FA (À CONSERVER ABSOLUMENT)
+        </h2>
+    </div>
+    <div style="padding: 1.5rem; color: #92400E;">
+        <p style="margin-top: 0; font-size: 0.92rem;">
+            Votre double authentification est maintenant active. En cas de perte de votre téléphone ou de votre application d'authentification, ces 8 codes uniques sont votre <strong>seul moyen de récupérer l'accès</strong>.
+            Copiez-les et stockez-les dans un gestionnaire de mots de passe sécurisé.
+        </p>
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 1rem 0;">
+            {% for code in nouveaux_codes_secours %}
+            <div style="background: #FFFFFF; border: 1px solid #FCD34D; border-radius: 6px; padding: 8px 12px; font-family: monospace; font-size: 1.05rem; font-weight: 700; text-align: center; color: #1E293B;">
+                {{ code }}
+            </div>
+            {% endfor %}
+        </div>
+        <div style="display: flex; justify-content: flex-end;">
+            <button type="button" onclick="this.closest('.admin-card').remove();" class="btn-admin-primary" style="background: #D97706;">
+                J'ai copié et sauvegardé mes codes de secours
+            </button>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Hero Header -->
+<div class="page-hero-header">
+    <div class="hero-titles">
+        <h1>Tableau de Bord ValoraPro</h1>
+        <p>Bienvenue, {{ request.user.get_full_name|default:request.user.username }} ({{ request.user.get_role_admin_display }}). Supervision de la plateforme en temps réel.</p>
+    </div>
+    <div>
+        <a href="{% url 'gestion:journal_audit' %}" class="btn-admin-secondary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <span>Consulter le journal d'audit</span>
+        </a>
+    </div>
+</div>
+
+<!-- Grille KPI -->
+<div class="kpi-grid">
+    <!-- Utilisateurs -->
+    <div class="kpi-card">
+        <div class="kpi-header-row">
+            <span class="kpi-title">Comptes Utilisateurs</span>
+            <div class="kpi-icon-wrap">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+        </div>
+        <div class="kpi-value">{{ kpi.total_utilisateurs }}</div>
+        <div class="kpi-footer-note">
+            <span class="trend-badge trend-up">+{{ kpi.nouveaux_7_jours }}</span>
+            <span>inscrits ces 7 derniers jours</span>
+        </div>
+    </div>
+
+    <!-- Actifs 24h -->
+    <div class="kpi-card">
+        <div class="kpi-header-row">
+            <span class="kpi-title">Activité (24h)</span>
+            <div class="kpi-icon-wrap" style="color: #047857;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            </div>
+        </div>
+        <div class="kpi-value">{{ kpi.actifs_24h }}</div>
+        <div class="kpi-footer-note">
+            <span>Utilisateurs connectés aujourd'hui</span>
+        </div>
+    </div>
+
+    <!-- CVs Créés -->
+    <div class="kpi-card">
+        <div class="kpi-header-row">
+            <span class="kpi-title">Curriculum Vitae</span>
+            <div class="kpi-icon-wrap" style="color: #4F46E5;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            </div>
+        </div>
+        <div class="kpi-value">{{ kpi.total_cvs }}</div>
+        <div class="kpi-footer-note">
+            <span class="trend-badge trend-up">+{{ kpi.cvs_recents }}</span>
+            <span>créés cette semaine</span>
+        </div>
+    </div>
+
+    <!-- Certificats -->
+    <div class="kpi-card">
+        <div class="kpi-header-row">
+            <span class="kpi-title">Certificats & Diplômes</span>
+            <div class="kpi-icon-wrap" style="color: #D97706;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
+            </div>
+        </div>
+        <div class="kpi-value">{{ kpi.total_certificats }}</div>
+        <div class="kpi-footer-note">
+            <span>Issus de <strong>{{ kpi.total_formations }}</strong> formations</span>
+        </div>
+    </div>
+
+    <!-- Alertes Sécurité -->
+    <div class="kpi-card">
+        <div class="kpi-header-row">
+            <span class="kpi-title">Alertes & Échecs (24h)</span>
+            <div class="kpi-icon-wrap" style="color: {% if kpi.echecs_24h > 0 %}#B91C1C{% else %}#047857{% endif %};">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+        </div>
+        <div class="kpi-value" style="color: {% if kpi.echecs_24h > 0 %}#B91C1C{% else %}#047857{% endif %};">
+            {{ kpi.echecs_24h }}
+        </div>
+        <div class="kpi-footer-note">
+            <span class="trend-badge {% if kpi.echecs_24h > 0 %}trend-danger{% else %}trend-up{% endif %}">
+                {% if kpi.echecs_24h > 0 %}Anomalies détectées{% else %}Sécurité nominale{% endif %}
+            </span>
+        </div>
+    </div>
+</div>
+
+<!-- État des Canaux de Support & Paramètres -->
+<div class="admin-card">
+    <div class="admin-card-header">
+        <h2 class="admin-card-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>Canaux de Contact et Support Actifs</span>
+        </h2>
+        {% if request.user.est_super_admin %}
+        <a href="{% url 'gestion:parametres' %}" class="btn-admin-secondary" style="font-size: 0.82rem; padding: 0.4rem 0.8rem;">
+            Modifier les réglages
+        </a>
+        {% endif %}
+    </div>
+    <div style="padding: 1.5rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem;">
+        <!-- WhatsApp -->
+        <div style="border: 1px solid var(--border); border-radius: 10px; padding: 1rem; background: var(--bg-surface-hover);">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+                <span style="font-weight: 700; font-size: 0.9rem;">WhatsApp Direct</span>
+                <span class="badge-status {% if params.canal_whatsapp_actif %}badge-succes{% else %}badge-echec{% endif %}">
+                    {% if params.canal_whatsapp_actif %}Activé{% else %}Désactivé{% endif %}
+                </span>
+            </div>
+            <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.5rem;">
+                {{ params.numero_whatsapp|default:"Non configuré" }}
+            </div>
+            {% if params.canal_whatsapp_actif and params.numero_whatsapp %}
+            <a href="{{ params.lien_whatsapp_web }}" target="_blank" style="font-size: 0.78rem; color: var(--accent); font-weight: 600; text-decoration: none;">
+                Tester le lien direct &rarr;
+            </a>
+            {% endif %}
+        </div>
+
+        <!-- Email -->
+        <div style="border: 1px solid var(--border); border-radius: 10px; padding: 1rem; background: var(--bg-surface-hover);">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+                <span style="font-weight: 700; font-size: 0.9rem;">Email Support</span>
+                <span class="badge-status {% if params.canal_email_actif %}badge-succes{% else %}badge-echec{% endif %}">
+                    {% if params.canal_email_actif %}Activé{% else %}Désactivé{% endif %}
+                </span>
+            </div>
+            <div style="font-size: 0.85rem; color: var(--text-secondary);">
+                {{ params.email_support }}
+            </div>
+        </div>
+
+        <!-- Téléphone -->
+        <div style="border: 1px solid var(--border); border-radius: 10px; padding: 1rem; background: var(--bg-surface-hover);">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+                <span style="font-weight: 700; font-size: 0.9rem;">Assistance Téléphonique</span>
+                <span class="badge-status {% if params.canal_telephone_actif %}badge-succes{% else %}badge-echec{% endif %}">
+                    {% if params.canal_telephone_actif %}Visible{% else %}Masqué{% endif %}
+                </span>
+            </div>
+            <div style="font-size: 0.85rem; color: var(--text-secondary);">
+                {{ params.telephone|default:"Non configuré" }}
+            </div>
+        </div>
+
+        <!-- Formulaire / Tickets -->
+        <div style="border: 1px solid var(--border); border-radius: 10px; padding: 1rem; background: var(--bg-surface-hover);">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+                <span style="font-weight: 700; font-size: 0.9rem;">Tickets Intégrés</span>
+                <span class="badge-status {% if params.canal_ticket_actif %}badge-succes{% else %}badge-echec{% endif %}">
+                    {% if params.canal_ticket_actif %}Opérationnel{% else %}Fermé{% endif %}
+                </span>
+            </div>
+            <div style="font-size: 0.85rem; color: var(--text-secondary);">
+                Support in-app utilisateurs
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Dernières Entrées du Journal d'Audit -->
+<div class="admin-card">
+    <div class="admin-card-header">
+        <h2 class="admin-card-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <span>Flux de Sécurité & Actions Récentes</span>
+        </h2>
+        <a href="{% url 'gestion:journal_audit' %}" class="btn-admin-secondary" style="font-size: 0.82rem; padding: 0.4rem 0.8rem;">
+            Voir tout le journal
+        </a>
+    </div>
+
+    <div style="overflow-x: auto;">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Date & Heure</th>
+                    <th>Auteur</th>
+                    <th>Action</th>
+                    <th>Module</th>
+                    <th>Détails</th>
+                    <th>IP</th>
+                    <th>Statut</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for entry in flux_audit %}
+                <tr>
+                    <td style="white-space: nowrap; font-family: monospace; font-size: 0.82rem;">
+                        {{ entry.date_creation|date:"d/m/Y H:i:s" }}
+                    </td>
+                    <td>
+                        {% if entry.utilisateur %}
+                            <strong>{{ entry.utilisateur.username }}</strong>
+                            <div style="font-size: 0.72rem; color: var(--text-muted);">{{ entry.utilisateur.get_role_admin_display }}</div>
+                        {% else %}
+                            <span style="color: var(--text-muted); font-style: italic;">Système/Visiteur</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span style="font-weight: 600;">{{ entry.get_action_display }}</span>
+                    </td>
+                    <td>
+                        <span style="font-size: 0.8rem; background: var(--bg-surface-hover); padding: 2px 6px; border-radius: 4px;">
+                            {{ entry.get_module_display }}
+                        </span>
+                    </td>
+                    <td style="max-width: 320px; font-size: 0.84rem;">
+                        {{ entry.description|truncatechars:85 }}
+                        {% if entry.motif_justification %}
+                        <div style="font-size: 0.75rem; color: #D97706; margin-top: 2px;">
+                            <strong>Motif :</strong> {{ entry.motif_justification }}
+                        </div>
+                        {% endif %}
+                    </td>
+                    <td style="font-family: monospace; font-size: 0.8rem;">
+                        {{ entry.ip_adresse|default:"-" }}
+                    </td>
+                    <td>
+                        <span class="badge-status badge-{{ entry.statut }}">
+                            {{ entry.get_statut_display }}
+                        </span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                        Aucune entrée d'audit enregistrée pour le moment.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

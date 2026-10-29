@@ -1,0 +1,267 @@
+{% extends "gestion/base_gestion.html" %}
+
+{% block content %}
+
+<div class="page-hero-header">
+    <div class="hero-titles">
+        <h1>Paramètres Généraux de la Plateforme</h1>
+        <p>Gérez l'ensemble des réglages métier, canaux de communication et règles de sécurité. Les modifications sont appliquées instantanément.</p>
+    </div>
+</div>
+
+<form method="POST" action="{% url 'gestion:parametres' %}">
+    {% csrf_token %}
+
+    <!-- 1. IDENTITÉ DU SITE -->
+    <div class="admin-card">
+        <div class="admin-card-header">
+            <h2 class="admin-card-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                <span>Identité & Marque</span>
+            </h2>
+        </div>
+        <div style="padding: 1.5rem;">
+            <div class="form-grid-2col">
+                <div class="form-group">
+                    <label class="form-label" for="nom_site">Nom de la Plateforme</label>
+                    <input type="text" id="nom_site" name="nom_site" class="form-control" value="{{ params.nom_site }}" required>
+                    <span class="form-hint">Affiché dans les en-têtes, emails et métadonnées.</span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="slogan">Slogan / Sous-titre</label>
+                    <input type="text" id="slogan" name="slogan" class="form-control" value="{{ params.slogan }}">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="adresse_physique">Adresse Légale ou Siège Social</label>
+                <textarea id="adresse_physique" name="adresse_physique" rows="2" class="form-control">{{ params.adresse_physique }}</textarea>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. CANAUX DE SUPPORT & CONTACT (FEATURE TOGGLES & NUMÉROS) -->
+    <div class="admin-card">
+        <div class="admin-card-header">
+            <h2 class="admin-card-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                <span>Canaux d'Assistance & Contact Utilisateurs</span>
+            </h2>
+        </div>
+        <div style="padding: 1.5rem;">
+            <!-- Activations des Canaux -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+                <div class="toggle-switch-card">
+                    <div>
+                        <div style="font-weight: 700; font-size: 0.88rem;">Canal WhatsApp</div>
+                        <div style="font-size: 0.76rem; color: var(--text-muted);">Bouton direct vers wa.me</div>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" name="canal_whatsapp_actif" {% if params.canal_whatsapp_actif %}checked{% endif %}>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="toggle-switch-card">
+                    <div>
+                        <div style="font-weight: 700; font-size: 0.88rem;">Canal Email</div>
+                        <div style="font-size: 0.76rem; color: var(--text-muted);">Affichage de l'adresse de support</div>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" name="canal_email_actif" {% if params.canal_email_actif %}checked{% endif %}>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="toggle-switch-card">
+                    <div>
+                        <div style="font-weight: 700; font-size: 0.88rem;">Tickets In-App</div>
+                        <div style="font-size: 0.76rem; color: var(--text-muted);">Formulaire de contact / signalement</div>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" name="canal_ticket_actif" {% if params.canal_ticket_actif %}checked{% endif %}>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="toggle-switch-card">
+                    <div>
+                        <div style="font-weight: 700; font-size: 0.88rem;">Téléphone d'aide</div>
+                        <div style="font-size: 0.76rem; color: var(--text-muted);">Numéro visible pour les appels</div>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" name="canal_telephone_actif" {% if params.canal_telephone_actif %}checked{% endif %}>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Coordonnées des Canaux -->
+            <div class="form-grid-2col">
+                <div class="form-group">
+                    <label class="form-label" for="numero_whatsapp">Numéro WhatsApp (Format International E.164)</label>
+                    <div style="display: flex; gap: 8px;">
+                        <input type="text" id="numero_whatsapp" name="numero_whatsapp" class="form-control" value="{{ params.numero_whatsapp }}" placeholder="+33612345678" style="flex: 1;">
+                        {% if params.canal_whatsapp_actif and params.numero_whatsapp %}
+                        <a href="{{ params.lien_whatsapp_web }}" target="_blank" class="btn-admin-secondary" style="white-space: nowrap; font-size: 0.82rem;" title="Tester le lien direct WhatsApp">
+                            Tester wa.me
+                        </a>
+                        {% endif %}
+                    </div>
+                    <span class="form-hint">Doit débuter par '+' suivi du code pays sans espaces (ex: +33612345678 ou +224620000000).</span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="email_support">Email Officiel de Support</label>
+                    <input type="email" id="email_support" name="email_support" class="form-control" value="{{ params.email_support }}" required>
+                    <span class="form-hint">Utilisé comme Reply-To pour les communications de la plateforme.</span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="telephone">Numéro de Téléphone Support</label>
+                    <input type="text" id="telephone" name="telephone" class="form-control" value="{{ params.telephone }}" placeholder="+33 1 23 45 67 89">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="horaires_support">Horaires d'Ouverture du Support</label>
+                    <input type="text" id="horaires_support" name="horaires_support" class="form-control" value="{{ params.horaires_support }}">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="message_whatsapp_predefini">Message WhatsApp Prérempli</label>
+                <textarea id="message_whatsapp_predefini" name="message_whatsapp_predefini" rows="2" class="form-control">{{ params.message_whatsapp_predefini }}</textarea>
+                <span class="form-hint">Texte inséré automatiquement dans l'application WhatsApp de l'utilisateur lorsqu'il clique sur le lien.</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. LIENS SOCIAUX -->
+    <div class="admin-card">
+        <div class="admin-card-header">
+            <h2 class="admin-card-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                <span>Présence & Réseaux Sociaux</span>
+            </h2>
+        </div>
+        <div style="padding: 1.5rem;">
+            <div class="form-grid-2col">
+                <div class="form-group">
+                    <label class="form-label" for="lien_linkedin">Page LinkedIn</label>
+                    <input type="url" id="lien_linkedin" name="lien_linkedin" class="form-control" value="{{ params.lien_linkedin }}">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="lien_facebook">Page Facebook</label>
+                    <input type="url" id="lien_facebook" name="lien_facebook" class="form-control" value="{{ params.lien_facebook }}">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="lien_twitter">Compte Twitter / X</label>
+                    <input type="url" id="lien_twitter" name="lien_twitter" class="form-control" value="{{ params.lien_twitter }}">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="lien_instagram">Compte Instagram</label>
+                    <input type="url" id="lien_instagram" name="lien_instagram" class="form-control" value="{{ params.lien_instagram }}">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="lien_github">Dépôt GitHub / Organisation</label>
+                <input type="url" id="lien_github" name="lien_github" class="form-control" value="{{ params.lien_github }}">
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. SÉCURITÉ & RESTRICTIONS -->
+    <div class="admin-card">
+        <div class="admin-card-header">
+            <h2 class="admin-card-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                <span>Politique de Sécurité & Session Administrateur</span>
+            </h2>
+        </div>
+        <div style="padding: 1.5rem;">
+            <div class="toggle-switch-card">
+                <div>
+                    <div style="font-weight: 700; font-size: 0.9rem;">Exiger le 2FA (TOTP) pour tous les administrateurs</div>
+                    <div style="font-size: 0.78rem; color: var(--text-muted);">Empêche l'accès à /gestion/ sans code à 6 chiffres validé.</div>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" name="double_auth_obligatoire_admin" {% if params.double_auth_obligatoire_admin %}checked{% endif %}>
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="form-grid-2col" style="margin-top: 1.25rem;">
+                <div class="form-group">
+                    <label class="form-label" for="session_admin_expiration_minutes">Durée d'expiration de session admin (Minutes)</label>
+                    <input type="number" id="session_admin_expiration_minutes" name="session_admin_expiration_minutes" class="form-control" value="{{ params.session_admin_expiration_minutes }}" min="5" max="240">
+                    <span class="form-hint">Recommandé : 30 minutes pour limiter les risques en cas de poste laissé sans surveillance.</span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="tentatives_connexion_max">Seuil d'échecs avant verrouillage d'IP (Axes)</label>
+                    <input type="number" id="tentatives_connexion_max" name="tentatives_connexion_max" class="form-control" value="{{ params.tentatives_connexion_max }}" min="3" max="20">
+                    <span class="form-hint">Nombre de tentatives consécutives autorisées avant blocage temporaire.</span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="duree_blocage_minutes">Durée de blocage après échecs (Minutes)</label>
+                    <input type="number" id="duree_blocage_minutes" name="duree_blocage_minutes" class="form-control" value="{{ params.duree_blocage_minutes }}" min="5" max="1440">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. ÉTAT DE LA PLATEFORME (MAINTENANCE & INSCRIPTIONS) -->
+    <div class="admin-card" style="border-left: 4px solid #F59E0B;">
+        <div class="admin-card-header">
+            <h2 class="admin-card-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                <span>État Global de la Plateforme</span>
+            </h2>
+        </div>
+        <div style="padding: 1.5rem;">
+            <div class="toggle-switch-card">
+                <div>
+                    <div style="font-weight: 700; font-size: 0.9rem; color: #B45309;">Activer le Mode Maintenance</div>
+                    <div style="font-size: 0.78rem; color: var(--text-muted);">Affiche un bandeau d'alerte et prévient les utilisateurs d'une interruption programmée.</div>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" name="mode_maintenance" {% if params.mode_maintenance %}checked{% endif %}>
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="message_maintenance">Message de Maintenance</label>
+                <textarea id="message_maintenance" name="message_maintenance" rows="2" class="form-control">{{ params.message_maintenance }}</textarea>
+            </div>
+
+            <div class="toggle-switch-card" style="margin-top: 1rem;">
+                <div>
+                    <div style="font-weight: 700; font-size: 0.9rem;">Autoriser les Inscriptions Publiques</div>
+                    <div style="font-size: 0.78rem; color: var(--text-muted);">Si désactivé, seuls les comptes existants ou créés par l'admin peuvent se connecter.</div>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" name="inscriptions_ouvertes" {% if params.inscriptions_ouvertes %}checked{% endif %}>
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions Enregistrement -->
+    <div style="display: flex; justify-content: flex-end; gap: 1rem; margin-bottom: 3rem;">
+        <a href="{% url 'gestion:dashboard' %}" class="btn-admin-secondary">Annuler</a>
+        <button type="submit" class="btn-admin-primary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            <span>Enregistrer et Invalider le Cache</span>
+        </button>
+    </div>
+</form>
+
+{% endblock %}

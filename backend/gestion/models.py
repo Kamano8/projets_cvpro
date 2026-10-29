@@ -1,0 +1,278 @@
+"""
+Modèles pour l'espace d'administration ValoraPro (/gestion/).
+Comprend :
+- ParametresSite (Singleton avec cache invalidé)
+- JournalAudit (Journal d'audit non modifiable conforme RGPD)
+"""
+
+import urllib.parse
+from django.conf import settings
+from django.core.cache import cache
+from django.core.exceptions import ValidationError
+from django.core.validators import RegexValidator
+from django.db import models
+
+
+# ==============================================================================
+# SINGLETON PARAMÈTRES DU SITE
+# ==============================================================================
+
+VALIDATEUR_WHATSAPP = RegexValidator(
+    regex=r'^\+[1-9]\d{6,14}$',
+    message="Le numéro WhatsApp doit être au format international E.164 débutant par '+' (ex: +33612345678 ou +224620000000)."
+)
+
+CLE_CACHE_PARAMETRES = "valorapro_parametres_site_cache"
+
+
+class ParametresSite(models.Model):
+    """
+    Singleton pour tous les paramètres métier et canaux de contact de ValoraPro.
+    Aucune clé ou réglage n'est codé en dur.
+    """
+    # Identité
+    nom_site = models.CharField(max_length=100, default="ValoraPro", verbose_name="Nom de la plateforme")
+    slogan = models.CharField(max_length=255, default="Créateur de CV et Certificats d'Excellence", blank=True, verbose_name="Slogan")
+    
+    # Canaux de Support & Contact
+    email_support = models.EmailField(default="support@valorapro.com", verbose_name="Email de support")
+    numero_whatsapp = models.CharField(
+        max_length=30,
+        blank=True,
+        validators=[VALIDATEUR_WHATSAPP],
+        default="+33612345678",
+        verbose_name="Numéro WhatsApp (E.164)",
+        help_text="Format international strict avec indicatif pays, ex: +33612345678"
+    )
+    telephone = models.CharField(max_length=30, blank=True, default="+33 1 23 45 67 89", verbose_name="Téléphone d'assistance")
+    horaires_support = models.CharField(
+        max_length=200,
+        default="Du Lundi au Vendredi : 09h00 - 18h00 (GMT)",
+        verbose_name="Horaires d'ouverture du support"
+    )
+    message_whatsapp_predefini = models.TextField(
+        default="Bonjour ValoraPro, je vous contacte au sujet de mon compte.",
+        verbose_name="Message WhatsApp prérempli"
+    )
+    adresse_physique = models.TextField(
+        blank=True,
+        default="10 Rue de la Paix, 75002 Paris, France",
+        verbose_name="Adresse du siège / Contact"
+    )
+
+    # Activation des Canaux de Contact (Feature Toggles)
+    canal_whatsapp_actif = models.BooleanField(default=True, verbose_name="Canal WhatsApp activé")
+    canal_email_actif = models.BooleanField(default=True, verbose_name="Canal Email activé")
+    canal_ticket_actif = models.BooleanField(default=True, verbose_name="Canal Formulaire / Ticket activé")
+    canal_telephone_actif = models.BooleanField(default=True, verbose_name="Canal Téléphone visible")
+
+    # Liens Sociaux
+    lien_linkedin = models.URLField(blank=True, default="https://linkedin.com", verbose_name="LinkedIn")
+    lien_facebook = models.URLField(blank=True, default="https://facebook.com", verbose_name="Facebook")
+    lien_twitter = models.URLField(blank=True, default="https://twitter.com", verbose_name="Twitter / X")
+    lien_instagram = models.URLField(blank=True, default="https://instagram.com", verbose_name="Instagram")
+    lien_github = models.URLField(blank=True, default="https://github.com", verbose_name="GitHub")
+
+    # Sécurité & Politique Admin
+    double_auth_obligatoire_admin = models.BooleanField(
+        default=True,
+        verbose_name="2FA TOTP obligatoire pour tous les administrateurs"
+    )
+    session_admin_expiration_minutes = models.PositiveIntegerField(
+        default=30,
+        verbose_name="Expiration de session admin (minutes)"
+    )
+    tentatives_connexion_max = models.PositiveIntegerField(
+        default=5,
+        verbose_name="Nombre d'échecs avant verrouillage d'IP"
+    )
+    duree_blocage_minutes = models.PositiveIntegerField(
+        default=15,
+        verbose_name="Durée du blocage après échecs (minutes)"
+    )
+
+    # État Global de la Plateforme
+    mode_maintenance = models.BooleanField(default=False, verbose_name="Activer le mode maintenance")
+    message_maintenance = models.TextField(
+        blank=True,
+        default="ValoraPro effectue une mise à jour de sécurité planifiée. Nos services reprennent sous peu.",
+        verbose_name="Message affiché pendant la maintenance"
+    )
+    inscriptions_ouvertes = models.BooleanField(default=True, verbose_name="Inscriptions publiques ouvertes")
+
+    date_modification = models.DateTimeField(auto_now=True, verbose_name="Dernière mise à jour")
+
+    class Meta:
+        verbose_name = "Paramètres du Site ValoraPro"
+        verbose_name_plural = "Paramètres du Site ValoraPro"
+
+    def __str__(self):
+        return f"{self.nom_site} - Paramètres généraux (mis à jour le {self.date_modification.strftime('%d/%m/%Y %H:%M')})"
+
+    def clean(self):
+        """Validation des règles métier."""
+        if self.numero_whatsapp:
+            self.numero_whatsapp = self.numero_whatsapp.replace(' ', '').replace('-', '')
+        super().clean()
+
+    def save(self, *args, **kwargs):
+        """Force l'ID singleton à 1 et purge le cache."""
+        self.pk = 1
+        super().save(*args, **kwargs)
+        cache.set(CLE_CACHE_PARAMETRES, self, timeout=86400)
+
+    def delete(self, *args, **kwargs):
+        """Empêche la suppression du singleton."""
+        raise ValidationError("Le modèle ParametresSite ne peut pas être supprimé.")
+
+    @classmethod
+    def get_solo(cls):
+        """
+        Récupère l'instance singleton depuis le cache, ou la charge / crée en base.
+        """
+        params = cache.get(CLE_CACHE_PARAMETRES)
+        if params is None:
+            params, _ = cls.objects.get_or_create(pk=1)
+            cache.set(CLE_CACHE_PARAMETRES, params, timeout=86400)
+        return params
+
+    @property
+    def lien_whatsapp_web(self):
+        """Génère l'URL officielle wa.me avec message prérempli."""
+        if not self.numero_whatsapp or not self.canal_whatsapp_actif:
+            return ""
+        # Format sans le '+' pour wa.me
+        num_clean = self.numero_whatsapp.replace('+', '').strip()
+        msg_encoded = urllib.parse.quote(self.message_whatsapp_predefini or "")
+        return f"https://wa.me/{num_clean}?text={msg_encoded}"
+
+
+# ==============================================================================
+# JOURNAL D'AUDIT IMMUABLE (RGPD & SÉCURITÉ)
+# ==============================================================================
+
+class JournalAudit(models.Model):
+    """
+    Journal d'audit immuable (append-only).
+    Trace rigoureusement toutes les actions des utilisateurs privilégiés
+    pour empêcher toute contestation, piratage ou abus interne.
+    """
+    ACTIONS_CHOICES = [
+        # Authentification & Accès
+        ('connexion_admin', 'Connexion administration'),
+        ('connexion_echec', 'Échec de connexion'),
+        ('deconnexion_admin', 'Déconnexion'),
+        ('2fa_valide', 'Double authentification 2FA validée'),
+        ('2fa_echec', 'Échec code 2FA'),
+        ('2fa_reinit', 'Réinitialisation 2FA'),
+        
+        # Données personnelles & RGPD
+        ('consultation_fiche', 'Consultation fiche utilisateur'),
+        ('consultation_contenu', 'Consultation contenu utilisateur (motif requis)'),
+        ('export_csv', 'Export de données CSV/Excel'),
+        
+        # Actions administratives & Modération
+        ('suspension_compte', 'Suspension de compte'),
+        ('reactivation_compte', 'Réactivation de compte'),
+        ('suppression_compte', 'Suppression/Anonymisation compte'),
+        ('changement_role', 'Modification de rôle administrateur'),
+        ('envoi_lien_reset_mdp', 'Envoi lien réinitialisation mot de passe'),
+        
+        # Paramètres & Configuration
+        ('maj_parametres', 'Mise à jour des paramètres du site'),
+        ('activation_module', 'Activation de module'),
+        ('desactivation_module', 'Désactivation de module'),
+        ('envoi_message_global', 'Envoi message ciblé ou global'),
+        
+        # Support & Tickets
+        ('reponse_ticket', 'Réponse ticket support'),
+        ('changement_statut_ticket', 'Changement statut ticket'),
+        
+        # Sécurité
+        ('scan_securite', 'Lancement scan de sécurité'),
+        ('tentative_intrusion', 'Alerte tentative d intrusion'),
+        ('autre', 'Autre action'),
+    ]
+
+    MODULES_CHOICES = [
+        ('auth', 'Authentification & Rôles'),
+        ('parametres', 'Paramètres Plateforme'),
+        ('utilisateurs', 'Gestion Utilisateurs'),
+        ('cv', 'Module Curriculum Vitae'),
+        ('certificats', 'Module Certificats & Formations'),
+        ('support', 'Support & Tickets'),
+        ('messages', 'Messagerie & Communication'),
+        ('securite', 'Centre de Sécurité'),
+        ('systeme', 'Système & Infrastructure'),
+    ]
+
+    STATUTS_CHOICES = [
+        ('succes', 'Succès'),
+        ('echec', 'Échec'),
+        ('alerte', 'Alerte Sécurité'),
+    ]
+
+    # Acteur
+    utilisateur = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='actions_audit_effectuees',
+        verbose_name="Administrateur / Auteur"
+    )
+
+    action = models.CharField(max_length=64, choices=ACTIONS_CHOICES, db_index=True, verbose_name="Action effectuée")
+    module = models.CharField(max_length=40, choices=MODULES_CHOICES, db_index=True, verbose_name="Module concerné")
+    description = models.TextField(verbose_name="Détails de l'opération")
+    
+    # Obligation RGPD : Si consultation de CV, liste d'étudiants ou contenu privé
+    motif_justification = models.TextField(
+        blank=True,
+        verbose_name="Motif légitime (RGPD)",
+        help_text="Motif impératif lors de la consultation de données privées."
+    )
+
+    # Cible éventuelle (l'utilisateur dont on a inspecté ou modifié la fiche)
+    cible_utilisateur = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='audits_subis',
+        verbose_name="Utilisateur ciblé"
+    )
+
+    # Contexte réseau & machine
+    ip_adresse = models.GenericIPAddressField(null=True, blank=True, db_index=True, verbose_name="Adresse IP")
+    user_agent = models.CharField(max_length=500, blank=True, verbose_name="Navigateur / User Agent")
+    statut = models.CharField(max_length=20, choices=STATUTS_CHOICES, default='succes', db_index=True, verbose_name="Statut")
+
+    # Diff / Historique
+    donnees_avant = models.JSONField(null=True, blank=True, verbose_name="État antérieur")
+    donnees_apres = models.JSONField(null=True, blank=True, verbose_name="État postérieur")
+
+    date_creation = models.DateTimeField(auto_now_add=True, db_index=True, verbose_name="Date & Heure")
+
+    class Meta:
+        verbose_name = "Entrée du Journal d'Audit"
+        verbose_name_plural = "Journal d'Audit Général"
+        ordering = ['-date_creation']
+        indexes = [
+            models.Index(fields=['-date_creation', 'action']),
+            models.Index(fields=['ip_adresse', '-date_creation']),
+        ]
+
+    def __str__(self):
+        auteur = self.utilisateur.username if self.utilisateur else "Système/Anonyme"
+        return f"[{self.date_creation.strftime('%d/%m/%Y %H:%M:%S')}] {auteur} -> {self.get_action_display()} ({self.statut})"
+
+    def save(self, *args, **kwargs):
+        """Garantit l'immutabilité : interdiction formelle de modifier une entrée existante."""
+        if self.pk:
+            raise ValidationError("Le journal d'audit est immuable et ne peut pas être modifié après création.")
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        """Interdiction formelle de supprimer des traces d'audit."""
+        raise ValidationError("Le journal d'audit est protégé contre toute suppression.")

@@ -1,0 +1,209 @@
+"""
+Tests unitaires et de sécurité pour l'Espace de Gestion ValoraPro (Phase 1).
+Vérifie :
+- L'immutabilité du journal d'audit
+- Le comportement singleton et cache de ParametresSite
+- Le contrôle d'accès strict (RBAC) côté serveur
+- La protection 2FA (TOTP)
+- Le honeypot sur l'ancienne URL /admin/
+"""
+
+import pyotp
+from django.contrib.auth import get_user_model
+from django.core.cache import cache
+from django.core.exceptions import ValidationError
+from django.test import TestCase, Client
+from django.urls import reverse
+
+from .models import ParametresSite, JournalAudit, CLE_CACHE_PARAMETRES
+
+Utilisateur = get_user_model()
+
+
+class ParametresSiteTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.params = ParametresSite.get_solo()
+
+    def test_singleton_toujours_pk_1(self):
+        """Vérifie que ParametresSite reste toujours un singleton avec pk=1."""
+        p2 = ParametresSite(nom_site="Autre Nom")
+        p2.save()
+        self.assertEqual(p2.pk, 1)
+        self.assertEqual(ParametresSite.objects.count(), 1)
+        self.assertEqual(ParametresSite.get_solo().nom_site, "Autre Nom")
+
+    def test_interdiction_suppression(self):
+        """Vérifie qu'il est impossible de supprimer les paramètres."""
+        with self.assertRaises(ValidationError):
+            self.params.delete()
+
+    def test_lien_whatsapp_web_format(self):
+        """Vérifie la construction automatique du lien wa.me conforme E.164."""
+        self.params.numero_whatsapp = "+33612345678"
+        self.params.message_whatsapp_predefini = "Bonjour ValoraPro"
+        self.params.canal_whatsapp_actif = True
+        self.params.save()
+
+        lien = self.params.lien_whatsapp_web
+        self.assertIn("https://wa.me/33612345678", lien)
+        self.assertIn("Bonjour%20ValoraPro", lien)
+
+        # Si désactivé, le lien doit être vide
+        self.params.canal_whatsapp_actif = False
+        self.assertEqual(self.params.lien_whatsapp_web, "")
+
+
+class JournalAuditTests(TestCase):
+    def setUp(self):
+        self.user = Utilisateur.objects.create_user(
+            username='admin_test',
+            email='admin@test.com',
+            password='TestPassword123!',
+            role_admin=Utilisateur.ROLE_SUPER_ADMIN
+        )
+
+    def test_creation_audit(self):
+        """Vérifie la création réussie d'une trace d'audit."""
+        entree = JournalAudit.objects.create(
+            utilisateur=self.user,
+            action='connexion_admin',
+            module='auth',
+            description="Connexion de test",
+            ip_adresse='127.0.0.1',
+            statut='succes'
+        )
+        self.assertIsNotNone(entree.pk)
+        self.assertEqual(entree.action, 'connexion_admin')
+
+    def test_journal_immuable_interdiction_modification(self):
+        """Garantit qu'une entrée d'audit ne peut jamais être modifiée (anti-fraude)."""
+        entree = JournalAudit.objects.create(
+            utilisateur=self.user,
+            action='scan_securite',
+            module='securite',
+            description="Scan initial",
+            statut='succes'
+        )
+        entree.description = "Tentative d'altération"
+        with self.assertRaises(ValidationError):
+            entree.save()
+
+    def test_journal_immuable_interdiction_suppression(self):
+        """Garantit qu'une entrée d'audit ne peut jamais être supprimée."""
+        entree = JournalAudit.objects.create(
+            utilisateur=self.user,
+            action='scan_securite',
+            module='securite',
+            description="Trace indélébile",
+            statut='succes'
+        )
+        with self.assertRaises(ValidationError):
+            entree.delete()
+
+
+class PermissionsGestionTests(TestCase):
+    def setUp(self):
+        self.client = Client()
+        
+        # 1. Utilisateur standard (aucun droit admin)
+        self.user_normal = Utilisateur.objects.create_user(
+            username='user_normal',
+            email='user@test.com',
+            password='PasswordNormal123!',
+            role_admin=Utilisateur.ROLE_UTILISATEUR
+        )
+
+        # 2. Agent de support
+        self.user_support = Utilisateur.objects.create_user(
+            username='user_support',
+            email='support@test.com',
+            password='PasswordSupport123!',
+            role_admin=Utilisateur.ROLE_SUPPORT,
+            totp_active=True,
+            totp_secret=pyotp.random_base32()
+        )
+
+        # 3. Super administrateur
+        self.super_admin = Utilisateur.objects.create_user(
+            username='super_admin',
+            email='super@test.com',
+            password='PasswordSuper123!',
+            role_admin=Utilisateur.ROLE_SUPER_ADMIN,
+            totp_active=True,
+            totp_secret=pyotp.random_base32()
+        )
+
+        # 4. Utilisateur suspendu
+        self.user_suspendu = Utilisateur.objects.create_user(
+            username='user_suspendu',
+            email='suspendu@test.com',
+            password='PasswordSuspendu123!',
+            role_admin=Utilisateur.ROLE_SUPER_ADMIN,
+            est_suspendu=True
+        )
+
+    def test_anonyme_redirige_vers_connexion(self):
+        """Un visiteur non connecté est redirigé vers /gestion/connexion/."""
+        response = self.client.get(reverse('gestion:dashboard'))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn(reverse('gestion:connexion'), response.url)
+
+    def test_utilisateur_normal_interdit_403(self):
+        """Un utilisateur normal ne peut JAMAIS accéder à /gestion/ (HTTP 403)."""
+        self.client.force_login(self.user_normal)
+        response = self.client.get(reverse('gestion:dashboard'))
+        self.assertEqual(response.status_code, 403)
+
+    def test_utilisateur_suspendu_interdit(self):
+        """Un administrateur suspendu est immédiatement bloqué."""
+        self.client.force_login(self.user_suspendu)
+        response = self.client.get(reverse('gestion:dashboard'))
+        # Redirigé vers connexion avec message d'erreur
+        self.assertEqual(response.status_code, 302)
+
+    def test_admin_sans_2fa_redirige_vers_totp(self):
+        """Un administrateur connecté sans session 2FA validée est redirigé vers /gestion/2fa/."""
+        self.client.force_login(self.super_admin)
+        response = self.client.get(reverse('gestion:dashboard'))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn(reverse('gestion:verification_2fa'), response.url)
+
+    def test_admin_avec_2fa_acces_autorise(self):
+        """Un super-admin avec session 2FA validée accède au tableau de bord."""
+        self.client.force_login(self.super_admin)
+        session = self.client.session
+        session['admin_2fa_verifie'] = True
+        session.save()
+
+        response = self.client.get(reverse('gestion:dashboard'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Tableau de Bord ValoraPro")
+
+    def test_support_interdit_sur_parametres_site(self):
+        """Un agent de support ne peut PAS accéder aux Paramètres du site (Super Admin requis)."""
+        self.client.force_login(self.user_support)
+        session = self.client.session
+        session['admin_2fa_verifie'] = True
+        session.save()
+
+        response = self.client.get(reverse('gestion:parametres'))
+        self.assertEqual(response.status_code, 403)
+
+    def test_super_admin_acces_parametres_site(self):
+        """Le Super Administrateur peut accéder et modifier les paramètres."""
+        self.client.force_login(self.super_admin)
+        session = self.client.session
+        session['admin_2fa_verifie'] = True
+        session.save()
+
+        response = self.client.get(reverse('gestion:parametres'))
+        self.assertEqual(response.status_code, 200)
+
+    def test_piege_admin_honeypot(self):
+        """L'ancienne URL /admin/ piège les sondes (404 + trace dans JournalAudit)."""
+        nb_avant = JournalAudit.objects.filter(action='tentative_intrusion').count()
+        response = self.client.get('/admin/')
+        self.assertEqual(response.status_code, 404)
+        nb_apres = JournalAudit.objects.filter(action='tentative_intrusion').count()
+        self.assertEqual(nb_apres, nb_avant + 1)

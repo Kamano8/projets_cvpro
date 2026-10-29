@@ -8,7 +8,7 @@ from pathlib import Path
 
 # Repertoire de base du projet (pointe vers backend/)
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
-load_dotenv(BASE_DIR.parent / '.env')
+load_dotenv(BASE_DIR.parent / '.env', override=True)
 # ==============================================================================
 # SECURITE
 # ==============================================================================
@@ -36,6 +36,7 @@ INSTALLED_APPS = [
     'rest_framework_simplejwt',
     'drf_spectacular',
     'corsheaders',
+    'axes',
 
     # Nos applications personnalisees
     'comptes',
@@ -43,6 +44,7 @@ INSTALLED_APPS = [
     'templates_cv',
     'export_pdf',
     'certificats',
+    'gestion',
 ]
 
 # Middleware
@@ -50,11 +52,13 @@ MIDDLEWARE = [
     'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    'django.middleware.locale.LocaleMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'axes.middleware.AxesMiddleware',
 ]
 
 # URL racine du projet
@@ -72,6 +76,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'gestion.context_processors.parametres_site_processor',
             ],
         },
     },
@@ -117,6 +122,10 @@ AUTH_PASSWORD_VALIDATORS = [
 
 # Langue et localisation
 LANGUAGE_CODE = 'fr-fr'
+LANGUAGES = [
+    ('fr', 'Français'),
+    ('en', 'English'),
+]
 TIME_ZONE = 'Europe/Paris'
 USE_I18N = True
 USE_TZ = True
@@ -157,13 +166,15 @@ SITE_URL = os.environ.get('SITE_URL', 'http://127.0.0.1:8000')
 # BUG 18 FIX : lire les credentials depuis l'environnement, pas en dur dans le code
 # Pour définir les valeurs : variables d'environnement EMAIL_HOST_USER et EMAIL_HOST_PASSWORD
 # ==============================================================================
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-EMAIL_HOST = 'smtp.gmail.com'
-EMAIL_PORT = 587
-EMAIL_USE_TLS = True
-EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
-EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
-DEFAULT_FROM_EMAIL = f'ValoraPro <{EMAIL_HOST_USER}>' if EMAIL_HOST_USER else 'ValoraPro <noreply@valorapro.com>'
+EMAIL_BACKEND = os.environ.get('EMAIL_BACKEND', 'django.core.mail.backends.smtp.EmailBackend')
+EMAIL_HOST = os.environ.get('EMAIL_HOST', 'smtp.gmail.com')
+EMAIL_PORT = int(os.environ.get('EMAIL_PORT', 587))
+EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', 'True') == 'True'
+EMAIL_USE_SSL = os.environ.get('EMAIL_USE_SSL', 'False') == 'True'
+EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '').strip()
+EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '').replace(' ', '').strip()
+DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL') or (f'ValoraPro <{EMAIL_HOST_USER}>' if EMAIL_HOST_USER else 'ValoraPro <noreply@valorapro.com>')
+EMAIL_TIMEOUT = int(os.environ.get('EMAIL_TIMEOUT', 15))
 
 # ==============================================================================
 # CLES API EXTERNES (IA)
@@ -213,3 +224,23 @@ SPECTACULAR_SETTINGS = {
 
 # CORS par défaut (peut être surchargé en production)
 CORS_ALLOW_ALL_ORIGINS = True
+
+# ==============================================================================
+# SÉCURITÉ AUTHENTIFICATION & LIMITATION DES TENTATIVES (AXES)
+# ==============================================================================
+AUTHENTICATION_BACKENDS = [
+    'axes.backends.AxesStandaloneBackend',
+    'django.contrib.auth.backends.ModelBackend',
+]
+
+AXES_FAILURE_LIMIT = 5
+AXES_COOLOFF_TIME = 0.25  # 15 minutes (0.25h)
+AXES_RESET_ON_SUCCESS = True
+AXES_ENABLE_ACCESS_FAILURE_LOG = True
+AXES_LOCKOUT_TEMPLATE = None  # Géré via notre propre middleware et messages
+
+# ==============================================================================
+# SÉCURISATION DE L'ADMIN DJANGO PAR DÉFAUT
+# ==============================================================================
+# Le /admin/ par défaut est déplacé sur une URL secrète et non évidente
+DJANGO_ADMIN_URL = os.environ.get('DJANGO_ADMIN_URL', 'system-vault-admin/')

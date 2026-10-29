@@ -1,0 +1,266 @@
+{% extends "gestion/base_gestion.html" %}
+
+{% block content %}
+
+<div class="page-hero-header">
+    <div class="hero-titles">
+        <h1>Journal d'Audit Immuable</h1>
+        <p>Traçabilité complète de chaque action administrative et événement sensible de sécurité. Données inaltérables conformes RGPD.</p>
+    </div>
+    <div style="display: flex; gap: 10px;">
+        <button type="button" onclick="ouvrirModalExport();" class="btn-admin-secondary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Exporter en CSV</span>
+        </button>
+    </div>
+</div>
+
+<!-- Mini Badges de Synthèse -->
+<div style="display: flex; gap: 12px; margin-bottom: 1.5rem; flex-wrap: wrap;">
+    <div style="background: var(--bg-surface); border: 1px solid var(--border); padding: 8px 16px; border-radius: 8px; font-size: 0.84rem; display: flex; align-items: center; gap: 8px;">
+        <span style="color: var(--text-muted);">Total filtré :</span>
+        <strong>{{ stats_statuts.total }}</strong>
+    </div>
+    <div style="background: var(--bg-surface); border: 1px solid var(--border); padding: 8px 16px; border-radius: 8px; font-size: 0.84rem; display: flex; align-items: center; gap: 8px;">
+        <span class="badge-status badge-succes">Succès :</span>
+        <strong>{{ stats_statuts.succes }}</strong>
+    </div>
+    <div style="background: var(--bg-surface); border: 1px solid var(--border); padding: 8px 16px; border-radius: 8px; font-size: 0.84rem; display: flex; align-items: center; gap: 8px;">
+        <span class="badge-status badge-echec">Échecs :</span>
+        <strong>{{ stats_statuts.echecs }}</strong>
+    </div>
+    <div style="background: var(--bg-surface); border: 1px solid var(--border); padding: 8px 16px; border-radius: 8px; font-size: 0.84rem; display: flex; align-items: center; gap: 8px;">
+        <span class="badge-status badge-alerte">Alertes Sécurité :</span>
+        <strong style="color: #B45309;">{{ stats_statuts.alertes }}</strong>
+    </div>
+</div>
+
+<!-- Barre de Filtres Avancée -->
+<div class="admin-card" style="margin-bottom: 1.5rem;">
+    <div style="padding: 1.25rem;">
+        <form method="GET" action="{% url 'gestion:journal_audit' %}" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; align-items: flex-end;">
+            <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="q">Recherche texte / IP</label>
+                <input type="text" id="q" name="q" class="form-control" value="{{ filtres.q }}" placeholder="Mot-clé, auteur, IP...">
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="action">Action</label>
+                <select id="action" name="action" class="form-control">
+                    <option value="">Toutes les actions</option>
+                    {% for key, val in actions_choices %}
+                    <option value="{{ key }}" {% if filtres.action == key %}selected{% endif %}>{{ val }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="module">Module</label>
+                <select id="module" name="module" class="form-control">
+                    <option value="">Tous les modules</option>
+                    {% for key, val in modules_choices %}
+                    <option value="{{ key }}" {% if filtres.module == key %}selected{% endif %}>{{ val }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="statut">Statut</label>
+                <select id="statut" name="statut" class="form-control">
+                    <option value="">Tous les statuts</option>
+                    {% for key, val in statuts_choices %}
+                    <option value="{{ key }}" {% if filtres.statut == key %}selected{% endif %}>{{ val }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="date_debut">Du</label>
+                <input type="date" id="date_debut" name="date_debut" class="form-control" value="{{ filtres.date_debut }}">
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="date_fin">Au</label>
+                <input type="date" id="date_fin" name="date_fin" class="form-control" value="{{ filtres.date_fin }}">
+            </div>
+
+            <div style="display: flex; gap: 8px;">
+                <button type="submit" class="btn-admin-primary" style="flex: 1; justify-content: center;">
+                    Filtrer
+                </button>
+                <a href="{% url 'gestion:journal_audit' %}" class="btn-admin-secondary" title="Réinitialiser">
+                    &times;
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Table d'Audit -->
+<div class="admin-card">
+    <div style="overflow-x: auto;">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Date & Heure (UTC)</th>
+                    <th>Auteur</th>
+                    <th>Action</th>
+                    <th>Module</th>
+                    <th>Détails & Motif</th>
+                    <th>Adresse IP</th>
+                    <th>Statut</th>
+                    <th style="text-align: right;">Inspection</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for entry in page_obj %}
+                <tr>
+                    <td style="white-space: nowrap; font-family: monospace; font-size: 0.82rem;">
+                        {{ entry.date_creation|date:"d/m/Y H:i:s" }}
+                    </td>
+                    <td>
+                        {% if entry.utilisateur %}
+                            <strong>{{ entry.utilisateur.username }}</strong>
+                            <div style="font-size: 0.72rem; color: var(--text-muted);">{{ entry.utilisateur.get_role_admin_display }}</div>
+                        {% else %}
+                            <span style="color: var(--text-muted); font-style: italic;">Système / Invité</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span style="font-weight: 600;">{{ entry.get_action_display }}</span>
+                        {% if entry.cible_utilisateur %}
+                        <div style="font-size: 0.72rem; color: var(--accent);">Cible : {{ entry.cible_utilisateur.username }}</div>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span style="font-size: 0.78rem; background: var(--bg-surface-hover); padding: 2px 6px; border-radius: 4px;">
+                            {{ entry.get_module_display }}
+                        </span>
+                    </td>
+                    <td style="max-width: 340px; font-size: 0.85rem;">
+                        <div>{{ entry.description }}</div>
+                        {% if entry.motif_justification %}
+                        <div style="margin-top: 4px; font-size: 0.76rem; background: #FEF3C7; color: #92400E; padding: 2px 6px; border-radius: 4px; display: inline-block;">
+                            <strong>Motif RGPD :</strong> {{ entry.motif_justification }}
+                        </div>
+                        {% endif %}
+                    </td>
+                    <td style="font-family: monospace; font-size: 0.82rem;">
+                        {{ entry.ip_adresse|default:"-" }}
+                    </td>
+                    <td>
+                        <span class="badge-status badge-{{ entry.statut }}">
+                            {{ entry.get_statut_display }}
+                        </span>
+                    </td>
+                    <td style="text-align: right;">
+                        <button type="button" class="btn-admin-secondary" style="padding: 4px 8px; font-size: 0.75rem;" onclick="ouvrirDetailsModal('{{ entry.id }}', '{{ entry.ip_adresse|default:'' }}', '{{ entry.user_agent|escapejs }}', '{{ entry.motif_justification|escapejs }}');">
+                            Détails
+                        </button>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" style="text-align: center; padding: 3rem; color: var(--text-muted);">
+                        Aucun événement correspondant aux critères de recherche.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+    <div style="padding: 1.25rem 1.5rem; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+        <div style="font-size: 0.84rem; color: var(--text-muted);">
+            Page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }} ({{ page_obj.paginator.count }} enregistrements)
+        </div>
+        <div style="display: flex; gap: 6px;">
+            {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}&q={{ filtres.q }}&action={{ filtres.action }}&module={{ filtres.module }}&statut={{ filtres.statut }}&date_debut={{ filtres.date_debut }}&date_fin={{ filtres.date_fin }}" class="btn-admin-secondary" style="padding: 4px 10px; font-size: 0.8rem;">
+                &larr; Précédent
+            </a>
+            {% endif %}
+
+            {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}&q={{ filtres.q }}&action={{ filtres.action }}&module={{ filtres.module }}&statut={{ filtres.statut }}&date_debut={{ filtres.date_debut }}&date_fin={{ filtres.date_fin }}" class="btn-admin-secondary" style="padding: 4px 10px; font-size: 0.8rem;">
+                Suivant &rarr;
+            </a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Modal Détails Événement -->
+<div id="modal-details-audit" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 1000; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
+    <div style="background: var(--bg-surface); border-radius: 14px; max-width: 520px; width: 90%; padding: 1.75rem; box-shadow: var(--shadow-lg); border: 1px solid var(--border);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <h3 style="margin: 0; font-size: 1.1rem; color: var(--text-primary);">Détails de l'Événement d'Audit</h3>
+            <button type="button" onclick="fermerDetailsModal();" style="background: none; border: none; font-size: 1.3rem; cursor: pointer; color: var(--text-muted);">&times;</button>
+        </div>
+        <div style="font-size: 0.86rem; color: var(--text-secondary); display: flex; flex-direction: column; gap: 10px;">
+            <div><strong>ID Enregistrement :</strong> <span id="modal-id">-</span></div>
+            <div><strong>Adresse IP :</strong> <span id="modal-ip" style="font-family: monospace;">-</span></div>
+            <div><strong>User Agent (Navigateur) :</strong> <div id="modal-ua" style="font-size: 0.78rem; word-break: break-all; background: var(--bg-surface-hover); padding: 6px; border-radius: 6px; margin-top: 4px;">-</div></div>
+            <div id="modal-motif-box"><strong>Motif RGPD :</strong> <div id="modal-motif" style="color: #D97706; margin-top: 4px;">-</div></div>
+        </div>
+        <div style="margin-top: 1.5rem; text-align: right;">
+            <button type="button" onclick="fermerDetailsModal();" class="btn-admin-primary">Fermer</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Export CSV avec Justification RGPD -->
+<div id="modal-export-csv" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 1000; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
+    <div style="background: var(--bg-surface); border-radius: 14px; max-width: 480px; width: 90%; padding: 1.75rem; box-shadow: var(--shadow-lg); border: 1px solid var(--border);">
+        <h3 style="margin: 0 0 0.5rem 0; font-size: 1.1rem; color: var(--text-primary);">Export Sécurisé du Journal d'Audit</h3>
+        <p style="font-size: 0.84rem; color: var(--text-secondary); margin-bottom: 1.25rem;">
+            Conformément à la politique RGPD, tout export de données sensibles est tracé et consigné dans le journal d'audit avec un motif obligatoire.
+        </p>
+        <form method="GET" action="{% url 'gestion:journal_audit' %}">
+            <input type="hidden" name="export" value="csv">
+            <input type="hidden" name="q" value="{{ filtres.q }}">
+            <input type="hidden" name="action" value="{{ filtres.action }}">
+            <input type="hidden" name="module" value="{{ filtres.module }}">
+            <input type="hidden" name="statut" value="{{ filtres.statut }}">
+            <input type="hidden" name="date_debut" value="{{ filtres.date_debut }}">
+            <input type="hidden" name="date_fin" value="{{ filtres.date_fin }}">
+
+            <div class="form-group">
+                <label class="form-label" for="motif_export">Motif légitime de l'export *</label>
+                <input type="text" id="motif_export" name="motif_export" class="form-control" placeholder="ex. Contrôle de conformité interne..." required>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 1.5rem;">
+                <button type="button" onclick="fermerModalExport();" class="btn-admin-secondary">Annuler</button>
+                <button type="submit" class="btn-admin-primary">Confirmer l'exportation</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function ouvrirDetailsModal(id, ip, ua, motif) {
+        document.getElementById('modal-id').textContent = id;
+        document.getElementById('modal-ip').textContent = ip || '-';
+        document.getElementById('modal-ua').textContent = ua || '-';
+        document.getElementById('modal-motif').textContent = motif || 'Aucun motif renseigné';
+        document.getElementById('modal-details-audit').style.display = 'flex';
+    }
+
+    function fermerDetailsModal() {
+        document.getElementById('modal-details-audit').style.display = 'none';
+    }
+
+    function ouvrirModalExport() {
+        document.getElementById('modal-export-csv').style.display = 'flex';
+    }
+
+    function fermerModalExport() {
+        document.getElementById('modal-export-csv').style.display = 'none';
+    }
+</script>
+
+{% endblock %}

@@ -1,0 +1,252 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>Double Authentification 2FA — ValoraPro</title>
+    
+    <link rel="stylesheet" href="{% static 'css/design-tokens.css' %}">
+    
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at 50% 20%, #1E3A8A 0%, #0F172A 70%, #020617 100%);
+            font-family: 'Inter', sans-serif;
+            color: #F8FAFC;
+        }
+
+        .auth-container-card {
+            width: 100%;
+            max-width: 480px;
+            padding: 2.5rem;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 20px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+        }
+
+        .auth-brand-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: #34D399;
+            margin-bottom: 1.25rem;
+        }
+
+        h1 {
+            font-size: 1.55rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            margin: 0 0 0.5rem 0;
+            color: #FFFFFF;
+        }
+
+        p.subtitle {
+            font-size: 0.88rem;
+            color: #94A3B8;
+            margin: 0 0 1.5rem 0;
+            line-height: 1.45;
+        }
+
+        .qr-section {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px dashed rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 1.25rem;
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .qr-img-box {
+            background: #FFFFFF;
+            padding: 8px;
+            border-radius: 8px;
+            display: inline-block;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .secret-key-display {
+            font-family: monospace;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            color: #38BDF8;
+            letter-spacing: 2px;
+            margin-top: 8px;
+            display: inline-block;
+        }
+
+        .input-code-digit {
+            width: 100%;
+            text-align: center;
+            font-family: monospace;
+            font-size: 1.85rem;
+            font-weight: 800;
+            letter-spacing: 10px;
+            background: rgba(2, 6, 23, 0.7);
+            border: 2px solid rgba(59, 130, 246, 0.5);
+            border-radius: 12px;
+            padding: 0.85rem;
+            color: #FFFFFF;
+            transition: all 0.2s ease;
+        }
+
+        .input-code-digit:focus {
+            outline: none;
+            border-color: #60A5FA;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.3);
+            background: rgba(2, 6, 23, 0.95);
+        }
+
+        .btn-submit-secure {
+            width: 100%;
+            background: linear-gradient(135deg, #10B981, #059669);
+            color: #FFFFFF;
+            border: none;
+            border-radius: 10px;
+            padding: 0.85rem;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 1.5rem;
+            transition: all 0.2s ease;
+        }
+
+        .btn-submit-secure:hover {
+            background: linear-gradient(135deg, #059669, #047857);
+            transform: translateY(-1px);
+        }
+
+        .toggle-backup-link {
+            text-align: center;
+            margin-top: 1.25rem;
+            font-size: 0.82rem;
+            color: #94A3B8;
+        }
+
+        .toggle-backup-link a {
+            color: #38BDF8;
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .alert-error {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            color: #FCA5A5;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            font-size: 0.84rem;
+            margin-bottom: 1.25rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="auth-container-card">
+        <div class="auth-brand-badge">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            Étape 2 : Vérification TOTP
+        </div>
+
+        <h1>Double Authentification (2FA)</h1>
+        
+        {% if est_premier_enrolement %}
+        <p class="subtitle">Scannez ce QR Code avec votre application d'authentification (Google Authenticator, Microsoft Authenticator, Authy, etc.).</p>
+        
+        <div class="qr-section">
+            <div class="qr-img-box">
+                <img src="data:image/png;base64,{{ qr_base64 }}" alt="QR Code 2FA TOTP" width="160" height="160">
+            </div>
+            <div style="font-size: 0.75rem; color: #94A3B8; margin-top: 8px;">Ou saisissez manuellement la clé :</div>
+            <div class="secret-key-display">{{ secret_key }}</div>
+        </div>
+        {% else %}
+        <p class="subtitle">Saisissez le code temporaire à 6 chiffres généré par votre application d'authentification pour <strong>{{ user.username }}</strong>.</p>
+        {% endif %}
+
+        {% if messages %}
+            {% for message in messages %}
+            <div class="alert-error">
+                {{ message }}
+            </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST" action="{% url 'gestion:verification_2fa' %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ next }}">
+
+            <!-- Mode code TOTP standard -->
+            <div id="section-totp">
+                <label for="code_totp" style="display: block; font-size: 0.82rem; font-weight: 600; color: #CBD5E1; margin-bottom: 0.5rem; text-align: center;">
+                    Code à 6 chiffres
+                </label>
+                <input type="text" id="code_totp" name="code_totp" class="input-code-digit" maxlength="8" placeholder="••••••" autofocus autocomplete="one-time-code" inputmode="numeric">
+            </div>
+
+            <!-- Mode code de secours de récupération -->
+            <div id="section-backup" style="display: none; margin-top: 1rem;">
+                <label for="code_secours" style="display: block; font-size: 0.82rem; font-weight: 600; color: #CBD5E1; margin-bottom: 0.5rem;">
+                    Code de secours (8 caractères hexadécimaux)
+                </label>
+                <input type="text" id="code_secours" name="code_secours" style="width: 100%; box-sizing: border-box; background: rgba(2, 6, 23, 0.7); border: 2px solid rgba(245, 158, 11, 0.5); border-radius: 10px; padding: 0.75rem; font-family: monospace; font-size: 1.1rem; color: #FFFFFF; text-transform: uppercase;">
+            </div>
+
+            <button type="submit" class="btn-submit-secure">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+                <span>Valider et Accéder</span>
+            </button>
+        </form>
+
+        <div class="toggle-backup-link">
+            <span id="text-switch">Problème d'application ? <a id="link-switch" onclick="toggleBackupMode();">Utiliser un code de secours</a></span>
+        </div>
+    </div>
+
+    <script>
+        let isBackupMode = false;
+        function toggleBackupMode() {
+            isBackupMode = !isBackupMode;
+            const secTotp = document.getElementById('section-totp');
+            const secBackup = document.getElementById('section-backup');
+            const linkSwitch = document.getElementById('link-switch');
+            
+            if (isBackupMode) {
+                secTotp.style.display = 'none';
+                secBackup.style.display = 'block';
+                linkSwitch.textContent = "Revenir au code standard TOTP";
+                document.getElementById('code_secours').focus();
+            } else {
+                secTotp.style.display = 'block';
+                secBackup.style.display = 'none';
+                linkSwitch.textContent = "Utiliser un code de secours";
+                document.getElementById('code_totp').focus();
+            }
+        }
+    </script>
+
+</body>
+</html>

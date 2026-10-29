@@ -21,8 +21,32 @@ api_v1_urlpatterns = [
     path('redoc/', SpectacularRedocView.as_view(url_name='schema'), name='redoc'),
 ]
 
+def piege_admin_honeypot(request):
+    """Piège de sécurité (Honeypot) : journalise toute tentative d'accès au /admin/ standard."""
+    try:
+        from gestion.audit import enregistrer_audit
+        enregistrer_audit(
+            request,
+            action='tentative_intrusion',
+            module='securite',
+            description=f"Sonde suspecte sur /admin/ détectée depuis {request.META.get('REMOTE_ADDR')}",
+            statut='alerte'
+        )
+    except Exception:
+        pass
+    from django.http import Http404
+    raise Http404("Page non trouvée.")
+
+
 urlpatterns = [
-    path('admin/', admin.site.urls),
+    # Espace d'administration ValoraPro
+    path('gestion/', include('gestion.urls', namespace='gestion')),
+
+    # Admin Django déplacé sur une URL secrète (configurable via DJANGO_ADMIN_URL)
+    path(settings.DJANGO_ADMIN_URL, admin.site.urls),
+
+    # Honeypot de sécurité sur l'ancien /admin/
+    path('admin/', piege_admin_honeypot),
 
     # === API REST ===
     path('api/v1/', include(api_v1_urlpatterns)),
