@@ -113,6 +113,17 @@ class CV(models.Model):
     espacement_paragraphes = models.PositiveIntegerField(default=10, verbose_name="Espacement paragraphes (px)")
     espacement_sections = models.PositiveIntegerField(default=15, verbose_name="Espacement sections (px)")
     marges = models.PositiveIntegerField(default=20, verbose_name="Marges (mm)")
+    forme_photo = models.CharField(
+        max_length=20,
+        default='circle',
+        choices=[
+            ('circle', 'Cercle'),
+            ('rounded', 'Arrondi'),
+            ('square', 'Carré'),
+        ],
+        blank=True,
+        verbose_name="Forme de la photo"
+    )
 
     # === STATUT ET OPTIONS ===
     statut = models.CharField(
@@ -129,9 +140,6 @@ class CV(models.Model):
         choices=[
             ('fr', 'Français'),
             ('en', 'Anglais'),
-            ('es', 'Espagnol'),
-            ('de', 'Allemand'),
-            ('it', 'Italien'),
         ],
         verbose_name="Langue du CV"
     )

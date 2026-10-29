@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CV Tech — {{ cv.prenom|default:'Jean' }} {{ cv.nom|default:'Dupont' }}</title>
+<title>CV Tech — {{ cv.prenom|default:'Amadou' }} {{ cv.nom|default:'Kamano' }}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -285,7 +285,7 @@
       <span class="t-dot dot-yellow"></span>
       <span class="t-dot dot-green"></span>
     </div>
-    <div class="terminal-path">~/resume/{{ cv.nom|lower|default:'dupont' }}-{{ cv.prenom|lower|default:'jean' }}.json</div>
+    <div class="terminal-path">~/resume/{{ cv.nom|lower|default:'kamano' }}-{{ cv.prenom|lower|default:'amadou' }}.json</div>
     <div class="terminal-status"><i class="fa-solid fa-code"></i> Ready to hire</div>
   </div>
 
@@ -293,8 +293,8 @@
   <header class="tech-header">
     <div>
       <h1 class="tech-name">
-        <span data-cv="prenom">{{ cv.prenom|default:'Jean' }}</span>
-        <span data-cv="nom">{{ cv.nom|default:'Dupont' }}</span>
+        <span data-cv="prenom">{{ cv.prenom|default:'Amadou' }}</span>
+        <span data-cv="nom">{{ cv.nom|default:'Kamano' }}</span>
       </h1>
       <div class="tech-role" data-cv="poste">{{ cv.poste_recherche|default:'Lead Developer / Tech Specialist' }}</div>
 

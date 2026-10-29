@@ -1,46 +1,331 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block titre %}Vérification du Certificat - ValoraPro{% endblock %}
+{% block titre %}Certificat Vérifié — {{ diplome.etudiant_prenom }} {{ diplome.etudiant_nom }} — ValoraPro{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+    .verify-page {
+        min-height: calc(100vh - 80px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2.5rem 1rem;
+        background: radial-gradient(circle at top, var(--accent-subtle) 0%, var(--bg-body) 65%);
+    }
+
+    .verify-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.15), 0 0 1px 1px var(--border);
+        max-width: 620px;
+        width: 100%;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .verify-badge-header {
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.12) 0%, rgba(5, 150, 105, 0.05) 100%);
+        border-bottom: 1px solid rgba(16, 185, 129, 0.2);
+        padding: 2rem 2rem 1.75rem;
+        text-align: center;
+        position: relative;
+    }
+
+    .shield-icon-wrap {
+        width: 72px;
+        height: 72px;
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: #ffffff;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.2rem;
+        margin: 0 auto 1.2rem;
+        box-shadow: 0 10px 25px -5px rgba(16, 185, 129, 0.4);
+        position: relative;
+    }
+
+    .shield-icon-wrap::after {
+        content: '';
+        position: absolute;
+        inset: -6px;
+        border-radius: 50%;
+        border: 2px dashed rgba(16, 185, 129, 0.4);
+        animation: rotateDashed 20s linear infinite;
+    }
+
+    @keyframes rotateDashed {
+        to { transform: rotate(360deg); }
+    }
+
+    .verify-badge-header h1 {
+        color: var(--text-primary);
+        font-size: 1.5rem;
+        font-weight: 800;
+        margin: 0 0 0.4rem;
+        letter-spacing: -0.01em;
+    }
+
+    .verify-badge-header p {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        margin: 0;
+        max-width: 440px;
+        margin-inline: auto;
+        line-height: 1.45;
+    }
+
+    .verify-body {
+        padding: 2rem;
+    }
+
+    .info-list {
+        background: var(--bg-body);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        overflow: hidden;
+        margin-bottom: 1.75rem;
+    }
+
+    .info-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid var(--border);
+        gap: 1rem;
+    }
+
+    .info-item:last-child {
+        border-bottom: none;
+    }
+
+    .info-label {
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-muted);
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+    }
+
+    .info-val {
+        font-weight: 700;
+        color: var(--text-primary);
+        font-size: 0.98rem;
+        text-align: right;
+        word-break: break-word;
+    }
+
+    .serial-box {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--accent-subtle);
+        color: var(--accent);
+        font-family: monospace;
+        font-size: 0.92rem;
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 6px;
+        border: 1px solid rgba(79, 70, 229, 0.2);
+    }
+
+    .btn-copy-serial {
+        background: none;
+        border: none;
+        color: var(--accent);
+        cursor: pointer;
+        padding: 2px 4px;
+        font-size: 0.85rem;
+        transition: transform 0.15s ease;
+    }
+    .btn-copy-serial:hover {
+        transform: scale(1.15);
+    }
+
+    .actions-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .btn-download-pdf {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        width: 100%;
+        padding: 12px 20px;
+        background: var(--accent);
+        color: #ffffff;
+        font-weight: 700;
+        border-radius: 10px;
+        text-decoration: none;
+        transition: opacity 0.2s ease, transform 0.15s ease;
+    }
+    .btn-download-pdf:hover {
+        opacity: 0.92;
+        transform: translateY(-1px);
+        color: #ffffff;
+    }
+
+    .btn-print {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        padding: 10px 16px;
+        background: var(--bg-body);
+        color: var(--text-primary);
+        font-weight: 600;
+        font-size: 0.88rem;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        cursor: pointer;
+        transition: background 0.2s ease;
+    }
+    .btn-print:hover {
+        background: var(--border);
+    }
+
+    .verify-footer {
+        padding: 1.25rem 2rem;
+        text-align: center;
+        border-top: 1px solid var(--border);
+        font-size: 0.82rem;
+        color: var(--text-muted);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+    }
+
+    @media print {
+        header, footer, .btn-download-pdf, .btn-print, .btn-copy-serial {
+            display: none !important;
+        }
+        .verify-page {
+            background: white !important;
+            padding: 0 !important;
+        }
+        .verify-card {
+            box-shadow: none !important;
+            border: 1px solid #ccc !important;
+        }
+    }
+</style>
+{% endblock %}
 
 {% block contenu %}
-<div style="min-height: 80vh; display: flex; align-items: center; justify-content: center; background-color: #f3f4f6; padding: 20px;">
-    <div style="background: white; padding: 40px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); text-align: center; max-width: 500px; width: 100%;">
-        
-        <div style="width: 80px; height: 80px; background: #dcfce7; color: #16a34a; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 40px; margin: 0 auto 20px auto;">
-            <i class="fa-solid fa-check"></i>
+<div class="verify-page">
+    <div class="verify-card">
+        <!-- En-tête sécurisé -->
+        <div class="verify-badge-header">
+            <div class="shield-icon-wrap">
+                <i class="fa-solid fa-shield-check"></i>
+            </div>
+            <h1>Certificat Officiellement Authentifié</h1>
+            <p>
+                Ce certificat a été validé et enregistré dans le registre numérique inviolable de <strong>ValoraPro</strong>.
+            </p>
         </div>
-        
-        <h1 style="color: #111827; font-size: 1.5rem; font-weight: 700; margin-bottom: 10px;">Certificat Authentique</h1>
-        <p style="color: #6b7280; font-size: 0.95rem; margin-bottom: 30px;">
-            Ce certificat a bien été émis par notre plateforme et enregistré dans notre base de données sécurisée.
-        </p>
-        
-        <div style="background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 20px; text-align: left; margin-bottom: 30px;">
-            <div style="margin-bottom: 12px;">
-                <span style="font-size: 0.75rem; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600;">Délivré à</span>
-                <div style="font-weight: 600; color: #1f2937; font-size: 1.1rem;">{{ diplome.etudiant_prenom }} {{ diplome.etudiant_nom }}</div>
-            </div>
-            
-            <div style="margin-bottom: 12px;">
-                <span style="font-size: 0.75rem; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600;">Formation</span>
-                <div style="font-weight: 500; color: #374151;">{{ diplome.formation.nom }}</div>
-            </div>
-            
-            <div style="margin-bottom: 12px;">
-                <span style="font-size: 0.75rem; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600;">Formateur</span>
-                <div style="font-weight: 500; color: #374151;">{{ diplome.formation.formateur.get_full_name|default:diplome.formation.formateur.username }}</div>
+
+        <!-- Corps avec détails du récipiendaire -->
+        <div class="verify-body">
+            <div class="info-list">
+                <div class="info-item">
+                    <span class="info-label"><i class="fa-solid fa-user-check"></i> Titulaire</span>
+                    <span class="info-val" style="font-size: 1.15rem; color: var(--accent);">
+                        {{ diplome.etudiant_prenom }} {{ diplome.etudiant_nom }}
+                    </span>
+                </div>
+
+                <div class="info-item">
+                    <span class="info-label"><i class="fa-solid fa-graduation-cap"></i> Intitulé</span>
+                    <span class="info-val">{{ diplome.formation.nom }}</span>
+                </div>
+
+                <div class="info-item">
+                    <span class="info-label"><i class="fa-solid fa-chalkboard-user"></i> Formateur / Émetteur</span>
+                    <span class="info-val">
+                        {{ diplome.formation.formateur.get_full_name|default:diplome.formation.formateur.username }}
+                    </span>
+                </div>
+
+                <div class="info-item">
+                    <span class="info-label"><i class="fa-regular fa-calendar"></i> Date d'émission</span>
+                    <span class="info-val">
+                        {% if diplome.formation.date_session %}
+                            {{ diplome.formation.date_session|date:"d F Y" }}
+                        {% else %}
+                            {{ diplome.date_generation|date:"d F Y" }}
+                        {% endif %}
+                    </span>
+                </div>
+
+                <div class="info-item">
+                    <span class="info-label"><i class="fa-solid fa-barcode"></i> Numéro de série</span>
+                    <span class="info-val">
+                        <span class="serial-box">
+                            <span id="serial-text">{{ diplome.numero_serie }}</span>
+                            <button type="button" class="btn-copy-serial" onclick="copierNumeroSerie()" title="Copier le numéro">
+                                <i class="fa-regular fa-copy" id="copy-icon"></i>
+                            </button>
+                        </span>
+                    </span>
+                </div>
+
+                <div class="info-item">
+                    <span class="info-label"><i class="fa-solid fa-circle-check" style="color: #10b981;"></i> Statut</span>
+                    <span class="info-val" style="color: #10b981; display: inline-flex; align-items: center; gap: 6px;">
+                        <i class="fa-solid fa-badge-check"></i> Valide et Conforme
+                    </span>
+                </div>
             </div>
 
-            <div>
-                <span style="font-size: 0.75rem; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600;">Numéro de série</span>
-                <div style="font-family: monospace; color: #4f46e5; font-size: 0.9rem;">{{ diplome.numero_serie }}</div>
+            <!-- Actions disponibles -->
+            <div class="actions-grid">
+                {% if diplome.fichier_pdf %}
+                <a href="{{ diplome.fichier_pdf.url }}" target="_blank" class="btn-download-pdf">
+                    <i class="fa-solid fa-file-pdf"></i> Visualiser le certificat officiel (PDF)
+                </a>
+                {% endif %}
+
+                <button type="button" class="btn-print" onclick="window.print()">
+                    <i class="fa-solid fa-print"></i> Imprimer l'attestation de vérification
+                </button>
             </div>
         </div>
-        
-        <p style="font-size: 0.8rem; color: #9ca3af;">
-            Propulsé par <strong>ValoraPro</strong> - Plateforme certifiée.
-        </p>
+
+        <!-- Pied de carte -->
+        <div class="verify-footer">
+            <i class="fa-solid fa-lock" style="color: var(--accent);"></i>
+            Système d'authentification numérique certifié par <strong>ValoraPro</strong>
+        </div>
     </div>
 </div>
+
+<script>
+function copierNumeroSerie() {
+    const text = document.getElementById('serial-text').innerText;
+    if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(() => {
+            const icon = document.getElementById('copy-icon');
+            icon.className = 'fa-solid fa-check';
+            setTimeout(() => {
+                icon.className = 'fa-regular fa-copy';
+            }, 2000);
+        });
+    }
+}
+</script>
 {% endblock %}

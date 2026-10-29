@@ -1,372 +1,1064 @@
 {% extends 'base.html' %}
+{% load static %}
 
-{% block titre %}Tableau de bord - CVPro{% endblock %}
+{% block titre %}Tableau de bord — CVPro{% endblock %}
 
 {% block extra_css %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
 <style>
-    /* ===== SIDEBAR NOIR ===== */
-    .sidebar {
-        background: #1a1a2e;
-        color: white;
-        padding: 1.5rem;
-        display: flex;
-        flex-direction: column;
-    }
-    .sidebar-logo {
-        font-size: 1.3rem;
-        font-weight: 800;
-        color: white;
-        text-decoration: none;
-        margin-bottom: 2rem;
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-    }
-    .logo-icon {
-        width: 32px;
-        height: 32px;
-        background: #4a5568;
-        border-radius: 6px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 0.9rem;
-    }
-    .btn-nouveau {
-        background: transparent;
-        color: white;
-        border: 1px solid rgba(255,255,255,0.3);
-        padding: 0.7rem;
-        border-radius: 6px;
-        cursor: pointer;
-        font-size: 0.9rem;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 0.5rem;
-        margin-bottom: 2rem;
-        transition: all 0.3s;
-        text-decoration: none;
-    }
-    .btn-nouveau:hover { background: rgba(255,255,255,0.1); }
-    .sidebar-nav {
-        display: flex;
-        flex-direction: column;
-        gap: 0.3rem;
-        flex: 1;
-    }
-    .sidebar-nav a {
-        color: rgba(255,255,255,0.7);
-        text-decoration: none;
-        padding: 0.7rem 1rem;
-        border-radius: 6px;
-        font-size: 0.9rem;
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-        transition: all 0.2s;
-    }
-    .sidebar-nav a:hover, .sidebar-nav a.active {
-        background: rgba(255,255,255,0.15);
-        color: white;
-    }
-    .sidebar-nav a.active { background: rgba(255,255,255,0.2); }
-    .sidebar-footer {
-        margin-top: auto;
-        padding-top: 1rem;
-        border-top: 1px solid rgba(255,255,255,0.1);
-    }
-    .sidebar-footer a {
-        color: rgba(255,255,255,0.7);
-        text-decoration: none;
-        padding: 0.7rem 1rem;
-        border-radius: 6px;
-        font-size: 0.9rem;
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
+    /* =========================================================
+       CVPro — Tableau de Bord Premium
+       ========================================================= */
+    :root, [data-theme="light"] {
+        --bg-main: var(--bg-body);
+        --dark-900: var(--text-primary);
+        --dark-800: var(--text-primary);
+        --dark-700: var(--text-secondary);
+        --slate-500: var(--text-secondary);
+        --slate-400: var(--text-muted);
+        --slate-300: var(--border-strong);
+        --slate-200: var(--border);
+        --slate-100: var(--bg-surface-2);
+        --slate-50: var(--bg-surface);
+        --primary: var(--accent);
+        --primary-hover: var(--accent-hover);
+        --primary-light: var(--accent-subtle);
+        --primary-glow: rgba(47, 91, 234, 0.25);
+        --success: var(--success);
+        --success-light: var(--success-subtle);
+        --purple: #8B5CF6;
+        --purple-light: rgba(139, 92, 246, 0.12);
+        --amber: var(--warning);
+        --amber-light: var(--warning-subtle);
+        --sky: #0EA5E9;
+        --sky-light: rgba(14, 165, 233, 0.12);
+        --rose: var(--error);
+        --rose-light: var(--error-subtle);
+        --card-shadow: var(--shadow-sm);
+        --card-hover-shadow: var(--shadow-md);
+        --font-main: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        --font-heading: 'Outfit', 'Plus Jakarta Sans', sans-serif;
     }
 
-    .dashboard {
+    [data-theme="dark"] {
+        --bg-main: var(--bg-body);
+        --dark-900: var(--text-primary);
+        --dark-800: var(--text-primary);
+        --dark-700: var(--text-secondary);
+        --slate-500: var(--text-secondary);
+        --slate-400: var(--text-muted);
+        --slate-300: var(--border-strong);
+        --slate-200: var(--border);
+        --slate-100: var(--bg-surface-2);
+        --slate-50: var(--bg-surface);
+        --primary: var(--accent);
+        --primary-hover: var(--accent-hover);
+        --primary-light: var(--accent-subtle);
+        --primary-glow: rgba(108, 140, 255, 0.25);
+        --success: var(--success);
+        --success-light: var(--success-subtle);
+        --purple: #A78BFA;
+        --purple-light: rgba(167, 139, 250, 0.12);
+        --amber: var(--warning);
+        --amber-light: var(--warning-subtle);
+        --sky: #38BDF8;
+        --sky-light: rgba(56, 189, 248, 0.12);
+        --rose: var(--error);
+        --rose-light: var(--error-subtle);
+        --card-shadow: var(--shadow-sm);
+        --card-hover-shadow: var(--shadow-md);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+        font-family: var(--font-main);
+        background: var(--bg-main);
+        color: var(--dark-800);
+        -webkit-font-smoothing: antialiased;
+    }
+
+    /* ─── Layout Grid : Sidebar + Main ────────────────────────── */
+    .dashboard-layout {
         display: grid;
         grid-template-columns: 260px 1fr;
         min-height: 100vh;
-        background: #f5f5f5;
     }
-    
-    /* ===== MAIN ===== */
-    .main-content {
-        padding: 2rem;
+
+    /* ─── MAIN CONTENT ───────────────────────────────────────── */
+    .dashboard-main {
+        padding: 2rem 2.5rem 3rem;
+        max-width: 1380px;
+        width: 100%;
     }
-    .main-header h1 {
-        font-size: 1.8rem;
-        color: #2d3748;
-        margin-bottom: 0.5rem;
-    }
-    .main-header p {
-        color: #718096;
+
+    /* ─── Hero Bannière d'Accueil ─────────────────────────────── */
+    .hero-welcome {
+        background: linear-gradient(135deg, #0F172A 0%, #1E293B 45%, #312E81 100%);
+        border-radius: 22px;
+        padding: 2.2rem 2.8rem;
+        color: #ffffff;
         margin-bottom: 2rem;
-    }
-    
-    /* ===== STAT CARDS ===== */
-    .stats-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-        gap: 1.2rem;
-        margin-bottom: 2.5rem;
-    }
-    .stat-card {
-        background: white;
-        border-radius: 10px;
-        padding: 1.5rem;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.08);
-        display: flex;
-        align-items: center;
-        gap: 1rem;
-    }
-    .stat-icon {
-        width: 48px;
-        height: 48px;
-        border-radius: 10px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.3rem;
-        flex-shrink: 0;
-    }
-    .stat-icon.blue { background: #EBF5FF; color: #3B82F6; }
-    .stat-icon.green { background: #ECFDF5; color: #10B981; }
-    .stat-icon.purple { background: #F3E8FF; color: #8B5CF6; }
-    
-    .stat-value {
-        font-size: 1.8rem;
-        font-weight: 700;
-        color: #1f2937;
-        line-height: 1;
-    }
-    .stat-label {
-        font-size: 0.8rem;
-        color: #6b7280;
-        margin-top: 2px;
-    }
-    
-    /* ===== SECTIONS RECENTES ===== */
-    .recent-sections {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 2rem;
-    }
-    
-    .section-title {
-        font-size: 1.2rem;
-        color: #374151;
-        font-weight: 600;
-        margin-bottom: 1rem;
-    }
-    
-    .recent-list {
-        background: white;
-        border-radius: 8px;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        position: relative;
         overflow: hidden;
-    }
-    
-    .recent-item {
-        padding: 1rem;
-        border-bottom: 1px solid #f3f4f6;
         display: flex;
         justify-content: space-between;
         align-items: center;
+        gap: 2rem;
+        box-shadow: 0 12px 30px -8px rgba(15, 23, 42, 0.25);
     }
+
+    .hero-welcome::before {
+        content: '';
+        position: absolute;
+        top: -80px;
+        right: -50px;
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(circle, rgba(99, 102, 241, 0.25) 0%, transparent 70%);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+
+    .hero-welcome::after {
+        content: '';
+        position: absolute;
+        bottom: -90px;
+        left: 30%;
+        width: 250px;
+        height: 250px;
+        background: radial-gradient(circle, rgba(16, 185, 129, 0.15) 0%, transparent 70%);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+
+    .hero-text {
+        position: relative;
+        z-index: 2;
+    }
+
+    .hero-greeting {
+        font-family: var(--font-heading);
+        font-size: 2rem;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+    }
+
+    .hero-subtitle {
+        font-size: 0.95rem;
+        color: rgba(255, 255, 255, 0.78);
+        max-width: 560px;
+        line-height: 1.55;
+    }
+
+    .hero-actions {
+        display: flex;
+        gap: 0.85rem;
+        flex-shrink: 0;
+        position: relative;
+        z-index: 2;
+    }
+
+    .hero-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.8rem 1.4rem;
+        border-radius: 12px;
+        font-size: 0.9rem;
+        font-weight: 700;
+        text-decoration: none;
+        transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        cursor: pointer;
+        border: none;
+    }
+
+    .hero-btn-white {
+        background: #ffffff;
+        color: var(--dark-900);
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+    }
+
+    .hero-btn-white:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.2);
+        color: var(--dark-900);
+    }
+
+    .hero-btn-glass {
+        background: rgba(255, 255, 255, 0.12);
+        color: #ffffff;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(8px);
+    }
+
+    .hero-btn-glass:hover {
+        background: rgba(255, 255, 255, 0.22);
+        transform: translateY(-3px);
+        color: #ffffff;
+    }
+
+    /* ─── KPI Stats Grid ─────────────────────────────────────── */
+    .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1.15rem;
+        margin-bottom: 2rem;
+    }
+
+    .kpi-card {
+        background: var(--bg-surface);
+        border-radius: 16px;
+        padding: 1.25rem 1.4rem;
+        border: 1px solid var(--border);
+        box-shadow: var(--card-shadow);
+        transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .kpi-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--card-hover-shadow);
+        border-color: var(--border-strong);
+    }
+
+    .kpi-card::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 80px;
+        height: 80px;
+        border-radius: 0 0 0 80px;
+        opacity: 0.08;
+        pointer-events: none;
+    }
+
+    .kpi-card.kpi-indigo::after { background: var(--primary); }
+    .kpi-card.kpi-purple::after { background: var(--purple); }
+    .kpi-card.kpi-green::after  { background: var(--success); }
+    .kpi-card.kpi-sky::after    { background: var(--sky); }
+
+    .kpi-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+
+    .kpi-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+    }
+
+    .kpi-icon.indigo { background: var(--primary-light); color: var(--primary); }
+    .kpi-icon.purple { background: var(--purple-light); color: var(--purple); }
+    .kpi-icon.green  { background: var(--success-light); color: var(--success); }
+    .kpi-icon.sky    { background: var(--sky-light); color: var(--sky); }
+
+    .kpi-tag {
+        font-size: 0.72rem;
+        font-weight: 700;
+        padding: 3px 10px;
+        border-radius: 20px;
+        background: var(--slate-100);
+        color: var(--slate-500);
+    }
+
+    .kpi-tag.active {
+        background: var(--success-light);
+        color: #059669;
+    }
+
+    .kpi-number {
+        font-family: var(--font-heading);
+        font-size: 2.2rem;
+        font-weight: 800;
+        color: var(--dark-900);
+        line-height: 1;
+        margin-bottom: 0.3rem;
+    }
+
+    .kpi-label {
+        font-size: 0.82rem;
+        color: var(--slate-500);
+        font-weight: 600;
+    }
+
+    .kpi-sub {
+        font-size: 0.74rem;
+        color: var(--slate-400);
+        margin-top: 0.35rem;
+    }
+
+    /* ─── Bannière Guide d'Utilisation ────────────────────────── */
+    .guide-section {
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 1.6rem 2rem;
+        margin-bottom: 2rem;
+        box-shadow: var(--card-shadow);
+    }
+
+    .guide-section-header {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        margin-bottom: 1.2rem;
+    }
+
+    .guide-section-header h2 {
+        font-family: var(--font-heading);
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--dark-900);
+    }
+
+    .guide-badge {
+        font-size: 0.74rem;
+        background: #EFF6FF;
+        color: #2563EB;
+        padding: 4px 10px;
+        border-radius: 8px;
+        font-weight: 700;
+    }
+
+    .guide-cards {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+    }
+
+    .guide-card {
+        background: var(--bg-surface-2);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 1.15rem;
+        display: flex;
+        align-items: flex-start;
+        gap: 0.9rem;
+        transition: all 0.2s ease;
+    }
+
+    .guide-card:hover {
+        background: var(--bg-surface);
+        border-color: var(--border-strong);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .guide-step-num {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: var(--primary);
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.8rem;
+        font-weight: 800;
+        flex-shrink: 0;
+        box-shadow: 0 4px 10px rgba(79, 70, 229, 0.3);
+    }
+
+    .guide-card-text h4 {
+        font-size: 0.88rem;
+        font-weight: 700;
+        color: var(--dark-800);
+        margin-bottom: 0.25rem;
+    }
+
+    .guide-card-text p {
+        font-size: 0.78rem;
+        color: var(--slate-500);
+        line-height: 1.45;
+    }
+
+    /* ─── Grille Activités Récentes (3 Colonnes Compactes & Pro) ────────── */
+    .recent-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.25rem;
+        margin-bottom: 2rem;
+    }
+
+    .recent-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 4px 16px -2px rgba(0, 0, 0, 0.04);
+        display: flex;
+        flex-direction: column;
+        transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        position: relative;
+    }
+
+    .recent-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 24px -4px rgba(0, 0, 0, 0.08);
+        border-color: var(--border-strong);
+    }
+
+    .recent-header {
+        padding: 0.85rem 1.15rem;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: var(--bg-surface-2);
+    }
+
+    .recent-title-group {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+    }
+
+    .recent-badge-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.95rem;
+        flex-shrink: 0;
+    }
+
+    .recent-badge-icon.blue {
+        background: var(--primary-light);
+        color: var(--primary);
+    }
+    .recent-badge-icon.purple {
+        background: var(--purple-light);
+        color: var(--purple);
+    }
+    .recent-badge-icon.green {
+        background: var(--success-light);
+        color: var(--success);
+    }
+
+    .recent-title {
+        font-family: var(--font-heading);
+        font-size: 0.88rem;
+        font-weight: 700;
+        color: var(--dark-900);
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+    }
+
+    .recent-count-pill {
+        font-size: 0.68rem;
+        font-weight: 700;
+        padding: 1px 7px;
+        border-radius: 12px;
+        background: var(--slate-100);
+        color: var(--slate-500);
+    }
+
+    .recent-link {
+        font-size: 0.74rem;
+        color: var(--primary);
+        text-decoration: none;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        padding: 4px 8px;
+        border-radius: 6px;
+        transition: all 0.15s ease;
+    }
+
+    .recent-link:hover {
+        background: var(--primary-light);
+        transform: translateX(2px);
+    }
+
+    .recent-list {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .recent-item {
+        padding: 0.65rem 1.15rem;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.75rem;
+        transition: all 0.15s ease;
+    }
+
     .recent-item:last-child {
         border-bottom: none;
     }
-    .recent-item-info strong {
-        display: block;
-        color: #374151;
+
+    .recent-item:hover {
+        background: var(--bg-surface-2);
+    }
+
+    .ri-left {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        min-width: 0;
+        flex: 1;
+    }
+
+    .user-avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        font-weight: 800;
+        font-size: 0.78rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        letter-spacing: 0.5px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    .recent-item:nth-child(4n+1) .user-avatar { background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%); color: #ffffff; }
+    .recent-item:nth-child(4n+2) .user-avatar { background: linear-gradient(135deg, #ec4899 0%, #db2777 100%); color: #ffffff; }
+    .recent-item:nth-child(4n+3) .user-avatar { background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #ffffff; }
+    .recent-item:nth-child(4n+4) .user-avatar { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: #ffffff; }
+
+    .cv-thumb-badge {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        background: var(--primary-light);
+        color: var(--primary);
+        border: 1px solid rgba(79, 70, 229, 0.15);
+        display: flex;
+        align-items: center;
+        justify-content: center;
         font-size: 0.95rem;
+        flex-shrink: 0;
     }
-    .recent-item-info small {
-        color: #6b7280;
-        font-size: 0.8rem;
+
+    .formation-thumb-badge {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        background: var(--purple-light);
+        color: var(--purple);
+        border: 1px solid rgba(139, 92, 246, 0.15);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.95rem;
+        flex-shrink: 0;
     }
-    .recent-item-action {
-        color: #3182ce;
+
+    .ri-info {
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
+        min-width: 0;
+        flex: 1;
+    }
+
+    .ri-name {
+        font-size: 0.86rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: block;
+    }
+
+    .ri-meta {
+        font-size: 0.72rem;
+        color: var(--text-secondary);
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        flex-wrap: wrap;
+    }
+
+    .ri-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+        flex-shrink: 0;
+    }
+
+    .action-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 5px 10px;
+        border-radius: 6px;
+        font-size: 0.74rem;
+        font-weight: 700;
         text-decoration: none;
-        font-size: 0.9rem;
+        transition: all 0.15s ease;
+        border: none;
+        cursor: pointer;
+    }
+
+    .action-pill-primary {
+        background: var(--primary);
+        color: #ffffff;
+        box-shadow: 0 2px 6px var(--primary-glow);
+    }
+    .action-pill-primary:hover {
+        background: var(--primary-hover);
+        color: #ffffff;
+        transform: translateY(-1px);
+    }
+
+    .action-pill-purple {
+        background: #8B5CF6;
+        color: #ffffff;
+        box-shadow: 0 2px 6px rgba(139, 92, 246, 0.25);
+    }
+    .action-pill-purple:hover {
+        background: #7C3AED;
+        color: #ffffff;
+        transform: translateY(-1px);
+    }
+
+    .action-icon-btn {
+        width: 28px;
+        height: 28px;
+        border-radius: 6px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--bg-surface-2);
+        color: var(--text-secondary);
+        border: 1px solid var(--border);
+        text-decoration: none;
+        font-size: 0.76rem;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+
+    .action-icon-btn:hover {
+        background: var(--border);
+        color: var(--text-primary);
+        transform: translateY(-1px);
+    }
+
+    .action-icon-btn.danger:hover {
+        background: var(--rose-light);
+        color: var(--rose);
+        border-color: rgba(239, 68, 68, 0.3);
+    }
+
+    .status-dot {
+        font-size: 0.66rem;
+        font-weight: 700;
+        padding: 2px 7px;
+        border-radius: 12px;
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+    }
+
+    .status-publie { background: var(--success-light); color: var(--success); }
+    .status-brouillon { background: #FEF3C7; color: #D97706; }
+    .status-delivre { background: var(--purple-light); color: var(--purple); }
+
+    /* Empty State Compact */
+    .empty-box {
+        padding: 1.8rem 1rem;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.35rem;
+    }
+
+    .empty-box-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: var(--bg-surface-2);
+        border: 2px dashed var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.15rem;
+        color: var(--text-muted);
+        margin-bottom: 0.35rem;
+    }
+
+    .empty-box-text {
+        font-size: 0.8rem;
+        color: var(--text-secondary);
         font-weight: 500;
     }
-    
-    /* Mobile responsive */
-    @media (max-width: 768px) {
-        .dashboard {
-            grid-template-columns: 1fr;
-        }
-        .recent-sections {
-            grid-template-columns: 1fr;
-        }
+
+    .empty-box-action {
+        font-size: 0.76rem;
+        color: var(--primary);
+        font-weight: 700;
+        text-decoration: none;
+        transition: all 0.15s;
+        padding: 4px 10px;
+        border-radius: 6px;
+        background: var(--primary-light);
+    }
+
+    .empty-box-action:hover {
+        background: var(--primary);
+        color: #ffffff;
+    }
+
+    /* ─── Responsive (Tablettes, Android, iPhone, Desktop) ─────── */
+    @media (max-width: 1200px) {
+        .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+        .recent-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 992px) {
+        .dashboard-layout { display: flex; flex-direction: column; width: 100%; }
+        .dashboard-main { padding: 1.5rem 1.5rem 5rem; }
+        .hero-welcome { flex-direction: column; align-items: flex-start; padding: 1.8rem; gap: 1.5rem; }
+        .hero-actions { width: 100%; flex-wrap: wrap; }
+        .hero-actions .btn-hero-primary,
+        .hero-actions .btn-hero-secondary { flex: 1; justify-content: center; min-width: 160px; }
+        .guide-cards { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+        .dashboard-main { padding: 1rem 0.85rem 6.5rem; }
+        .hero-welcome { border-radius: 16px; padding: 1.4rem 1.1rem; }
+        .hero-greeting { font-size: 1.35rem; }
+        .hero-subtitle { font-size: 0.82rem; }
+        .hero-actions { flex-direction: column; }
+        .hero-actions a { width: 100%; }
+        .kpi-grid { grid-template-columns: 1fr; gap: 0.75rem; }
+        .kpi-card { padding: 1rem 1.15rem; }
+        .section-header-row { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+        .recent-grid { gap: 1rem; }
     }
 </style>
 {% endblock %}
 
 {% block contenu %}
-<div class="dashboard">
-    <!-- Sidebar unifiée -->
+<div class="dashboard-layout">
+    <!-- Sidebar -->
     {% include 'partials/sidebar.html' %}
-    
-    <main class="main-content">
-        <div class="main-header" style="display: flex; justify-content: space-between; align-items: flex-end;">
-            <div>
-                <h1>Tableau de bord Global</h1>
-                <p>Vue d'ensemble de toute votre activité sur ValoraPro</p>
+
+    <main class="dashboard-main">
+        <!-- ─── Hero Bannière d'Accueil ──────────────────────────────────── -->
+        <section class="hero-welcome">
+            <div class="hero-text">
+                <h1 class="hero-greeting">Bonjour, {{ request.user.first_name|default:request.user.username }} 👋</h1>
+                <p class="hero-subtitle">
+                    Bienvenue sur votre espace de pilotage central. Concevez des CV professionnels haute fidélité, pilotez vos sessions de formation et générez des certificats officiels sécurisés.
+                </p>
             </div>
-            <div class="quick-actions" style="display: flex; gap: 10px;">
-                <a href="{% url 'cv:creer_cv' %}" class="btn-nouveau" style="background: #3182ce; color: white; margin: 0; padding: 0.6rem 1rem; border: none; font-weight: 600;">
+            <div class="hero-actions" style="display: flex; align-items: center; gap: 12px;">
+                {% include 'partials/theme_toggle.html' %}
+                <a href="{% url 'cv:creer_cv' %}" class="hero-btn hero-btn-white">
                     <i class="fa-solid fa-plus"></i> Créer un CV
                 </a>
-                <a href="{% url 'certificats:creer_formation' %}" class="btn-nouveau" style="background: #805ad5; color: white; margin: 0; padding: 0.6rem 1rem; border: none; font-weight: 600;">
-                    <i class="fa-solid fa-plus"></i> Créer une Formation
+                <a href="{% url 'certificats:creer_formation' %}" class="hero-btn hero-btn-glass">
+                    <i class="fa-solid fa-graduation-cap"></i> Nouvelle Formation
                 </a>
             </div>
-        </div>
-        
-        <div class="stats-grid">
-            <div class="stat-card">
-                <div class="stat-icon blue">
-                    <i class="fa-solid fa-file-lines"></i>
+        </section>
+
+        <!-- ─── KPI Statistiques Principales ─────────────────────────────── -->
+        <section class="kpi-grid">
+            <!-- 1. Total CVs -->
+            <div class="kpi-card kpi-indigo">
+                <div class="kpi-top">
+                    <div class="kpi-icon indigo"><i class="fa-solid fa-file-lines"></i></div>
+                    <span class="kpi-tag {% if nb_cvs_publies > 0 %}active{% endif %}">
+                        {{ nb_cvs_publies }} publié{{ nb_cvs_publies|pluralize }}
+                    </span>
                 </div>
-                <div>
-                    <div class="stat-value">{{ nb_cvs }}</div>
-                    <div class="stat-label">Total CV créés</div>
+                <div class="kpi-number">{{ nb_cvs }}</div>
+                <div class="kpi-label">Total Curriculum Vitae</div>
+                <div class="kpi-sub">Modèles enregistrés et prêts à l'export</div>
+            </div>
+
+            <!-- 2. Sessions de Formation -->
+            <div class="kpi-card kpi-purple">
+                <div class="kpi-top">
+                    <div class="kpi-icon purple"><i class="fa-solid fa-graduation-cap"></i></div>
+                    <span class="kpi-tag">Sessions actives</span>
+                </div>
+                <div class="kpi-number">{{ nb_formations }}</div>
+                <div class="kpi-label">Sessions de Formation</div>
+                <div class="kpi-sub">Formations actives et certifiantes</div>
+            </div>
+
+            <!-- 3. Certificats Délivrés -->
+            <div class="kpi-card kpi-green">
+                <div class="kpi-top">
+                    <div class="kpi-icon green"><i class="fa-solid fa-certificate"></i></div>
+                    <span class="kpi-tag active">
+                        {% if nb_diplomes_envoyes > 0 %}{{ nb_diplomes_envoyes }} envoyé{{ nb_diplomes_envoyes|pluralize }}{% else %}Sécurisés{% endif %}
+                    </span>
+                </div>
+                <div class="kpi-number">{{ nb_diplomes }}</div>
+                <div class="kpi-label">Certificats & Diplômes Délivrés</div>
+                <div class="kpi-sub">{% if nb_diplomes_envoyes > 0 %}{{ nb_diplomes_envoyes }} transmis aux lauréats{% else %}Documents officiels vérifiables par QR code{% endif %}</div>
+            </div>
+
+            <!-- 4. Vues & Téléchargements -->
+            <div class="kpi-card kpi-sky">
+                <div class="kpi-top">
+                    <div class="kpi-icon sky"><i class="fa-solid fa-chart-line"></i></div>
+                    <span class="kpi-tag">{{ nb_telechargements }} DL</span>
+                </div>
+                <div class="kpi-number">{{ nb_vues }}</div>
+                <div class="kpi-label">Total Vues & Téléchargements</div>
+                <div class="kpi-sub">Audience cumulée sur vos CV publics</div>
+            </div>
+        </section>
+
+        <!-- ─── Guide d'Utilisation ──────────────────────────────────────── -->
+        <section class="guide-section">
+            <div class="guide-section-header">
+                <h2>🚀 Comment démarrer efficacement</h2>
+                <span class="guide-badge">Guide rapide</span>
+            </div>
+            <div class="guide-cards">
+                <div class="guide-card">
+                    <div class="guide-step-num">1</div>
+                    <div class="guide-card-text">
+                        <h4>Créez & Personnalisez votre CV</h4>
+                        <p>Choisissez parmi plus de 20 designs élégants adaptés aux recruteurs.</p>
+                    </div>
+                </div>
+                <div class="guide-card">
+                    <div class="guide-step-num">2</div>
+                    <div class="guide-card-text">
+                        <h4>Configurez une Formation</h4>
+                        <p>Renseignez votre parcours, compétences et coordonnées en temps réel.</p>
+                    </div>
+                </div>
+                <div class="guide-card">
+                    <div class="guide-step-num">3</div>
+                    <div class="guide-card-text">
+                        <h4>Générez & Validez en masse</h4>
+                        <p>Téléchargez en PDF haute qualité ou partagez un lien public sécurisé.</p>
+                    </div>
                 </div>
             </div>
-            
-            <div class="stat-card">
-                <div class="stat-icon purple">
-                    <i class="fa-solid fa-graduation-cap"></i>
-                </div>
-                <div>
-                    <div class="stat-value">{{ nb_formations }}</div>
-                    <div class="stat-label">Total Formations créées</div>
-                </div>
-            </div>
-            
-            <div class="stat-card">
-                <div class="stat-icon green">
-                    <i class="fa-solid fa-certificate"></i>
-                </div>
-                <div>
-                    <div class="stat-value">{{ nb_diplomes }}</div>
-                    <div class="stat-label">Certificats délivrés</div>
-                </div>
-            </div>
-        </div>
-        
-        <style>
-            .recent-sections-3 {
-                display: grid;
-                grid-template-columns: repeat(3, 1fr);
-                gap: 1.5rem;
-            }
-            @media (max-width: 1100px) {
-                .recent-sections-3 {
-                    grid-template-columns: 1fr 1fr;
-                }
-            }
-            @media (max-width: 768px) {
-                .recent-sections-3 {
-                    grid-template-columns: 1fr;
-                }
-                .main-header {
-                    flex-direction: column;
-                    align-items: flex-start !important;
-                    gap: 15px;
-                }
-            }
-            .badge-status {
-                display: inline-block;
-                padding: 2px 8px;
-                border-radius: 12px;
-                font-size: 0.75rem;
-                font-weight: 600;
-                background: #ECFDF5;
-                color: #10B981;
-            }
-        </style>
-        
-        <div class="recent-sections-3">
-            <!-- CVs Récents -->
-            <div>
-                <h2 class="section-title"><i class="fa-solid fa-file-lines" style="color: #3182ce;"></i> Mes CV récents</h2>
-                <div class="recent-list">
-                    {% for cv in cvs_recents %}
-                    <div class="recent-item">
-                        <div class="recent-item-info">
-                            <strong>{{ cv.titre }}</strong>
-                            <small>Mis à jour le {{ cv.date_modification|date:"d/m/Y H:i" }}</small>
+        </section>
+
+        <!-- ─── Activités Récentes (3 colonnes) ──────────────────────────── -->
+        <section class="recent-grid">
+            <!-- 1. Mes CV Récents -->
+            <div class="recent-card">
+                <div class="recent-header">
+                    <div class="recent-title-group">
+                        <div class="recent-badge-icon blue">
+                            <i class="fa-solid fa-file-lines"></i>
                         </div>
-                        <a href="{% url 'cv:editeur' cv.pk %}" class="recent-item-action">Éditer</a>
+                        <h3 class="recent-title">
+                            Mes CV Récents
+                            <span class="recent-count-pill">{{ cvs_recents|length }}</span>
+                        </h3>
+                    </div>
+                    <a href="{% url 'cv:liste_cv' %}" class="recent-link">
+                        Voir tous <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+                <div class="recent-list">
+                    {% for cv in cvs_recents|slice:":3" %}
+                    <div class="recent-item">
+                        <div class="ri-left">
+                            <div class="cv-thumb-badge">
+                                <i class="fa-regular fa-file-lines"></i>
+                            </div>
+                            <div class="ri-info">
+                                <span class="ri-name" title="{{ cv.titre|default:'CV sans titre' }}">{{ cv.titre|default:"CV sans titre" }}</span>
+                                <span class="ri-meta">
+                                    <span class="status-dot status-{{ cv.statut|default:'brouillon' }}">
+                                        <i class="fa-solid {% if cv.statut == 'publie' %}fa-check-circle{% else %}fa-circle-dot{% endif %}" style="font-size: 0.6rem;"></i>
+                                        {{ cv.get_statut_display|default:cv.statut }}
+                                    </span>
+                                    <span>·</span>
+                                    <span>{{ cv.date_modification|date:"d/m/Y H:i" }}</span>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="ri-actions">
+                            <a href="{% url 'cv:editeur' cv.pk %}" class="action-pill action-pill-primary" title="Modifier le CV">
+                                <i class="fa-solid fa-pen-to-square"></i> <span>Éditer</span>
+                            </a>
+                            <a href="{% url 'cv:preview_cv' cv.pk %}" target="_blank" class="action-icon-btn" title="Aperçu rapide">
+                                <i class="fa-solid fa-eye"></i>
+                            </a>
+                        </div>
                     </div>
                     {% empty %}
-                    <div class="recent-item">
-                        <span style="color: #6b7280; font-size: 0.9rem;">Aucun CV créé pour le moment.</span>
+                    <div class="empty-box">
+                        <div class="empty-box-icon">
+                            <i class="fa-regular fa-file-lines"></i>
+                        </div>
+                        <p class="empty-box-text">Aucun CV créé pour le moment</p>
+                        <a href="{% url 'cv:creer_cv' %}" class="empty-box-action">+ Créer mon premier CV</a>
                     </div>
                     {% endfor %}
-                    {% if nb_cvs > 5 %}
-                    <div class="recent-item" style="justify-content: center; background: #f8fafc;">
-                        <a href="{% url 'cv:liste_cv' %}" style="color: #4a5568; text-decoration: none; font-size: 0.9rem; font-weight: 600;">Voir tous les CV →</a>
-                    </div>
-                    {% endif %}
                 </div>
             </div>
-            
-            <!-- Formations Récentes -->
-            <div>
-                <h2 class="section-title"><i class="fa-solid fa-graduation-cap" style="color: #805ad5;"></i> Formations récentes</h2>
-                <div class="recent-list">
-                    {% for formation in formations_recentes %}
-                    <div class="recent-item">
-                        <div class="recent-item-info">
-                            <strong>{{ formation.nom }}</strong>
-                            <small>Créée le {{ formation.date_creation|date:"d/m/Y" }}</small>
+
+            <!-- 2. Dernières Formations -->
+            <div class="recent-card">
+                <div class="recent-header">
+                    <div class="recent-title-group">
+                        <div class="recent-badge-icon purple">
+                            <i class="fa-solid fa-graduation-cap"></i>
                         </div>
-                        <a href="{% url 'certificats:dashboard' formation.pk %}" class="recent-item-action">Gérer</a>
+                        <h3 class="recent-title">
+                            Dernières Formations
+                            <span class="recent-count-pill">{{ formations_recentes|length }}</span>
+                        </h3>
+                    </div>
+                    <a href="{% url 'certificats:liste_formations' %}" class="recent-link">
+                        Voir toutes <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+                <div class="recent-list">
+                    {% for formation in formations_recentes|slice:":3" %}
+                    <div class="recent-item">
+                        <div class="ri-left">
+                            <div class="formation-thumb-badge">
+                                <i class="fa-solid fa-chalkboard-user"></i>
+                            </div>
+                            <div class="ri-info">
+                                <span class="ri-name" title="{{ formation.nom }}">{{ formation.nom }}</span>
+                                <span class="ri-meta">
+                                    <i class="fa-regular fa-calendar"></i>
+                                    {% if formation.date_session %}{{ formation.date_session|date:"d/m/Y" }}{% else %}Créée le {{ formation.date_creation|date:"d/m/Y" }}{% endif %}
+                                    <span>·</span>
+                                    <span class="recent-count-pill" style="font-size: 0.68rem; padding: 1px 6px;">
+                                        {{ formation.diplomes.count }} certificat{{ formation.diplomes.count|pluralize }}
+                                    </span>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="ri-actions">
+                            <a href="{% url 'certificats:details_formation' formation.pk %}" class="action-pill action-pill-purple" title="Gérer la session et la promotion">
+                                <i class="fa-solid fa-sliders"></i> <span>Gérer</span>
+                            </a>
+                            <a href="{% url 'certificats:editeur_certificat' formation.pk %}" class="action-icon-btn" title="Personnaliser le modèle & style">
+                                <i class="fa-solid fa-pen-ruler"></i>
+                            </a>
+                        </div>
                     </div>
                     {% empty %}
-                    <div class="recent-item">
-                        <span style="color: #6b7280; font-size: 0.9rem;">Aucune formation créée.</span>
+                    <div class="empty-box">
+                        <div class="empty-box-icon">
+                            <i class="fa-solid fa-graduation-cap"></i>
+                        </div>
+                        <p class="empty-box-text">Aucune formation créée</p>
+                        <a href="{% url 'certificats:creer_formation' %}" class="empty-box-action">+ Créer une formation</a>
                     </div>
                     {% endfor %}
-                    {% if nb_formations > 5 %}
-                    <div class="recent-item" style="justify-content: center; background: #f8fafc;">
-                        <a href="{% url 'certificats:liste_formations' %}" style="color: #4a5568; text-decoration: none; font-size: 0.9rem; font-weight: 600;">Voir toutes les formations →</a>
-                    </div>
-                    {% endif %}
                 </div>
             </div>
-            
-            <!-- Certificats / Diplômes Récents -->
-            <div>
-                <h2 class="section-title"><i class="fa-solid fa-certificate" style="color: #10B981;"></i> Derniers Certificats</h2>
-                <div class="recent-list">
-                    {% for diplome in diplomes_recents %}
-                    <div class="recent-item">
-                        <div class="recent-item-info">
-                            <strong>{{ diplome.etudiant_nom }} {{ diplome.etudiant_prenom }}</strong>
-                            <small>{{ diplome.formation.nom }} • Délivré le {{ diplome.date_generation|date:"d/m/Y" }}</small>
+
+            <!-- 3. Derniers Certificats Générés -->
+            <div class="recent-card">
+                <div class="recent-header">
+                    <div class="recent-title-group">
+                        <div class="recent-badge-icon green">
+                            <i class="fa-solid fa-certificate"></i>
                         </div>
-                        <span class="badge-status">Délivré</span>
+                        <h3 class="recent-title">
+                            Derniers Certificats
+                            <span class="recent-count-pill">{{ diplomes_recents|length }}</span>
+                        </h3>
+                    </div>
+                    <a href="{% url 'certificats:liste_formations' %}" class="recent-link">
+                        Consulter <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+                <div class="recent-list">
+                    {% for diplome in diplomes_recents|slice:":3" %}
+                    <div class="recent-item">
+                        <div class="ri-left">
+                            <div class="user-avatar" title="{{ diplome.etudiant_prenom }} {{ diplome.etudiant_nom }}">
+                                {{ diplome.etudiant_prenom|slice:":1"|upper }}{{ diplome.etudiant_nom|slice:":1"|upper }}
+                            </div>
+                            <div class="ri-info">
+                                <span class="ri-name">{{ diplome.etudiant_prenom }} {{ diplome.etudiant_nom }}</span>
+                                <span class="ri-meta">
+                                    <span style="font-weight: 600; color: var(--text-primary); max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="{{ diplome.formation.nom }}">{{ diplome.formation.nom }}</span>
+                                    <span>·</span>
+                                    <span>{{ diplome.date_generation|date:"d/m/Y" }}</span>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="ri-actions">
+                            {% if diplome.email_envoye %}
+                            <span class="status-dot status-publie" title="Email envoyé avec succès à l'étudiant">
+                                <i class="fa-solid fa-envelope-circle-check"></i> Envoyé
+                            </span>
+                            {% else %}
+                            <span class="status-dot status-delivre" title="Certificat délivré et vérifiable">
+                                <i class="fa-solid fa-check"></i> Généré
+                            </span>
+                            {% endif %}
+                            
+                            {% if diplome.fichier_pdf %}
+                            <a href="{{ diplome.fichier_pdf.url }}" target="_blank" class="action-icon-btn" title="Consulter le PDF">
+                                <i class="fa-solid fa-file-pdf" style="color: #ef4444;"></i>
+                            </a>
+                            {% endif %}
+
+                            <a href="{% url 'certificats:verifier_certificat' diplome.numero_serie %}" target="_blank" class="action-icon-btn" title="Page d'authenticité">
+                                <i class="fa-solid fa-shield-halved" style="color: #10b981;"></i>
+                            </a>
+
+                            <a href="{% url 'certificats:details_formation' diplome.formation.pk %}" class="action-icon-btn" title="Gérer la session">
+                                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                            </a>
+
+                            <form method="post" action="{% url 'certificats:supprimer_diplome' diplome.formation.pk diplome.pk %}" style="display:inline;" onsubmit="return confirm('Supprimer définitivement le certificat de {{ diplome.etudiant_prenom }} {{ diplome.etudiant_nom }} ?');">
+                                {% csrf_token %}
+                                <button type="submit" class="action-icon-btn danger" title="Supprimer ce certificat">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </form>
+                        </div>
                     </div>
                     {% empty %}
-                    <div class="recent-item">
-                        <span style="color: #6b7280; font-size: 0.9rem;">Aucun certificat délivré.</span>
+                    <div class="empty-box">
+                        <div class="empty-box-icon">
+                            <i class="fa-solid fa-award"></i>
+                        </div>
+                        <p class="empty-box-text">Aucun certificat généré pour le moment</p>
+                        <span style="font-size: 0.75rem; color: var(--text-muted);">Créez une session pour délivrer vos diplômes</span>
                     </div>
                     {% endfor %}
                 </div>
             </div>
-        </div>
-        
+        </section>
     </main>
 </div>
 {% endblock %}

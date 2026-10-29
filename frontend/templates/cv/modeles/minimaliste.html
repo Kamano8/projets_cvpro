@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CV Minimaliste — {{ cv.prenom|default:'Jean' }} {{ cv.nom|default:'Dupont' }}</title>
+<title>CV Minimaliste — {{ cv.prenom|default:'Amadou' }} {{ cv.nom|default:'Kamano' }}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
@@ -236,8 +236,8 @@
   <header class="min-header">
     <div>
       <h1 class="min-name">
-        <span data-cv="prenom">{{ cv.prenom|default:'Jean' }}</span>
-        <span data-cv="nom">{{ cv.nom|default:'Dupont' }}</span>
+        <span data-cv="prenom">{{ cv.prenom|default:'Amadou' }}</span>
+        <span data-cv="nom">{{ cv.nom|default:'Kamano' }}</span>
       </h1>
       <div class="min-role" data-cv="poste">{{ cv.poste_recherche|default:'Consultant / Manager / Spécialiste' }}</div>
     </div>

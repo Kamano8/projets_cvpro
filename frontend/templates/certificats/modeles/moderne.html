@@ -5,197 +5,414 @@
     <title>Certificat - Moderne</title>
     <style>
         @page {
-            size: A4 landscape;
+            size: a4 landscape;
             margin: 0;
         }
-        body {
-            font-family: Helvetica, Arial, sans-serif;
+        * {
+            box-sizing: border-box;
+        }
+        html, body {
             margin: 0;
             padding: 0;
-            color: #333;
+            width: 297mm;
+            height: 210mm;
+            max-width: 297mm;
+            max-height: 210mm;
+            font-family: {{ template.police|default:"'Plus Jakarta Sans', Inter, Helvetica" }}, Arial, sans-serif;
+            color: {{ texte_fond|default:"#1E293B" }};
+            background-color: {{ template.couleur_fond|default:"#ffffff" }};
+            overflow: hidden;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        /* ── TABLE PRINCIPALE COUVRANT TOUT LE FORMAT A4 PAYSAGE (297mm x 210mm) ── */
+        table.cert-root-table {
+            width: 297mm;
+            height: 210mm;
+            border-collapse: collapse;
+            table-layout: fixed;
+            margin: 0;
+            padding: 0;
             background-color: {{ template.couleur_fond|default:"#ffffff" }};
         }
 
-        /* Layout en table : colonne gauche (bande) + colonne droite (contenu) */
-        .layout-table {
-            width: 100%;
-        }
-        .layout-table td {
+        /* Bande latérale graphique pleine hauteur (210mm) */
+        td.cert-sidebar {
+            width: 88px;
+            height: 210mm;
+            background-color: {{ template.couleur_principale|default:"#2563eb" }};
             vertical-align: top;
+            padding: 0;
+            margin: 0;
         }
 
-        /* Bande laterale */
-        .sidebar {
-            width: 80px;
-            background-color: {{ template.couleur_principale|default:"#0d9488" }};
-        }
         .sidebar-accent {
-            background-color: {{ template.couleur_secondaire|default:"#f59e0b" }};
-            height: 60px;
+            background-color: {{ template.couleur_secondaire|default:"#1e40af" }};
+            height: 72px;
+            width: 88px;
         }
+
         .sidebar-dark {
-            background-color: {{ template.couleur_entete|default:"#111827" }};
-            height: 25px;
+            background-color: {{ template.couleur_entete|default:"#0f172a" }};
+            height: 36px;
+            width: 88px;
         }
 
-        /* Contenu */
-        .content {
-            padding: 30px 35px 20px 30px;
+        /* Colonne principale de contenu */
+        td.cert-main-td {
+            height: 210mm;
+            vertical-align: top;
+            padding: 0;
+            margin: 0;
+            background-color: {{ template.couleur_fond|default:"#ffffff" }};
         }
 
+        /* Table interne à 3 rangées : En-tête / Corps centré / Pied de page */
+        table.cert-inner-table {
+            width: 100%;
+            height: 210mm;
+            border-collapse: collapse;
+            table-layout: fixed;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* 1. Rangée Haut : Logo, Organisme & Titre */
+        td.cert-row-header {
+            height: 135px;
+            vertical-align: top;
+            padding: 34px 50px 0 44px;
+        }
+
+        /* 2. Rangée Centre : Étudiant & Formation (occupant l'espace central) */
+        td.cert-row-body {
+            height: 410px;
+            vertical-align: middle;
+            padding: 12px 50px 12px 44px;
+        }
+
+        /* 3. Rangée Bas : Signatures & Vérification */
+        td.cert-row-footer {
+            height: 165px;
+            vertical-align: bottom;
+            padding: 0 50px 28px 44px;
+        }
+
+        /* ── TYPOGRAPHIE & ÉLÉMENTS GRAPHIQUES ── */
         .tag-line {
-            font-size: 8px;
-            color: {{ template.couleur_principale|default:"#0d9488" }};
+            font-size: 11px;
+            color: {{ titre_couleur_auto|default:template.couleur_principale }};
             letter-spacing: 5px;
             text-transform: uppercase;
-            font-weight: bold;
-            margin-bottom: 3px;
+            font-weight: 800;
+            margin-bottom: 5px;
         }
 
-        h1 {
-            font-size: 30px;
-            font-weight: 800;
-            color: {{ template.couleur_entete|default:"#111827" }};
+        h1.cert-title {
+            font-size: 34px;
+            font-weight: 900;
+            color: {{ nom_couleur_auto|default:template.couleur_entete }};
             margin: 0 0 3px 0;
-            line-height: 1.1;
+            line-height: 1.15;
+            letter-spacing: -0.5px;
+            text-transform: uppercase;
         }
 
         .accent-bar {
-            background-color: {{ template.couleur_secondaire|default:"#f59e0b" }};
+            background-color: {{ template.couleur_secondaire|default:"#1e40af" }};
             height: 4px;
-            width: 60px;
-            margin: 6px 0 12px 0;
+            width: 72px;
+            margin: 6px 0 0 0;
+            border-radius: 2px;
         }
 
         .intro {
-            font-size: 11px;
-            color: #6b7280;
-            margin: 0 0 5px 0;
+            font-size: 13.5px;
+            color: {{ texte_fond_mute|default:"#64748B" }};
+            margin: 0 0 4px 0;
+            font-weight: 500;
+            letter-spacing: 0.2px;
         }
 
         .student-name {
-            font-size: 32px;
-            font-weight: bold;
-            color: {{ template.couleur_principale|default:"#0d9488" }};
-            margin: 5px 0 2px 0;
+            font-size: 44px;
+            font-weight: 900;
+            color: {{ titre_couleur_auto|default:template.couleur_principale }};
+            margin: 4px 0 6px 0;
+            line-height: 1.1;
+            letter-spacing: -0.5px;
         }
 
         .name-bar {
-            background-color: {{ template.couleur_secondaire|default:"#f59e0b" }};
-            height: 3px;
-            width: 200px;
-            margin: 0 0 12px 0;
+            background-color: {{ template.couleur_secondaire|default:"#1e40af" }};
+            height: 4px;
+            width: 260px;
+            margin: 0 0 16px 0;
+            border-radius: 2px;
         }
 
         .felicitations {
-            font-size: 10px;
-            color: #9ca3af;
+            font-size: 13.5px;
+            color: {{ texte_fond|default:"#475569" }};
             font-style: italic;
-            margin: 0 0 3px 0;
+            margin: 0 0 8px 0;
+            max-width: 740px;
+            line-height: 1.5;
         }
 
         .formation-name {
-            font-size: 18px;
-            font-weight: bold;
-            color: #374151;
-            margin: 0 0 20px 0;
+            font-size: 26px;
+            font-weight: 800;
+            color: {{ nom_couleur_auto|default:template.couleur_entete }};
+            margin: 0 0 14px 0;
+            letter-spacing: -0.3px;
         }
 
-        /* Footer */
+        .badges-wrap {
+            margin: 8px 0;
+        }
+
+        .info-pill {
+            display: inline-block;
+            padding: 4px 12px;
+            background-color: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 11px;
+            margin-right: 8px;
+            color: #334155;
+            font-weight: 500;
+        }
+
+        .info-pill strong {
+            color: #0f172a;
+        }
+
+        .filigrane-tag {
+            font-size: 9px;
+            letter-spacing: 3px;
+            color: {{ texte_fond_mute|default:'#9ca3af' }};
+            text-transform: uppercase;
+            margin: 6px 0 0;
+        }
+
+        /* ── FOOTER TABLE ── */
         .footer-table {
             width: 100%;
-            border-top: 1px solid #e5e7eb;
-            padding-top: 8px;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 10px;
+            margin-top: 6px;
         }
+
         .footer-table td {
             vertical-align: bottom;
             font-size: 10px;
-            color: #6b7280;
-            padding: 5px 10px;
+            color: {{ texte_fond_mute|default:"#64748B" }};
+            padding: 2px 4px;
         }
+
         .sig-line-block {
-            border-top: 2px solid #e5e7eb;
+            border-top: 2px solid {{ template.couleur_secondaire|default:"#1e40af" }};
             padding-top: 5px;
-            margin-top: 20px;
+            margin-top: 8px;
+            width: 220px;
         }
+
         .sig-name {
             font-size: 12px;
-            font-weight: bold;
-            color: #111827;
+            font-weight: 700;
+            color: {{ nom_couleur_auto|default:template.couleur_entete }};
         }
+
         .sig-role {
             font-size: 9px;
-            color: #9ca3af;
+            color: {{ texte_fond_mute|default:"#94A3B8" }};
+            margin-top: 2px;
         }
+
         .date-badge {
-            background-color: {{ template.couleur_principale|default:"#0d9488" }};
-            color: white;
-            padding: 5px 14px;
-            font-size: 10px;
-            font-weight: bold;
+            background-color: {{ template.couleur_principale|default:"#2563eb" }};
+            color: #ffffff;
+            padding: 6px 14px;
+            font-size: 10.5px;
+            font-weight: 700;
+            border-radius: 6px;
+            display: inline-block;
         }
+
         .bas-page {
-            font-size: 7px;
-            color: #d1d5db;
-            margin-top: 10px;
+            font-size: 8.5px;
+            color: {{ texte_fond_mute|default:"#94A3B8" }};
+            margin-top: 6px;
+            letter-spacing: 0.5px;
         }
+
+        {% if is_preview %}
+        /* Interactivité d'édition en direct */
+        [data-cert-field] {
+            cursor: pointer;
+            transition: outline 0.18s ease;
+        }
+        [data-cert-field]:hover {
+            outline: 2px dashed {{ template.couleur_principale|default:"#2563eb" }} !important;
+            outline-offset: 3px;
+        }
+        .preview-highlight-pulse {
+            animation: certPulse 0.65s ease-out;
+        }
+        @keyframes certPulse {
+            0% { outline: 3px solid {{ template.couleur_principale|default:"#2563eb" }}; outline-offset: 2px; }
+            50% { outline: 5px solid {{ template.couleur_principale|default:"#2563eb" }}; outline-offset: 5px; }
+            100% { outline: 0px solid transparent; outline-offset: 0px; }
+        }
+        {% endif %}
     </style>
 </head>
 <body>
-    <table class="layout-table" cellpadding="0" cellspacing="0">
+    <table class="cert-root-table" cellpadding="0" cellspacing="0">
         <tr>
-            <td class="sidebar">
-                <div class="sidebar-accent"></div>
-                <div class="sidebar-dark"></div>
+            <!-- BANDEAU LATÉRAL PLEINE HAUTEUR (210mm) -->
+            <td class="cert-sidebar">
+                <div class="sidebar-accent">&nbsp;</div>
+                <div class="sidebar-dark">&nbsp;</div>
             </td>
-            <td class="content">
-                {% if template.logo_organisation %}
-                    <div style="margin-bottom: 10px;">
-                        <img src="{% if is_preview %}{{ template.logo_organisation.url }}{% else %}{{ template.logo_organisation.path }}{% endif %}" style="max-height: 45px;">
-                    </div>
-                {% endif %}
-                <div class="tag-line">{{ formation.formateur.get_full_name|default:formation.formateur.username }}</div>
-                <h1>{{ template.titre_principal }}</h1>
-                <div class="accent-bar"></div>
 
-                <div class="intro">{{ template.texte_intro }}</div>
-                <div class="student-name">{{ diplome.etudiant_prenom }} {{ diplome.etudiant_nom }}</div>
-                <div class="name-bar"></div>
-
-                <div class="felicitations">{{ template.texte_felicitations }}</div>
-                <div class="formation-name">{{ formation.nom }}</div>
-
-                <table class="footer-table">
+            <!-- CONTENU DIPLÔME PLEINE HAUTEUR (210mm) -->
+            <td class="cert-main-td">
+                <table class="cert-inner-table" cellpadding="0" cellspacing="0">
+                    <!-- RANGÉE 1 : HAUT (Logo, Organisme, Titre) -->
                     <tr>
-                        <td style="width: 40%;">
-                            {% if template.signature_formateur %}
-                                <div>
-                                    <img src="{% if is_preview %}{{ template.signature_formateur.url }}{% else %}{{ template.signature_formateur.path }}{% endif %}" style="max-height: 35px;">
+                        <td class="cert-row-header">
+                            {% if template.afficher_logo and template.logo_organisation %}
+                                <div style="margin-bottom: 8px;">
+                                    <img src="{% if is_preview %}{{ template.logo_organisation.url }}{% else %}{{ template.logo_organisation.path }}{% endif %}" style="max-height: 48px; max-width: 180px;">
                                 </div>
                             {% endif %}
-                            <div class="sig-line-block">
-                                <div class="sig-name">{{ template.mention_formateur }}</div>
-                                <div class="sig-role">{{ formation.formateur.get_full_name|default:formation.formateur.username }}</div>
-                            </div>
+                            <div class="tag-line" data-cert-field="organisme">{{ organisme|default:formation.formateur.get_full_name }}</div>
+                            <h1 class="cert-title" data-cert-field="titre_principal">{{ template.titre_principal }}</h1>
+                            <div class="accent-bar">&nbsp;</div>
                         </td>
-                        <td style="width: 20%; text-align: center; vertical-align: middle;">
-                            {% if diplome.qr_code %}
-                                <img src="{% if is_preview %}{{ diplome.qr_code.url }}{% else %}{{ diplome.qr_code.path }}{% endif %}" style="width: 40px; height: 40px;">
+                    </tr>
+
+                    <!-- RANGÉE 2 : CENTRE (Étudiant & Formation bien répartis) -->
+                    <tr>
+                        <td class="cert-row-body">
+                            <div class="intro" data-cert-field="texte_intro">{{ template.texte_intro }}</div>
+                            <div class="student-name">{{ diplome.etudiant_prenom }} {{ diplome.etudiant_nom }}</div>
+                            <div class="name-bar">&nbsp;</div>
+
+                            <div class="felicitations" data-cert-field="texte_felicitations">{{ template.texte_felicitations }}</div>
+                            <div class="formation-name" data-cert-field="formation_nom">{{ formation.nom }}</div>
+
+                            <div class="badges-wrap">
+                                {% if formation.duree and template.afficher_duree %}
+                                <span class="info-pill"><strong>Durée :</strong> {{ formation.duree }}</span>
+                                {% endif %}
+                                {% if formation.date_debut and formation.date_fin and template.afficher_dates_session %}
+                                <span class="info-pill"><strong>Session :</strong> {{ formation.date_debut|date:"d/m/Y" }} – {{ formation.date_fin|date:"d/m/Y" }}</span>
+                                {% elif formation.date_session and template.afficher_dates_session %}
+                                <span class="info-pill"><strong>Session :</strong> {{ formation.date_session|date:"d/m/Y" }}</span>
+                                {% endif %}
+                                {% if template.afficher_note and diplome.donnees.note %}
+                                <span class="info-pill"><strong>Note :</strong> {{ diplome.donnees.note }}</span>
+                                {% endif %}
+                                {% if template.afficher_mention and diplome.donnees.mention %}
+                                <span class="info-pill"><strong>Mention :</strong> {{ diplome.donnees.mention }}</span>
+                                {% endif %}
+                            </div>
+
+                            {% if template.filigrane_texte %}
+                            <div class="filigrane-tag" data-cert-field="filigrane_texte">
+                                &bull; {{ template.filigrane_texte }} &bull;
+                            </div>
                             {% endif %}
                         </td>
-                        <td style="width: 40%; text-align: right;">
-                            <div class="date-badge">
-                                {% if formation.date_session %}{{ formation.date_session|date:"d/m/Y" }}{% else %}{{ date_generation|date:"d/m/Y" }}{% endif %}
-                            </div>
+                    </tr>
+
+                    <!-- RANGÉE 3 : BAS (Signatures, QR Code & Validation officielle) -->
+                    <tr>
+                        <td class="cert-row-footer">
+                            <table class="footer-table" cellpadding="0" cellspacing="0">
+                                <tr>
+                                    <!-- Signature -->
+                                    <td style="width: 42%;">
+                                        {% if template.signature_formateur %}
+                                            <div style="margin-bottom: 2px;">
+                                                <img src="{% if is_preview %}{{ template.signature_formateur.url }}{% else %}{{ template.signature_formateur.path }}{% endif %}" style="max-height: 44px; max-width: 150px;">
+                                            </div>
+                                        {% endif %}
+                                        <div class="sig-line-block">
+                                            <div class="sig-name" data-cert-field="mention_formateur">{{ template.mention_formateur }}</div>
+                                            <div class="sig-role" data-cert-field="organisme">{{ organisme|default:formation.formateur.get_full_name }}</div>
+                                        </div>
+                                    </td>
+
+                                    <!-- QR Code d'authenticité -->
+                                    <td style="width: 26%; text-align: center; vertical-align: bottom;">
+                                        {% if template.afficher_qrcode or is_preview %}
+                                            <div style="margin-bottom: 2px; display: inline-block;">
+                                                {% if diplome.qr_code %}
+                                                    <img src="{% if is_preview %}{{ diplome.qr_code.url }}{% else %}{{ diplome.qr_code.path }}{% endif %}" style="width: 44px; height: 44px; border-radius: 4px;">
+                                                {% else %}
+                                                    {{ dummy_qr_svg|safe }}
+                                                {% endif %}
+                                            </div>
+                                            <div style="font-size: 8.5px; color: {{ texte_fond_mute|default:'#64748B' }}; font-weight: 600;">Scanner pour vérifier</div>
+                                        {% endif %}
+                                        {% if template.afficher_numero_certificat and diplome.numero_certificat %}
+                                        <div style="font-size: 8px; margin-top: 2px; color: {{ texte_fond_mute|default:'#94A3B8' }}; font-family: monospace;">{{ diplome.numero_certificat }}</div>
+                                        {% endif %}
+                                    </td>
+
+                                    <!-- Cachet & Date -->
+                                    <td style="width: 32%; text-align: right; vertical-align: bottom;">
+                                        {% if template.afficher_cachet and template.cachet_organisme %}
+                                        <div style="margin-bottom: 4px; display: inline-block;">
+                                            <img src="{% if is_preview %}{{ template.cachet_organisme.url }}{% else %}{{ template.cachet_organisme.path }}{% endif %}" style="max-height: 40px; max-width: 100px;">
+                                        </div>
+                                        {% endif %}
+                                        <div>
+                                            <div class="date-badge" data-cert-field="date_delivrance">
+                                                Délivré le {{ date_delivrance|date:"d/m/Y" }}
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            {% if template.mention_bas_de_page %}
+                            <div class="bas-page" data-cert-field="mention_bas_de_page">{{ template.mention_bas_de_page }}</div>
+                            {% endif %}
                         </td>
                     </tr>
                 </table>
-
-                {% if template.mention_bas_de_page %}
-                <div class="bas-page">{{ template.mention_bas_de_page }}</div>
-                {% endif %}
             </td>
         </tr>
     </table>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('[data-cert-field]').forEach(el => {
+                el.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const field = el.getAttribute('data-cert-field');
+                    window.parent.postMessage({ type: 'CERT_FIELD_CLICKED', field: field }, '*');
+                });
+            });
+
+            window.addEventListener('message', (e) => {
+                if (e.data && e.data.type === 'UPDATE_FIELD_TEXT') {
+                    const target = document.querySelector(`[data-cert-field="${e.data.field}"]`);
+                    if (target) {
+                        target.textContent = e.data.value;
+                        target.classList.remove('preview-highlight-pulse');
+                        void target.offsetWidth;
+                        target.classList.add('preview-highlight-pulse');
+                    }
+                }
+            });
+        });
+    </script>
 </body>
 </html>

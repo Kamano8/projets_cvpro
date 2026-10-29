@@ -8,7 +8,7 @@ from .base import *
 DEBUG = True
 
 # En développement, on autorise toutes les requêtes locales
-ALLOWED_HOSTS = ['localhost', '127.0.0.1']
+ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'testserver']
 
 # Pour le moment, pas besoin de CORS complexe en dev si même domaine
 # CORS_ALLOW_ALL_ORIGINS = True

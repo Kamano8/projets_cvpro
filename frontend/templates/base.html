@@ -1,88 +1,416 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block titre %}ValoraPro{% endblock %}</title>
-    <meta name="description" content="ValoraPro - Plateforme professionnelle de génération de CV et certificats">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+    <meta name="theme-color" content="#FAFAF7">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <title>{% block titre %}CVPro{% endblock %}</title>
+    <meta name="description" content="CVPro — Créez votre CV professionnel en ligne, gratuitement, en quelques minutes.">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📄</text></svg>">
+
+    <!-- ── Google Fonts : Inter, Poppins, Playfair Display & Plus Jakarta Sans ── -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Poppins:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+
+    <!-- ── Design Tokens Globaux ValoraPro ── -->
+    <link rel="stylesheet" href="{% static 'css/design-tokens.css' %}">
+    <link rel="stylesheet" href="{% static 'css/theme-tokens.css' %}">
+
+    <!-- ── Anti-Flash Script (thème avant premier rendu + préférence système) ── -->
+    <script>
+        (function() {
+            try {
+                let saved = localStorage.getItem('cvpro_theme');
+                if (!saved) {
+                    const serverTheme = "{{ user.theme_mode|default:'' }}";
+                    if (serverTheme) {
+                        saved = serverTheme;
+                    } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                        saved = 'dark';
+                    } else {
+                        saved = 'light';
+                    }
+                    localStorage.setItem('cvpro_theme', saved);
+                }
+                document.documentElement.setAttribute('data-theme', saved === 'dark' ? 'dark' : 'light');
+            } catch(e) {}
+        })();
+    </script>
+
     <style>
-        /* Reset minimal */
-        * {
-            margin: 0;
-            padding: 0;
+        /* ══════════════════════════════════════════
+           CVPRO — DESIGN TOKENS SYSTÈME
+           2 thèmes : Ivoire (clair) & Ardoise (sombre)
+           Échelle : 14 / 16 / 20 / 24 / 32 / 48 / 64 px
+           Grille 8px, arrondis 8px/16px
+        ══════════════════════════════════════════ */
+
+        /* ── Thème Ivoire (clair, défaut) ── */
+        :root,
+        [data-theme="light"] {
+            --bg-body:        #FAFAF7;
+            --bg-surface:     #FFFFFF;
+            --bg-surface-2:   #F5F5F2;
+            --text-primary:   #14213D;
+            --text-secondary: #5B6475;
+            --text-muted:     #8E96A3;
+            --border:         #E7E5DF;
+            --border-strong:  #CCCAC2;
+            --accent:         #2F5BEA;
+            --accent-hover:   #1E4BD8;
+            --accent-subtle:  #EEF2FF;
+            --accent-text:    #FFFFFF;
+            --success:        #16A34A;
+            --success-subtle: #F0FDF4;
+            --error:          #DC2626;
+            --error-subtle:   #FEF2F2;
+            --shadow-sm:      0 1px 3px rgba(20, 33, 61, 0.06), 0 1px 2px rgba(20, 33, 61, 0.04);
+            --shadow-md:      0 4px 12px rgba(20, 33, 61, 0.08);
+            --radius-sm:      6px;
+            --radius-md:      8px;
+            --radius-lg:      16px;
+            --radius-xl:      24px;
+            --sidebar-width:  260px;
+        }
+
+        /* ── Thème Ardoise (sombre) ── */
+        [data-theme="dark"] {
+            --bg-body:        #0F1420;
+            --bg-surface:     #171D2C;
+            --bg-surface-2:   #1E2638;
+            --text-primary:   #EEF1F7;
+            --text-secondary: #9AA3B5;
+            --text-muted:     #677080;
+            --border:         #262E42;
+            --border-strong:  #364054;
+            --accent:         #6C8CFF;
+            --accent-hover:   #8BA5FF;
+            --accent-subtle:  rgba(108, 140, 255, 0.12);
+            --accent-text:    #0F1420;
+            --success:        #22C55E;
+            --success-subtle: rgba(34, 197, 94, 0.12);
+            --error:          #F87171;
+            --error-subtle:   rgba(248, 113, 113, 0.12);
+            --shadow-sm:      0 1px 3px rgba(0, 0, 0, 0.24);
+            --shadow-md:      0 4px 12px rgba(0, 0, 0, 0.32);
+            color-scheme: dark;
+        }
+
+        /* ── Reset minimal ── */
+        *, *::before, *::after {
+            margin: 0; padding: 0;
             box-sizing: border-box;
         }
-        
+
+        html {
+            scroll-behavior: smooth;
+            -webkit-text-size-adjust: 100%;
+        }
+
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-size: 16px;
             line-height: 1.6;
-            color: #333;
+            color: var(--text-primary);
+            background-color: var(--bg-body);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            overflow-x: hidden;
+            min-height: 100vh;
+            transition: background-color 0.2s ease, color 0.2s ease;
         }
-        
-        /* Messages */
-        .messages {
-            max-width: 1200px;
-            margin: 1rem auto;
-            padding: 0 2rem;
+
+        /* ── Typographie globale ── */
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            font-weight: 700;
+            line-height: 1.25;
+            color: var(--text-primary);
         }
-        
-        .message {
-            padding: 0.85rem 1.25rem;
-            border-radius: 8px;
-            margin-bottom: 1rem;
-            display: flex;
-            justify-content: space-between;
+
+        /* ── Liens par défaut ── */
+        a { color: var(--accent); text-decoration: none; }
+        a:hover { color: var(--accent-hover); }
+
+        /* ── Composants globaux : Boutons ── */
+        .btn {
+            display: inline-flex;
             align-items: center;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            justify-content: center;
+            gap: 8px;
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1;
+            padding: 10px 20px;
+            border-radius: var(--radius-md);
+            border: 1px solid transparent;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background-color 0.15s ease, color 0.15s ease,
+                        border-color 0.15s ease, box-shadow 0.15s ease,
+                        transform 0.15s ease;
+            white-space: nowrap;
+            user-select: none;
+        }
+        .btn:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 3px;
+        }
+
+        /* Bouton primaire */
+        .btn-primary {
+            background: var(--accent);
+            color: var(--accent-text);
+            border-color: var(--accent);
+        }
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            border-color: var(--accent-hover);
+            color: var(--accent-text);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(47, 91, 234, 0.28);
+        }
+        .btn-primary:active { transform: translateY(0); box-shadow: none; }
+
+        /* Bouton secondaire / outline */
+        .btn-secondary {
+            background: var(--btn-secondary-bg);
+            color: var(--btn-secondary-text);
+            border-color: var(--btn-secondary-border);
+        }
+        .btn-secondary:hover {
+            background: var(--bg-surface-2);
+            color: var(--btn-secondary-text);
+            border-color: var(--border-strong);
+        }
+
+        /* Bouton ghost */
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-secondary);
+            border-color: transparent;
+        }
+        .btn-ghost:hover {
+            background: var(--bg-surface-2);
+            color: var(--text-primary);
+        }
+
+        /* Taille grand */
+        .btn-lg {
+            font-size: 16px;
+            padding: 14px 28px;
+        }
+
+        /* Taille petit */
+        .btn-sm {
+            font-size: 13px;
+            padding: 7px 14px;
+        }
+
+        /* ── Composants globaux : Cartes ── */
+        .card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* ── Composants globaux : Inputs ── */
+        .input,
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        input[type="search"],
+        input[type="number"],
+        input[type="date"],
+        select,
+        textarea {
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            color: var(--text-primary);
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 10px 14px;
+            width: 100%;
+            transition: border-color 0.15s, box-shadow 0.15s;
+            appearance: none;
+            -webkit-appearance: none;
+        }
+        .input:focus,
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        input[type="password"]:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(47, 91, 234, 0.15);
+        }
+        [data-theme="dark"] .input:focus,
+        [data-theme="dark"] input[type="text"]:focus,
+        [data-theme="dark"] input[type="email"]:focus,
+        [data-theme="dark"] input[type="password"]:focus,
+        [data-theme="dark"] select:focus,
+        [data-theme="dark"] textarea:focus {
+            box-shadow: 0 0 0 3px rgba(108, 140, 255, 0.2);
+        }
+
+        select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%235B6475' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 36px;
+        }
+
+        /* ── Messages Django ── */
+        .messages-container {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-width: 360px;
+        }
+
+        .message {
+            padding: 12px 16px;
+            border-radius: var(--radius-md);
+            font-size: 14px;
             font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            box-shadow: var(--shadow-md);
+            animation: slideInRight 0.2s ease;
+            border: 1px solid var(--border);
+            background: var(--bg-surface);
+            color: var(--text-primary);
         }
-        
         .message.success {
-            background-color: #d4edda;
-            color: #155724;
-            border: 1px solid #c3e6cb;
+            background: var(--success-subtle);
+            border-color: var(--success);
+            color: var(--success);
         }
-        
         .message.error {
-            background-color: #f8d7da;
-            color: #721c24;
-            border: 1px solid #f5c6cb;
+            background: var(--error-subtle);
+            border-color: var(--error);
+            color: var(--error);
+        }
+        .message-close {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: inherit;
+            opacity: 0.6;
+            font-size: 18px;
+            line-height: 1;
+            padding: 0;
+            flex-shrink: 0;
+        }
+        .message-close:hover { opacity: 1; }
+
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(12px); }
+            to   { opacity: 1; transform: translateX(0); }
+        }
+
+        /* ── Utilitaires ── */
+        .sr-only {
+            position: absolute; width: 1px; height: 1px;
+            padding: 0; margin: -1px; overflow: hidden;
+            clip: rect(0,0,0,0); white-space: nowrap; border: 0;
         }
     </style>
+
     {% block extra_css %}{% endblock %}
 </head>
 <body>
     {% block messages_block %}
     {% if messages %}
-        <div class="messages" id="django-messages-box">
-            {% for message in messages %}
-                <div class="message {{ message.tags }}">
-                    <span>{{ message }}</span>
-                    <button type="button" onclick="this.parentElement.parentElement.remove()" style="background:none; border:none; float:right; font-size:1.2rem; cursor:pointer; line-height:1; color:inherit; opacity:0.7;">&times;</button>
-                </div>
-            {% endfor %}
+    <div class="messages-container" id="cvpro-messages">
+        {% for message in messages %}
+        <div class="message {{ message.tags }}" role="alert">
+            <span>{{ message }}</span>
+            <button type="button" class="message-close" onclick="this.parentElement.remove()" aria-label="Fermer">×</button>
         </div>
-        <script>
-            document.addEventListener('DOMContentLoaded', function() {
-                const msgBox = document.getElementById('django-messages-box');
-                if (msgBox) {
-                    setTimeout(function() {
-                        msgBox.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
-                        msgBox.style.opacity = '0';
-                        msgBox.style.transform = 'translateY(-10px)';
-                        setTimeout(function() {
-                            msgBox.remove();
-                        }, 600);
-                    }, 3000);
-                }
-            });
-        </script>
+        {% endfor %}
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const box = document.getElementById('cvpro-messages');
+            if (box) {
+                setTimeout(function() {
+                    box.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
+                    box.style.opacity = '0';
+                    box.style.transform = 'translateY(-8px)';
+                    setTimeout(() => box.remove(), 400);
+                }, 3500);
+            }
+        });
+    </script>
     {% endif %}
     {% endblock %}
-    
+
     {% block contenu %}{% endblock %}
-    
+
+    <script src="{% static 'js/i18n.js' %}"></script>
+    <script>
+        /* ── Système de thème global ── */
+        function basculerThemeGlobal(themeChoisi) {
+            let nouveau = themeChoisi;
+            if (!nouveau) {
+                nouveau = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            }
+            document.documentElement.setAttribute('data-theme', nouveau);
+            try { localStorage.setItem('cvpro_theme', nouveau); } catch(e) {}
+
+            // Sync boutons
+            document.querySelectorAll('[data-theme-btn]').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-theme-btn') === nouveau);
+            });
+            // Sync icônes soleil/lune dans les toggles
+            document.querySelectorAll('.theme-toggle-btn').forEach(btn => {
+                const isDark = nouveau === 'dark';
+                btn.setAttribute('aria-label', isDark ? 'Activer le mode clair' : 'Activer le mode sombre');
+                btn.setAttribute('title', isDark ? 'Mode clair' : 'Mode sombre');
+            });
+
+            // Sauvegarde AJAX
+            fetch("{% url 'comptes:changer_theme' %}", {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') || '' },
+                body: JSON.stringify({ theme: nouveau })
+            }).catch(() => {});
+        }
+
+        function getCookie(name) {
+            const c = document.cookie.split(';').find(c => c.trim().startsWith(name + '='));
+            return c ? decodeURIComponent(c.trim().split('=')[1]) : null;
+        }
+
+        // Ancienne compatibilité pour les scripts existants
+        function changerLangueGlobale(lang) {
+            document.querySelectorAll('[data-lang]').forEach(b => {
+                b.classList.toggle('active', b.getAttribute('data-lang') === lang);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const t = document.documentElement.getAttribute('data-theme') || 'light';
+            document.querySelectorAll('[data-theme-btn]').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-theme-btn') === t);
+            });
+        });
+    </script>
     {% block extra_js %}{% endblock %}
 </body>
 </html>

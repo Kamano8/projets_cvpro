@@ -1,56 +1,845 @@
 {% extends 'base.html' %}
+{% load static %}
 
-{% block titre %}{{ titre }}{% endblock %}
+{% block titre %}{{ cv.titre|default:"CV sans titre" }} — Détail{% endblock %}
+
+{% block extra_css %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<style>
+    :root {
+        --primary: #4F46E5;
+        --primary-hover: #4338CA;
+        --primary-light: #EEF2FF;
+        --success: #10B981;
+        --success-hover: #059669;
+        --dark-900: #0F172A;
+        --dark-800: #1E293B;
+        --dark-700: #334155;
+        --slate-500: #64748B;
+        --slate-400: #94A3B8;
+        --slate-300: #CBD5E1;
+        --slate-200: #E2E8F0;
+        --slate-100: #F1F5F9;
+        --slate-50: #F8FAFC;
+        --rose: #F43F5E;
+        --amber: #F59E0B;
+        --font-main: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        --font-heading: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+        --card-shadow: 0 1px 3px rgba(15,23,42,0.04), 0 4px 12px rgba(15,23,42,0.03);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+        font-family: var(--font-main);
+        background: var(--slate-50);
+        color: var(--dark-800);
+        -webkit-font-smoothing: antialiased;
+    }
+
+    /* ─── Layout ──────────────────────────────────────────────── */
+    .detail-layout {
+        display: flex;
+        min-height: 100vh;
+        background: #F8FAFC;
+    }
+
+    /* ─── Main Content ───────────────────────────────────────── */
+    .detail-main {
+        flex: 1;
+        min-width: 0;
+        padding: 0;
+        max-width: 100%;
+    }
+
+    /* ─── Hero Header ────────────────────────────────────────── */
+    .cv-hero {
+        background: linear-gradient(135deg, #0F172A 0%, #1E293B 55%, #312E81 100%);
+        color: #fff;
+        padding: 2.2rem 2.8rem 2.5rem;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(15,23,42,0.15);
+    }
+
+    .cv-hero::before {
+        content: '';
+        position: absolute;
+        top: -80px; right: -60px;
+        width: 320px; height: 320px;
+        background: radial-gradient(circle, rgba(99,102,241,0.25) 0%, transparent 70%);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+
+    .cv-hero-inner {
+        max-width: 1200px;
+        margin: 0 auto;
+        position: relative;
+        z-index: 2;
+    }
+
+    .cv-hero-breadcrumb {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 1rem;
+    }
+
+    .cv-hero-back {
+        color: var(--slate-400);
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 5px 12px;
+        border-radius: 8px;
+        background: rgba(255,255,255,0.06);
+        border: 1px solid rgba(255,255,255,0.1);
+        transition: all 0.2s;
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+    .cv-hero-back:hover { background: rgba(255,255,255,0.14); color: #fff; transform: translateX(-2px); }
+
+    .cv-hero-bc-sep { color: rgba(255,255,255,0.3); font-size: 0.75rem; }
+    .cv-hero-bc-current { color: rgba(255,255,255,0.85); font-weight: 600; font-size: 0.85rem; }
+
+    .cv-hero-main {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 2rem;
+    }
+
+    .cv-hero-left {
+        display: flex;
+        align-items: flex-start;
+        gap: 20px;
+    }
+
+    .cv-hero-avatar {
+        width: 72px; height: 72px;
+        border-radius: 18px;
+        overflow: hidden;
+        flex-shrink: 0;
+        border: 3px solid rgba(255,255,255,0.2);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    }
+
+    .cv-hero-avatar img {
+        width: 100%; height: 100%; object-fit: cover;
+    }
+
+    .cv-hero-avatar-placeholder {
+        width: 100%; height: 100%;
+        background: linear-gradient(135deg, var(--primary), #7C3AED);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.5rem; font-weight: 800; color: #fff;
+    }
+
+    .cv-hero-title {
+        font-family: var(--font-heading);
+        font-size: 1.8rem;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        line-height: 1.2;
+        margin-bottom: 0.35rem;
+    }
+
+    .cv-hero-poste {
+        font-size: 1rem;
+        color: rgba(255,255,255,0.7);
+        font-weight: 500;
+        margin-bottom: 0.6rem;
+    }
+
+    .cv-hero-tags {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .hero-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.76rem;
+        font-weight: 700;
+        background: rgba(255,255,255,0.08);
+        border: 1px solid rgba(255,255,255,0.12);
+        color: var(--slate-200);
+    }
+    .hero-pill.pill-success { background: rgba(16,185,129,0.18); border-color: rgba(16,185,129,0.35); color: #34D399; }
+    .hero-pill.pill-amber { background: rgba(245,158,11,0.18); border-color: rgba(245,158,11,0.35); color: #FBBF24; }
+
+    .cv-hero-actions {
+        display: flex;
+        gap: 10px;
+        flex-shrink: 0;
+        align-items: center;
+    }
+
+    .hero-action-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 20px;
+        border-radius: 12px;
+        font-size: 0.88rem;
+        font-weight: 700;
+        text-decoration: none;
+        transition: all 0.2s cubic-bezier(0.16,1,0.3,1);
+        border: none;
+        cursor: pointer;
+    }
+
+    .hero-action-btn.btn-white {
+        background: #fff;
+        color: var(--dark-900);
+        box-shadow: 0 4px 14px rgba(0,0,0,0.15);
+    }
+    .hero-action-btn.btn-white:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 22px rgba(0,0,0,0.2);
+    }
+
+    .hero-action-btn.btn-glass {
+        background: rgba(255,255,255,0.12);
+        color: #fff;
+        border: 1px solid rgba(255,255,255,0.2);
+        backdrop-filter: blur(6px);
+    }
+    .hero-action-btn.btn-glass:hover {
+        background: rgba(255,255,255,0.22);
+        transform: translateY(-2px);
+    }
+
+    .hero-action-btn.btn-green {
+        background: linear-gradient(135deg, #10B981, #059669);
+        color: #fff;
+        box-shadow: 0 4px 14px rgba(16,185,129,0.35);
+    }
+    .hero-action-btn.btn-green:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(16,185,129,0.45);
+    }
+
+    /* ─── Body Content ───────────────────────────────────────── */
+    .detail-body {
+        max-width: 1200px;
+        margin: -16px auto 60px;
+        padding: 0 2rem;
+        position: relative;
+        z-index: 5;
+    }
+
+    /* Quick Stats */
+    .quick-stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+        margin-bottom: 1.5rem;
+    }
+
+    .qs-card {
+        background: #fff;
+        border-radius: 14px;
+        padding: 16px 18px;
+        border: 1px solid var(--slate-200);
+        box-shadow: var(--card-shadow);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        transition: all 0.2s;
+    }
+    .qs-card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(15,23,42,0.06); }
+
+    .qs-icon {
+        width: 42px; height: 42px;
+        border-radius: 10px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.1rem;
+        flex-shrink: 0;
+    }
+    .qs-icon.indigo { background: var(--primary-light); color: var(--primary); }
+    .qs-icon.green  { background: #ECFDF5; color: var(--success); }
+    .qs-icon.amber  { background: #FFFBEB; color: var(--amber); }
+    .qs-icon.sky    { background: #F0F9FF; color: #0EA5E9; }
+
+    .qs-text { display: flex; flex-direction: column; }
+    .qs-value { font-family: var(--font-heading); font-weight: 800; font-size: 1.15rem; color: var(--dark-900); }
+    .qs-label { font-size: 0.75rem; color: var(--slate-500); font-weight: 600; }
+
+    /* Description Card */
+    .desc-card {
+        background: #fff;
+        border-radius: 18px;
+        border: 1px solid var(--slate-200);
+        box-shadow: var(--card-shadow);
+        margin-bottom: 1.5rem;
+        overflow: hidden;
+    }
+
+    .desc-card-header {
+        padding: 16px 24px;
+        border-bottom: 1px solid var(--slate-100);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: #FAFBFC;
+    }
+
+    .desc-card-icon {
+        width: 34px; height: 34px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, var(--primary), #6366F1);
+        color: #fff;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 0.9rem;
+        box-shadow: 0 4px 10px rgba(79,70,229,0.25);
+    }
+
+    .desc-card-title {
+        font-family: var(--font-heading);
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: var(--dark-900);
+    }
+
+    .desc-card-body {
+        padding: 20px 24px;
+        font-size: 0.92rem;
+        color: var(--dark-700);
+        line-height: 1.65;
+    }
+
+    .desc-card-body p { margin-bottom: 0.5rem; }
+    .desc-card-body p:last-child { margin-bottom: 0; }
+    .desc-empty { color: var(--slate-400); font-style: italic; }
+
+    /* ─── Sections Grid ──────────────────────────────────────── */
+    .sections-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.25rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .section-card {
+        background: #fff;
+        border-radius: 16px;
+        border: 1px solid var(--slate-200);
+        box-shadow: var(--card-shadow);
+        overflow: hidden;
+        transition: box-shadow 0.2s;
+    }
+    .section-card:hover { box-shadow: 0 6px 20px rgba(15,23,42,0.06); }
+
+    .section-card-header {
+        padding: 14px 20px;
+        border-bottom: 1px solid var(--slate-100);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: #FAFBFC;
+    }
+
+    .section-card-title {
+        font-family: var(--font-heading);
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: var(--primary);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .section-count {
+        font-size: 0.72rem;
+        font-weight: 700;
+        background: var(--primary-light);
+        color: var(--primary);
+        padding: 2px 8px;
+        border-radius: 12px;
+    }
+
+    .section-items { padding: 0; }
+
+    .section-item {
+        padding: 12px 20px;
+        border-bottom: 1px solid var(--slate-100);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: background 0.15s;
+    }
+    .section-item:last-child { border-bottom: none; }
+    .section-item:hover { background: var(--slate-50); }
+
+    .si-info { display: flex; flex-direction: column; gap: 2px; }
+    .si-title { font-weight: 600; font-size: 0.88rem; color: var(--dark-900); }
+    .si-subtitle { font-size: 0.8rem; color: var(--slate-500); }
+    .si-date {
+        font-size: 0.75rem; color: var(--slate-400); font-weight: 600;
+        display: inline-flex; align-items: center; gap: 5px;
+        background: var(--slate-100); padding: 3px 10px; border-radius: 8px;
+        white-space: nowrap; flex-shrink: 0;
+    }
+
+    .section-empty {
+        padding: 20px;
+        text-align: center;
+        color: var(--slate-400);
+        font-size: 0.85rem;
+    }
+
+    /* Contact Info Card */
+    .contact-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.25rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .info-card {
+        background: #fff;
+        border-radius: 16px;
+        border: 1px solid var(--slate-200);
+        box-shadow: var(--card-shadow);
+        overflow: hidden;
+    }
+
+    .info-card-header {
+        padding: 14px 20px;
+        border-bottom: 1px solid var(--slate-100);
+        background: #FAFBFC;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .info-card-title {
+        font-family: var(--font-heading);
+        font-size: 0.92rem;
+        font-weight: 700;
+        color: var(--dark-900);
+    }
+
+    .info-card-body { padding: 16px 20px; }
+
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 0;
+        border-bottom: 1px solid var(--slate-100);
+    }
+    .info-row:last-child { border-bottom: none; }
+
+    .info-label { font-size: 0.82rem; color: var(--slate-500); font-weight: 600; }
+    .info-value { font-size: 0.88rem; color: var(--dark-800); font-weight: 600; }
+    .info-value a { color: var(--primary); text-decoration: none; }
+    .info-value a:hover { text-decoration: underline; }
+    .info-empty { color: var(--slate-400); font-style: italic; font-weight: 400; }
+
+    /* Skills / Languages / Hobbies Pills */
+    .pills-wrap {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 16px 20px;
+    }
+
+    .skill-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 14px;
+        border-radius: 10px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        background: var(--slate-50);
+        border: 1px solid var(--slate-200);
+        color: var(--dark-700);
+        transition: all 0.15s;
+    }
+    .skill-pill:hover { background: var(--primary-light); border-color: #C7D2FE; color: var(--primary); }
+
+    .skill-level {
+        font-size: 0.68rem;
+        font-weight: 700;
+        padding: 1px 6px;
+        border-radius: 6px;
+        background: var(--primary-light);
+        color: var(--primary);
+    }
+
+    /* Empty State Full */
+    .full-empty {
+        background: #fff;
+        border-radius: 18px;
+        border: 1px solid var(--slate-200);
+        padding: 3rem;
+        text-align: center;
+        box-shadow: var(--card-shadow);
+        margin-bottom: 1.5rem;
+    }
+
+    .full-empty-icon {
+        width: 64px; height: 64px;
+        border-radius: 50%;
+        background: var(--primary-light);
+        color: var(--primary);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.6rem;
+        margin: 0 auto 1rem;
+    }
+
+    .full-empty h3 {
+        font-family: var(--font-heading);
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: var(--dark-900);
+        margin-bottom: 0.5rem;
+    }
+
+    .full-empty p { font-size: 0.9rem; color: var(--slate-500); margin-bottom: 1.2rem; }
+
+    .full-empty-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 22px;
+        border-radius: 10px;
+        background: var(--primary);
+        color: #fff;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 0.9rem;
+        transition: all 0.2s;
+        box-shadow: 0 4px 14px rgba(79,70,229,0.3);
+    }
+    .full-empty-btn:hover { background: var(--primary-hover); transform: translateY(-2px); }
+
+    /* Responsive (Tablettes, Android, iPhone, iPad) */
+    @media (max-width: 1024px) {
+        .sections-grid, .contact-grid, .quick-stats { grid-template-columns: 1fr; }
+        .cv-hero-main { flex-direction: column; align-items: flex-start; gap: 1.25rem; }
+        .cv-hero { padding: 1.8rem 1.75rem 2rem; }
+    }
+    @media (max-width: 768px) {
+        .detail-layout { display: flex; flex-direction: column; width: 100%; }
+        .detail-body { padding: 0 1rem 6.5rem; }
+        .cv-hero { padding: 1.4rem 1rem 1.6rem; }
+        .cv-hero-title { font-size: 1.45rem; }
+        .cv-hero-actions { width: 100%; flex-wrap: wrap; }
+        .cv-hero-actions a { flex: 1; justify-content: center; min-width: 95px; padding: 0.6rem 0.75rem; font-size: 0.82rem; }
+    }
+</style>
+{% endblock %}
 
 {% block contenu %}
-<div class="page-header">
-    <div style="display: flex; justify-content: space-between; align-items: start;">
-        <div>
-            <h1>{{ cv.titre }}</h1>
-            <p>{{ cv.poste_recherche }}</p>
-        </div>
-        <div style="display: flex; gap: 0.5rem;">
-            <a href="{% url 'cv:modifier_cv' cv.pk %}" class="btn btn-secondary">Modifier</a>
-            <a href="{% url 'export_pdf:exporter_pdf' cv.pk %}" class="btn btn-success">Exporter PDF</a>
-        </div>
-    </div>
-</div>
+<div class="detail-layout">
+    {% include 'partials/sidebar.html' %}
 
-<div class="card">
-    <h3 style="margin-bottom: 1rem;">Description</h3>
-    <p style="color: #555;">{% if cv.description %}{{ cv.description|linebreaks }}{% else %}Aucune description.{% endif %}</p>
-</div>
+    <main class="detail-main">
+        <!-- ─── Hero Header ──────────────────────────────────────────── -->
+        <div class="cv-hero">
+            <div class="cv-hero-inner">
+                <div class="cv-hero-breadcrumb">
+                    <a href="{% url 'cv:liste_cv' %}" class="cv-hero-back">
+                        <i class="fa-solid fa-arrow-left-long"></i> Mes CV
+                    </a>
+                    <span class="cv-hero-bc-sep">/</span>
+                    <span class="cv-hero-bc-current">{{ cv.titre|default:"CV sans titre" }}</span>
+                </div>
 
-{% if sections %}
-    {% for section in sections %}
-        <div class="card" style="margin-top: 1rem;">
-            <h3 style="color: #667eea; margin-bottom: 1rem;">{{ section.titre }}</h3>
-            {% if section.elements.all %}
-                <ul style="list-style: none;">
-                    {% for element in section.elements.all %}
-                        <li style="padding: 0.5rem 0; border-bottom: 1px solid #eee;">
-                            <strong>{{ element.titre }}</strong>
-                            {% if element.sous_titre %} - {{ element.sous_titre }}{% endif %}
-                            {% if element.date_debut %}
-                                <span style="color: #999; font-size: 0.9rem;">
-                                    ({{ element.date_debut|date:"m/Y" }}{% if element.date_fin %} - {{ element.date_fin|date:"m/Y" }}{% elif element.est_en_cours %} - Présent{% endif %})
-                                </span>
+                <div class="cv-hero-main">
+                    <div class="cv-hero-left">
+                        <div class="cv-hero-avatar">
+                            {% if cv.photo %}
+                            <img src="{{ cv.photo.url }}" alt="Photo {{ cv.prenom }}">
+                            {% else %}
+                            <div class="cv-hero-avatar-placeholder">
+                                {{ cv.prenom|slice:":1"|upper|default:"C" }}{{ cv.nom|slice:":1"|upper|default:"V" }}
+                            </div>
                             {% endif %}
-                        </li>
-                    {% endfor %}
-                </ul>
-            {% else %}
-                <p style="color: #999;">Aucun élément dans cette section.</p>
-            {% endif %}
-        </div>
-    {% endfor %}
-{% else %}
-    <div class="card" style="text-align: center; padding: 2rem;">
-        <p>Ce CV ne contient pas encore de sections.</p>
-    </div>
-{% endif %}
+                        </div>
+                        <div>
+                            <h1 class="cv-hero-title">{{ cv.titre|default:"CV sans titre" }}</h1>
+                            {% if cv.poste_recherche %}
+                            <p class="cv-hero-poste"><i class="fa-solid fa-briefcase" style="margin-right: 6px; opacity: 0.6;"></i>{{ cv.poste_recherche }}</p>
+                            {% endif %}
+                            <div class="cv-hero-tags">
+                                {% if cv.statut == 'publie' %}
+                                <span class="hero-pill pill-success"><i class="fa-solid fa-circle-check"></i> Publié</span>
+                                {% elif cv.statut == 'brouillon' %}
+                                <span class="hero-pill pill-amber"><i class="fa-solid fa-pen"></i> Brouillon</span>
+                                {% else %}
+                                <span class="hero-pill"><i class="fa-solid fa-archive"></i> Archivé</span>
+                                {% endif %}
+                                <span class="hero-pill">
+                                    <i class="fa-regular fa-clock"></i> {{ cv.date_modification|date:"d/m/Y H:i" }}
+                                </span>
+                                {% if cv.prenom and cv.nom %}
+                                <span class="hero-pill">
+                                    <i class="fa-regular fa-user"></i> {{ cv.prenom }} {{ cv.nom }}
+                                </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
 
-<div style="margin-top: 2rem; text-align: center;">
-    <a href="{% url 'cv:liste_cv' %}" class="btn btn-secondary">← Retour à mes CV</a>
+                    <div class="cv-hero-actions">
+                        <a href="{% url 'cv:editeur' cv.pk %}" class="hero-action-btn btn-white" title="Ouvrir dans l'éditeur visuel">
+                            <i class="fa-solid fa-pen-ruler"></i> Éditeur
+                        </a>
+                        <a href="{% url 'cv:preview_cv' cv.pk %}" target="_blank" class="hero-action-btn btn-glass" title="Aperçu plein écran">
+                            <i class="fa-solid fa-eye"></i> Aperçu
+                        </a>
+                        <a href="{% url 'export_pdf:exporter_pdf' cv.pk %}" class="hero-action-btn btn-green" title="Exporter en PDF">
+                            <i class="fa-solid fa-file-pdf"></i> PDF
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="detail-body">
+            <!-- ─── Quick Stats ──────────────────────────────────────────── -->
+            <div class="quick-stats">
+                <div class="qs-card">
+                    <div class="qs-icon indigo"><i class="fa-solid fa-layer-group"></i></div>
+                    <div class="qs-text">
+                        <span class="qs-value">{{ sections.count|default:"0" }}</span>
+                        <span class="qs-label">Section{{ sections.count|pluralize }}</span>
+                    </div>
+                </div>
+                <div class="qs-card">
+                    <div class="qs-icon green"><i class="fa-solid fa-code"></i></div>
+                    <div class="qs-text">
+                        <span class="qs-value">{{ competences.count|default:"0" }}</span>
+                        <span class="qs-label">Compétence{{ competences.count|pluralize }}</span>
+                    </div>
+                </div>
+                <div class="qs-card">
+                    <div class="qs-icon amber"><i class="fa-solid fa-eye"></i></div>
+                    <div class="qs-text">
+                        <span class="qs-value">{{ cv.nombre_vues }}</span>
+                        <span class="qs-label">Vue{{ cv.nombre_vues|pluralize }}</span>
+                    </div>
+                </div>
+                <div class="qs-card">
+                    <div class="qs-icon sky"><i class="fa-solid fa-download"></i></div>
+                    <div class="qs-text">
+                        <span class="qs-value">{{ cv.nombre_telechargements }}</span>
+                        <span class="qs-label">Téléchargement{{ cv.nombre_telechargements|pluralize }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ─── Description / Résumé ─────────────────────────────────── -->
+            <div class="desc-card">
+                <div class="desc-card-header">
+                    <div class="desc-card-icon"><i class="fa-solid fa-align-left"></i></div>
+                    <h2 class="desc-card-title">Profil Professionnel</h2>
+                </div>
+                <div class="desc-card-body">
+                    {% if cv.description %}
+                        {{ cv.description|linebreaks }}
+                    {% else %}
+                        <p class="desc-empty">Aucune description professionnelle ajoutée pour le moment. Ouvrez l'éditeur pour rédiger votre profil.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- ─── Contact & Informations Personnelles ──────────────────── -->
+            <div class="contact-grid">
+                <div class="info-card">
+                    <div class="info-card-header">
+                        <i class="fa-solid fa-address-card" style="color: var(--primary);"></i>
+                        <h3 class="info-card-title">Coordonnées</h3>
+                    </div>
+                    <div class="info-card-body">
+                        <div class="info-row">
+                            <span class="info-label">Email</span>
+                            <span class="info-value">{% if cv.email %}<a href="mailto:{{ cv.email }}">{{ cv.email }}</a>{% else %}<span class="info-empty">—</span>{% endif %}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Téléphone</span>
+                            <span class="info-value">{{ cv.telephone|default:'<span class="info-empty">—</span>' }}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Adresse</span>
+                            <span class="info-value">{{ cv.adresse|default:'<span class="info-empty">—</span>' }}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Ville</span>
+                            <span class="info-value">{% if cv.ville %}{{ cv.ville }}{% if cv.code_postal %} ({{ cv.code_postal }}){% endif %}{% else %}<span class="info-empty">—</span>{% endif %}</span>
+                        </div>
+                        {% if cv.linkedin %}
+                        <div class="info-row">
+                            <span class="info-label">LinkedIn</span>
+                            <span class="info-value"><a href="{{ cv.linkedin }}" target="_blank"><i class="fa-brands fa-linkedin"></i> Profil</a></span>
+                        </div>
+                        {% endif %}
+                        {% if cv.site_web %}
+                        <div class="info-row">
+                            <span class="info-label">Site Web</span>
+                            <span class="info-value"><a href="{{ cv.site_web }}" target="_blank"><i class="fa-solid fa-globe"></i> Portfolio</a></span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="info-card">
+                    <div class="info-card-header">
+                        <i class="fa-solid fa-user" style="color: var(--primary);"></i>
+                        <h3 class="info-card-title">Informations Personnelles</h3>
+                    </div>
+                    <div class="info-card-body">
+                        <div class="info-row">
+                            <span class="info-label">Date de naissance</span>
+                            <span class="info-value">{{ cv.date_naissance|date:"d/m/Y"|default:'<span class="info-empty">—</span>' }}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Lieu de naissance</span>
+                            <span class="info-value">{{ cv.lieu_naissance|default:'<span class="info-empty">—</span>' }}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Nationalité</span>
+                            <span class="info-value">{{ cv.nationalite|default:'<span class="info-empty">—</span>' }}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">État civil</span>
+                            <span class="info-value">{{ cv.get_etat_civil_display|default:'<span class="info-empty">—</span>' }}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Permis</span>
+                            <span class="info-value">{{ cv.permis|default:'<span class="info-empty">—</span>' }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ─── Sections du CV ───────────────────────────────────────── -->
+            {% if sections %}
+            <div class="sections-grid">
+                {% for section in sections %}
+                <div class="section-card">
+                    <div class="section-card-header">
+                        <h3 class="section-card-title">
+                            {% if 'expérience' in section.titre|lower or 'experience' in section.titre|lower %}
+                                <i class="fa-solid fa-briefcase"></i>
+                            {% elif 'éducation' in section.titre|lower or 'formation' in section.titre|lower or 'diplôme' in section.titre|lower %}
+                                <i class="fa-solid fa-graduation-cap"></i>
+                            {% else %}
+                                <i class="fa-solid fa-list"></i>
+                            {% endif %}
+                            {{ section.titre }}
+                        </h3>
+                        <span class="section-count">{{ section.elements.count }} élément{{ section.elements.count|pluralize }}</span>
+                    </div>
+                    <div class="section-items">
+                        {% for element in section.elements.all %}
+                        <div class="section-item">
+                            <div class="si-info">
+                                <span class="si-title">{{ element.titre }}</span>
+                                {% if element.sous_titre %}
+                                <span class="si-subtitle">{{ element.sous_titre }}</span>
+                                {% endif %}
+                            </div>
+                            {% if element.date_debut %}
+                            <span class="si-date">
+                                <i class="fa-regular fa-calendar"></i>
+                                {{ element.date_debut|date:"m/Y" }}
+                                {% if element.date_fin %} — {{ element.date_fin|date:"m/Y" }}
+                                {% elif element.est_en_cours %} — Présent
+                                {% endif %}
+                            </span>
+                            {% endif %}
+                        </div>
+                        {% empty %}
+                        <div class="section-empty">Aucun élément dans cette section</div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="full-empty">
+                <div class="full-empty-icon"><i class="fa-solid fa-puzzle-piece"></i></div>
+                <h3>Ce CV ne contient pas encore de sections</h3>
+                <p>Ouvrez l'éditeur visuel pour ajouter vos expériences, formations, compétences et plus encore.</p>
+                <a href="{% url 'cv:editeur' cv.pk %}" class="full-empty-btn">
+                    <i class="fa-solid fa-pen-ruler"></i> Ouvrir l'éditeur
+                </a>
+            </div>
+            {% endif %}
+
+            <!-- ─── Compétences, Langues, Hobbies ────────────────────────── -->
+            <div class="contact-grid">
+                {% if competences %}
+                <div class="info-card">
+                    <div class="info-card-header">
+                        <i class="fa-solid fa-code" style="color: var(--success);"></i>
+                        <h3 class="info-card-title">Compétences</h3>
+                    </div>
+                    <div class="pills-wrap">
+                        {% for comp in competences %}
+                        <span class="skill-pill">
+                            {{ comp.nom }}
+                            {% if comp.niveau %}
+                            <span class="skill-level">{{ comp.get_niveau_display|default:comp.niveau }}</span>
+                            {% endif %}
+                        </span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if langues %}
+                <div class="info-card">
+                    <div class="info-card-header">
+                        <i class="fa-solid fa-globe" style="color: #0EA5E9;"></i>
+                        <h3 class="info-card-title">Langues</h3>
+                    </div>
+                    <div class="pills-wrap">
+                        {% for langue in langues %}
+                        <span class="skill-pill">
+                            {{ langue.nom }}
+                            {% if langue.niveau %}
+                            <span class="skill-level">{{ langue.get_niveau_display|default:langue.niveau }}</span>
+                            {% endif %}
+                        </span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if hobbies %}
+                <div class="info-card" {% if not competences and not langues %}style="grid-column: span 2;"{% endif %}>
+                    <div class="info-card-header">
+                        <i class="fa-solid fa-heart" style="color: var(--rose);"></i>
+                        <h3 class="info-card-title">Centres d'intérêt</h3>
+                    </div>
+                    <div class="pills-wrap">
+                        {% for hobby in hobbies %}
+                        <span class="skill-pill">{{ hobby.nom }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </main>
 </div>
 {% endblock %}

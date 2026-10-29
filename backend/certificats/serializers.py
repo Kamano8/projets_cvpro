@@ -15,7 +15,10 @@ class DiplomeTemplateSerializer(serializers.ModelSerializer):
             'id', 'formation', 'mode', 'nom_modele_html',
             'titre_principal', 'texte_intro', 'texte_felicitations',
             'mention_formateur', 'mention_bas_de_page',
-            'afficher_duree', 'afficher_note', 'afficher_qrcode',
+            'afficher_duree', 'afficher_dates_session', 'afficher_cachet',
+            'afficher_logo', 'afficher_numero_certificat',
+            'afficher_note', 'afficher_mention', 'afficher_date_naissance',
+            'afficher_programme', 'afficher_qrcode',
             'sujet_email', 'corps_email',
             'couleur_principale', 'couleur_secondaire', 'couleur_entete',
             'couleur_fond', 'police', 'taille_police', 'espacement_ligne', 'marges',
@@ -30,9 +33,12 @@ class DiplomeSerializer(serializers.ModelSerializer):
         fields = [
             'id', 'formation', 'etudiant_prenom', 'etudiant_nom', 'etudiant_email',
             'donnees', 'fichier_pdf', 'email_envoye', 'email_erreur',
-            'numero_serie', 'qr_code', 'date_generation',
+            'numero_serie', 'uuid_certificat', 'numero_certificat', 'qr_code', 'date_generation',
         ]
-        read_only_fields = ['id', 'fichier_pdf', 'email_envoye', 'email_erreur', 'numero_serie', 'qr_code', 'date_generation']
+        read_only_fields = [
+            'id', 'fichier_pdf', 'email_envoye', 'email_erreur',
+            'numero_serie', 'uuid_certificat', 'numero_certificat', 'qr_code', 'date_generation',
+        ]
 
 
 class FormationListSerializer(serializers.ModelSerializer):
@@ -41,7 +47,7 @@ class FormationListSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Formation
-        fields = ['id', 'nom', 'date_session', 'date_creation', 'date_modification', 'nb_diplomes']
+        fields = ['id', 'nom', 'organisme', 'date_session', 'date_creation', 'date_modification', 'nb_diplomes']
         read_only_fields = ['id', 'date_creation', 'date_modification', 'nb_diplomes']
 
     def get_nb_diplomes(self, obj):
@@ -56,7 +62,8 @@ class FormationDetailSerializer(serializers.ModelSerializer):
     class Meta:
         model = Formation
         fields = [
-            'id', 'formateur', 'nom', 'date_session',
+            'id', 'formateur', 'nom', 'organisme', 'date_session',
+            'date_delivrance', 'duree', 'date_debut', 'date_fin', 'programme',
             'date_creation', 'date_modification',
             'template_diplome', 'diplomes',
         ]

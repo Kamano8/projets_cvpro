@@ -1,24 +1,358 @@
 {% extends 'base.html' %}
 
-{% block titre %}{{ titre }}{% endblock %}
+{% block titre %}Supprimer le CV — ValoraPro{% endblock %}
+
+{% block extra_css %}
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    .dashboard {
+        display: flex;
+        min-height: 100vh;
+        background: #F8FAFC;
+    }
+    
+    .main-content {
+        flex: 1;
+        min-width: 0;
+        padding: 3rem 2rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .delete-card {
+        background: #ffffff;
+        border-radius: 24px;
+        border: 1px solid #E2E8F0;
+        box-shadow: 0 20px 45px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(0, 0, 0, 0.04);
+        max-width: 540px;
+        width: 100%;
+        padding: 2.5rem 2.2rem;
+        text-align: center;
+        animation: popDeleteModal 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        position: relative;
+        overflow: hidden;
+    }
+
+    /* Liseré supérieur d'alerte */
+    .delete-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 5px;
+        background: linear-gradient(90deg, #EF4444 0%, #F59E0B 100%);
+    }
+
+    /* Icône de danger avec halo doux */
+    .danger-icon-wrapper {
+        width: 68px;
+        height: 68px;
+        border-radius: 20px;
+        background: rgba(239, 68, 68, 0.1);
+        border: 1px solid rgba(239, 68, 68, 0.25);
+        color: #EF4444;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 8px 24px rgba(239, 68, 68, 0.18);
+        animation: pulseDanger 2s infinite ease-in-out;
+    }
+
+    .delete-title {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: #0F172A;
+        letter-spacing: -0.02em;
+        margin-bottom: 0.65rem;
+    }
+
+    .delete-subtitle {
+        font-size: 0.92rem;
+        color: #64748B;
+        line-height: 1.55;
+        margin-bottom: 1.75rem;
+    }
+
+    /* Bloc résumé du CV à supprimer */
+    .cv-summary-box {
+        background: #F8FAFC;
+        border: 1px solid #E2E8F0;
+        border-radius: 16px;
+        padding: 1.25rem 1.4rem;
+        text-align: left;
+        margin-bottom: 1.75rem;
+        display: flex;
+        align-items: center;
+        gap: 1.1rem;
+    }
+
+    .cv-summary-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+    }
+
+    .cv-summary-details {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .cv-summary-title {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: #0F172A;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        margin-bottom: 0.25rem;
+    }
+
+    .cv-summary-meta {
+        font-size: 0.8rem;
+        color: #64748B;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .cv-summary-badge {
+        background: rgba(79, 70, 229, 0.1);
+        color: #4F46E5;
+        font-size: 0.72rem;
+        font-weight: 700;
+        padding: 2px 7px;
+        border-radius: 5px;
+        text-transform: capitalize;
+    }
+
+    /* ─── BOUTON TÉLÉCHARGER UNE COPIE (SAUVEGARDE) ───────────────── */
+    .backup-download-box {
+        background: rgba(79, 70, 229, 0.05);
+        border: 1px dashed rgba(79, 70, 229, 0.35);
+        border-radius: 14px;
+        padding: 1rem 1.25rem;
+        margin-bottom: 1.85rem;
+        text-align: left;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+    }
+
+    .backup-text {
+        flex: 1;
+    }
+    .backup-title {
+        font-size: 0.88rem;
+        font-weight: 700;
+        color: #312E81;
+        margin-bottom: 0.2rem;
+    }
+    .backup-desc {
+        font-size: 0.78rem;
+        color: #6366F1;
+        line-height: 1.35;
+    }
+
+    .btn-download-pdf {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #4F46E5;
+        color: #ffffff;
+        text-decoration: none;
+        padding: 0.65rem 1rem;
+        border-radius: 10px;
+        font-size: 0.84rem;
+        font-weight: 700;
+        box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
+        transition: all 0.2s ease;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+    .btn-download-pdf:hover {
+        background: #4338CA;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 18px rgba(79, 70, 229, 0.45);
+        color: #ffffff;
+    }
+
+    /* ─── BOUTONS D'ACTION ───────────────────────────────────────── */
+    .delete-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .btn-confirm-delete {
+        width: 100%;
+        background: #EF4444;
+        color: #ffffff;
+        border: none;
+        padding: 0.88rem 1.25rem;
+        border-radius: 12px;
+        font-size: 0.95rem;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        box-shadow: 0 4px 16px rgba(239, 68, 68, 0.35);
+        transition: all 0.2s ease;
+        font-family: inherit;
+    }
+    .btn-confirm-delete:hover {
+        background: #DC2626;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(239, 68, 68, 0.45);
+    }
+    .btn-confirm-delete:active {
+        transform: translateY(0);
+    }
+
+    .btn-cancel-link {
+        width: 100%;
+        background: #F1F5F9;
+        color: #475569;
+        border: 1px solid #E2E8F0;
+        padding: 0.8rem 1.25rem;
+        border-radius: 12px;
+        font-size: 0.92rem;
+        font-weight: 600;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        transition: all 0.18s ease;
+    }
+    .btn-cancel-link:hover {
+        background: #E2E8F0;
+        color: #0F172A;
+    }
+
+    @keyframes popDeleteModal {
+        from { transform: scale(0.94) translateY(12px); opacity: 0; }
+        to   { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    @keyframes pulseDanger {
+        0%, 100% { transform: scale(1); }
+        50%      { transform: scale(1.06); }
+    }
+
+    @media (max-width: 768px) {
+        .main-content {
+            padding: 1.5rem 1rem 6rem;
+        }
+        .delete-card {
+            padding: 1.75rem 1.25rem;
+            border-radius: 20px;
+        }
+        .delete-title {
+            font-size: 1.3rem;
+        }
+        .backup-download-box {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.85rem;
+        }
+        .btn-download-pdf {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}
 
 {% block contenu %}
-<div class="page-header" style="text-align: center;">
-    <h1>{{ titre }}</h1>
-    <p style="color: #dc3545; font-weight: bold;">Cette action est irréversible !</p>
-</div>
+<div class="dashboard">
+    <!-- Sidebar unifiée (Desktop & Mobile Drawer) -->
+    {% include 'partials/sidebar.html' %}
 
-<div class="card" style="max-width: 500px; margin: 0 auto; text-align: center;">
-    <p style="margin-bottom: 2rem; font-size: 1.1rem;">
-        Êtes-vous sûr de vouloir supprimer le CV <strong>"{{ cv.titre }}"</strong> ?
-    </p>
-    
-    <form method="post">
-        {% csrf_token %}
-        <div style="display: flex; gap: 1rem; justify-content: center;">
-            <button type="submit" class="btn btn-danger">Oui, supprimer</button>
-            <a href="{% url 'cv:liste_cv' %}" class="btn btn-secondary">Non, annuler</a>
+    <main class="main-content">
+        <div class="delete-card">
+            <!-- Icône d'avertissement -->
+            <div class="danger-icon-wrapper">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                    <line x1="12" y1="9" x2="12" y2="13"></line>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                </svg>
+            </div>
+
+            <!-- Titres & explications -->
+            <h1 class="delete-title">Supprimer ce CV ?</h1>
+            <p class="delete-subtitle">
+                Attention : cette action est définitive. Vous ne pourrez plus récupérer les données, la mise en page ni les sections de ce document.
+            </p>
+
+            <!-- Résumé du CV ciblé -->
+            <div class="cv-summary-box">
+                <div class="cv-summary-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                    </svg>
+                </div>
+                <div class="cv-summary-details">
+                    <div class="cv-summary-title">{{ cv.titre|default:"CV sans titre" }}</div>
+                    <div class="cv-summary-meta">
+                        <span class="cv-summary-badge">{{ cv.modele|default:"Classique" }}</span>
+                        <span>•</span>
+                        <span>Modifié le {{ cv.date_modification|date:"d/m/Y à H:i" }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 📥 BOUTON TÉLÉCHARGER UNE COPIE AVANT SUPPRESSION -->
+            <div class="backup-download-box">
+                <div class="backup-text">
+                    <div class="backup-title">Conserver une copie ?</div>
+                    <div class="backup-desc">Téléchargez ce CV au format PDF pour garder une archive sur votre appareil.</div>
+                </div>
+                <a href="{% url 'export_pdf:exporter_pdf' cv.pk %}" class="btn-download-pdf" target="_blank" title="Télécharger le CV en PDF">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    <span>Télécharger PDF</span>
+                </a>
+            </div>
+
+            <!-- Formulaire de confirmation -->
+            <form method="post" action="{% url 'cv:supprimer_cv' cv.pk %}">
+                {% csrf_token %}
+                <div class="delete-actions">
+                    <button type="submit" class="btn-confirm-delete">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="3 6 5 6 21 6"></polyline>
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                        </svg>
+                        <span>Oui, supprimer définitivement</span>
+                    </button>
+                    <a href="{% url 'cv:liste_cv' %}" class="btn-cancel-link">
+                        <span>Annuler et conserver</span>
+                    </a>
+                </div>
+            </form>
         </div>
-    </form>
+    </main>
 </div>
 {% endblock %}

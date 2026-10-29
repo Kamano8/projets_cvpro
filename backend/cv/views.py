@@ -2,6 +2,7 @@ from django.conf import settings
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.db import transaction
 from django.http import JsonResponse
 from django.views.decorators.http import require_POST
 
@@ -25,21 +26,40 @@ def accueil(request):
 def tableau_de_bord(request):
     """
     Vue globale du tableau de bord affichant les statistiques de l'utilisateur
-    (CVs créés, Formations créées, Certificats générés).
+    (CVs créés, Formations créées, Certificats générés, Vues, Téléchargements).
     """
-    nb_cvs = CV.objects.filter(utilisateur=request.user).count()
+    from django.db.models import Sum
+
+    user_cvs = CV.objects.filter(utilisateur=request.user)
+    nb_cvs = user_cvs.count()
     nb_formations = Formation.objects.filter(formateur=request.user).count()
-    nb_diplomes = Diplome.objects.filter(formation__formateur=request.user).count()
     
-    cvs_recents = CV.objects.filter(utilisateur=request.user).order_by('-date_modification')[:5]
-    formations_recentes = Formation.objects.filter(formateur=request.user).order_by('-date_creation')[:5]
-    diplomes_recents = Diplome.objects.filter(formation__formateur=request.user).order_by('-date_generation')[:5]
+    user_diplomes = Diplome.objects.filter(formation__formateur=request.user)
+    nb_diplomes = user_diplomes.count()
+    nb_diplomes_envoyes = user_diplomes.filter(email_envoye=True).count()
+    
+    nb_cvs_publies = user_cvs.filter(statut='publie').count()
+    
+    cv_agregats = user_cvs.aggregate(
+        total_telechargements=Sum('nombre_telechargements'),
+        total_vues=Sum('nombre_vues')
+    )
+    nb_telechargements = cv_agregats['total_telechargements'] or 0
+    nb_vues = cv_agregats['total_vues'] or 0
+
+    cvs_recents = user_cvs.select_related('template').order_by('-date_modification')[:3]
+    formations_recentes = Formation.objects.filter(formateur=request.user).order_by('-date_creation')[:3]
+    diplomes_recents = user_diplomes.select_related('formation').order_by('-date_generation')[:3]
 
     context = {
         'titre': 'Tableau de bord',
         'nb_cvs': nb_cvs,
+        'nb_cvs_publies': nb_cvs_publies,
+        'nb_telechargements': nb_telechargements,
+        'nb_vues': nb_vues,
         'nb_formations': nb_formations,
         'nb_diplomes': nb_diplomes,
+        'nb_diplomes_envoyes': nb_diplomes_envoyes,
         'cvs_recents': cvs_recents,
         'formations_recentes': formations_recentes,
         'diplomes_recents': diplomes_recents,
@@ -81,36 +101,38 @@ def detail_cv(request, pk):
 
 @login_required
 def creer_cv(request):
-    try:
-        template = TemplateCV.objects.get(slug='classique')
-    except TemplateCV.DoesNotExist:
-        template = None
+    """
+    Crée un nouveau CV avec ses sections par défaut de façon atomique :
+    si une section échoue, le CV n'est pas créé non plus.
+    """
+    template = TemplateCV.objects.filter(slug='classique', est_actif=True).first()
+    if template is None:
+        # Dernier recours : prend le premier template actif disponible
+        template = TemplateCV.objects.filter(est_actif=True).first()
 
-    cv = CV.objects.create(
-        utilisateur=request.user,
-        titre='CV sans titre',
-        template=template,
-        prenom=request.user.first_name or '',
-        nom=request.user.last_name or '',
-        email=request.user.email or '',
-    )
-
-    sections_defaut = [
-        ('experience', 'Experiences professionnelles'),
-        ('formation', 'Formation'),
-        ('competence', 'Competences'),
-        ('langue', 'Langues'),
-        ('interet', 'Centres d\'interet'),
-    ]
-    for i, (type_sec, titre_sec) in enumerate(sections_defaut):
-        Section.objects.create(
-            cv=cv,
-            type_section=type_sec,
-            titre=titre_sec,
-            ordre=i,
+    with transaction.atomic():
+        cv = CV.objects.create(
+            utilisateur=request.user,
+            titre='CV sans titre',
+            template=template,
+            prenom=request.user.first_name or '',
+            nom=request.user.last_name or '',
+            email=request.user.email or '',
         )
 
-    messages.success(request, 'Nouveau CV cree !')
+        sections_defaut = [
+            ('experience', 'Expériences professionnelles'),
+            ('formation', 'Formation'),
+            ('competence', 'Compétences'),
+            ('langue', 'Langues'),
+            ('interet', "Centres d'intérêt"),
+        ]
+        Section.objects.bulk_create([
+            Section(cv=cv, type_section=type_sec, titre=titre_sec, ordre=i)
+            for i, (type_sec, titre_sec) in enumerate(sections_defaut)
+        ])
+
+    messages.success(request, 'Nouveau CV créé avec succès !')
     return redirect('cv:editeur', pk=cv.pk)
 
 
@@ -186,30 +208,7 @@ def editeur_cv(request, pk):
 @login_required
 def modifier_cv(request, pk):
     cv = get_object_or_404(CV, pk=pk, utilisateur=request.user)
-
-    if request.method == 'POST':
-        cv.titre = request.POST.get('titre', cv.titre)
-        cv.poste_recherche = request.POST.get('poste_recherche', cv.poste_recherche)
-        cv.description = request.POST.get('description', cv.description)
-        cv.prenom = request.POST.get('prenom', cv.prenom)
-        cv.nom = request.POST.get('nom', cv.nom)
-        cv.email = request.POST.get('email', cv.email)
-        cv.telephone = request.POST.get('telephone', cv.telephone)
-        cv.adresse = request.POST.get('adresse', cv.adresse)
-        cv.ville = request.POST.get('ville', cv.ville)
-        cv.code_postal = request.POST.get('code_postal', cv.code_postal)
-        cv.pays = request.POST.get('pays', cv.pays)
-        cv.linkedin = request.POST.get('linkedin', cv.linkedin)
-        cv.site_web = request.POST.get('site_web', cv.site_web)
-        cv.save()
-        messages.success(request, 'Le CV a ete mis a jour avec succes !')
-        return redirect('cv:detail_cv', pk=cv.pk)
-
-    context = {
-        'cv': cv,
-        'titre': 'Modifier : ' + cv.titre,
-    }
-    return render(request, 'cv/modifier_cv.html', context)
+    return redirect('cv:editeur', pk=cv.pk)
 
 
 @login_required
@@ -234,6 +233,10 @@ def supprimer_cv(request, pk):
 @login_required
 @require_POST
 def api_mettre_a_jour_cv(request, pk):
+    """
+    Mise à jour partielle du CV via AJAX depuis l'éditeur.
+    Seuls les champs présents dans la requête POST sont mis à jour (update_fields).
+    """
     cv = get_object_or_404(CV, pk=pk, utilisateur=request.user)
 
     champs_autorises = [
@@ -244,10 +247,11 @@ def api_mettre_a_jour_cv(request, pk):
         'linkedin', 'site_web',
         'couleur_principale', 'couleur_secondaire', 'couleur_entete', 'police',
         'taille_police', 'espacement_ligne', 'espacement_paragraphes',
-        'espacement_sections', 'marges',
+        'espacement_sections', 'marges', 'forme_photo',
         'statut', 'est_public', 'langue',
     ]
 
+    champs_modifies = []
     for champ in champs_autorises:
         if champ in request.POST:
             valeur = request.POST[champ]
@@ -264,21 +268,22 @@ def api_mettre_a_jour_cv(request, pk):
             elif champ == 'est_public':
                 valeur = valeur == 'true'
             elif champ == 'date_naissance':
-                # BUG 6 FIX : parser la date correctement au lieu de garder la string brute
                 if not valeur:
                     valeur = None
                 else:
-                    from datetime import date as date_type
+                    from datetime import datetime
                     try:
-                        from datetime import datetime
                         valeur = datetime.strptime(valeur, '%Y-%m-%d').date()
                     except ValueError:
-                        # Date invalide : on ignore ce champ
                         continue
 
             setattr(cv, champ, valeur)
+            champs_modifies.append(champ)
 
-    cv.save()
+    if champs_modifies:
+        # N'écrire en BDD que les champs réellement modifiés
+        cv.save(update_fields=champs_modifies)
+
     return JsonResponse({'success': True})
 
 
@@ -348,36 +353,75 @@ def api_supprimer_photo(request, pk):
 
 # ========== API ELEMENTS DE SECTION ==========
 
+def _parser_date_element(date_str):
+    """Parse une date de manière tolérante (supporte YYYY-MM-DD, YYYY-MM, DD/MM/YYYY)."""
+    if not date_str:
+        return None
+    from datetime import datetime
+    for fmt in ('%Y-%m-%d', '%Y-%m', '%d/%m/%Y', '%m/%Y', '%Y'):
+        try:
+            return datetime.strptime(date_str, fmt).date()
+        except ValueError:
+            continue
+    return None
+
+
 @login_required
 @require_POST
 def api_ajouter_element(request, section_id):
     section = get_object_or_404(Section, pk=section_id, cv__utilisateur=request.user)
 
-    element = ElementSection.objects.create(
-        section=section,
-        titre=request.POST.get('titre', 'Nouvel element'),
-        sous_titre=request.POST.get('sous_titre', ''),
-        description=request.POST.get('description', ''),
-        date_debut=request.POST.get('date_debut') or None,
-        date_fin=request.POST.get('date_fin') or None,
-        est_en_cours=request.POST.get('est_en_cours') == 'true',
-        lieu=request.POST.get('lieu', ''),
-        niveau=request.POST.get('niveau', ''),
-        pourcentage=request.POST.get('pourcentage') or None,
-        ordre=section.elements.count(),
-    )
+    titre = request.POST.get('titre', '').strip() or 'Nouvel élément'
+    date_deb = _parser_date_element(request.POST.get('date_debut'))
+    est_en_cours = request.POST.get('est_en_cours') == 'true'
+    date_fin = None if est_en_cours else _parser_date_element(request.POST.get('date_fin'))
 
-    return JsonResponse({
-        'success': True,
-        'element_id': element.pk,
-        'titre': element.titre,
-    })
+    try:
+        element = ElementSection.objects.create(
+            section=section,
+            titre=titre,
+            sous_titre=request.POST.get('sous_titre', '').strip(),
+            description=request.POST.get('description', '').strip(),
+            date_debut=date_deb,
+            date_fin=date_fin,
+            mois_debut=date_deb.month if date_deb else None,
+            annee_debut=date_deb.year if date_deb else None,
+            mois_fin=date_fin.month if date_fin else None,
+            annee_fin=date_fin.year if date_fin else None,
+            est_en_cours=est_en_cours,
+            lieu=request.POST.get('lieu', '').strip(),
+            niveau=request.POST.get('niveau', '').strip(),
+            pourcentage=request.POST.get('pourcentage') or None,
+            ordre=section.elements.count(),
+        )
+
+        return JsonResponse({
+            'success': True,
+            'element_id': element.pk,
+            'titre': element.titre,
+        })
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': f"Erreur d'enregistrement : {str(e)}"}, status=400)
 
 
 @login_required
 def api_get_element(request, element_id):
     """GET — retourne les données d'un élément pour pré-remplir la modale."""
     element = get_object_or_404(ElementSection, pk=element_id, section__cv__utilisateur=request.user)
+    
+    # Formater en YYYY-MM-DD pour les <input type="date">
+    date_deb_str = ''
+    if element.date_debut:
+        date_deb_str = element.date_debut.strftime('%Y-%m-%d')
+    elif element.annee_debut:
+        date_deb_str = f"{element.annee_debut:04d}-{element.mois_debut or 1:02d}-01"
+
+    date_fin_str = ''
+    if element.date_fin:
+        date_fin_str = element.date_fin.strftime('%Y-%m-%d')
+    elif element.annee_fin:
+        date_fin_str = f"{element.annee_fin:04d}-{element.mois_fin or 1:02d}-01"
+
     return JsonResponse({
         'success': True,
         'element': {
@@ -385,8 +429,8 @@ def api_get_element(request, element_id):
             'titre': element.titre,
             'sous_titre': element.sous_titre,
             'description': element.description,
-            'date_debut': element.date_debut.strftime('%Y-%m') if element.date_debut else '',
-            'date_fin': element.date_fin.strftime('%Y-%m') if element.date_fin else '',
+            'date_debut': date_deb_str,
+            'date_fin': date_fin_str,
             'est_en_cours': element.est_en_cours,
             'lieu': element.lieu,
             'niveau': element.niveau,
@@ -403,15 +447,21 @@ def api_modifier_element(request, element_id):
 
     # Mode « formulaire complet » : tous les champs sont envoyés d'un coup
     if 'titre' in request.POST:
-        element.titre = request.POST.get('titre', element.titre)
-        element.sous_titre = request.POST.get('sous_titre', element.sous_titre)
-        element.description = request.POST.get('description', element.description)
-        element.lieu = request.POST.get('lieu', element.lieu)
+        element.titre = request.POST.get('titre', element.titre).strip()
+        element.sous_titre = request.POST.get('sous_titre', element.sous_titre).strip()
+        element.description = request.POST.get('description', element.description).strip()
+        element.lieu = request.POST.get('lieu', element.lieu).strip()
         element.est_en_cours = request.POST.get('est_en_cours') == 'true'
-        date_debut = request.POST.get('date_debut')
-        date_fin = request.POST.get('date_fin')
-        element.date_debut = date_debut if date_debut else None
-        element.date_fin = date_fin if date_fin and not element.est_en_cours else None
+        date_deb = _parser_date_element(request.POST.get('date_debut'))
+        date_fin = None if element.est_en_cours else _parser_date_element(request.POST.get('date_fin'))
+        
+        element.date_debut = date_deb
+        element.date_fin = date_fin
+        element.mois_debut = date_deb.month if date_deb else None
+        element.annee_debut = date_deb.year if date_deb else None
+        element.mois_fin = date_fin.month if date_fin else None
+        element.annee_fin = date_fin.year if date_fin else None
+        
         element.save()
         return JsonResponse({'success': True})
 
@@ -653,6 +703,7 @@ def preview_cv(request, pk):
         'competences': competences,
         'langues': langues,
         'hobbies': hobbies,
+        'social_links': cv.social_links.all(),
         'is_preview': True,
     }
     return render(request, template_path, context)

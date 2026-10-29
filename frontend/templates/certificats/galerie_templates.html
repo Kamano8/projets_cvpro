@@ -5,106 +5,13 @@
 
 {% block extra_css %}
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-<style>
-    body { font-family: 'Inter', sans-serif; background: #F6F7FA; margin: 0; padding: 0; }
-    
-    .top-bar { background: #14213D; color: white; padding: 0 20px; height: 60px; display: flex; align-items: center; justify-content: space-between; }
-    .top-bar a { color: white; text-decoration: none; display: flex; align-items: center; gap: 8px; }
-    
-    .gallery-container { max-width: 1200px; margin: 40px auto; padding: 0 20px; }
-    .gallery-header { text-align: center; margin-bottom: 40px; }
-    .gallery-header h1 { font-size: 2rem; color: #111827; margin-bottom: 10px; }
-    .gallery-header p { color: #6B7280; font-size: 1.1rem; }
-    
-    .templates-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-        gap: 30px;
-    }
-    
-    .template-card {
-        background: white;
-        border-radius: 12px;
-        overflow: hidden;
-        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-        transition: all 0.3s ease;
-        border: 2px solid transparent;
-        position: relative;
-    }
-    
-    .template-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-        border-color: #4F46E5;
-    }
-    
-    .card-preview {
-        height: 220px;
-        background: #F3F4F6;
-        position: relative;
-        overflow: hidden;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 10px;
-    }
-    
-    /* Using scale to fit A4 landscape into thumbnail */
-    .preview-iframe {
-        width: 1123px;
-        height: 794px;
-        transform: scale(0.25);
-        transform-origin: top left;
-        pointer-events: none;
-        border: none;
-        background: white;
-        box-shadow: 0 0 10px rgba(0,0,0,0.1);
-    }
-    
-    .card-info { padding: 20px; text-align: center; }
-    .card-info h3 { margin: 0 0 10px 0; color: #1F2937; }
-    .card-info p { color: #6B7280; font-size: 0.9rem; margin-bottom: 20px; }
-    
-    .btn-select {
-        display: inline-block;
-        background: #4F46E5;
-        color: white;
-        text-decoration: none;
-        padding: 10px 20px;
-        border-radius: 6px;
-        font-weight: 600;
-        transition: background 0.2s;
-        width: 100%;
-        box-sizing: border-box;
-    }
-    .btn-select:hover { background: #4338CA; }
-    
-    /* Custom Design Card */
-    .custom-card {
-        border: 2px dashed #9CA3AF;
-        background: transparent;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        height: 100%;
-        min-height: 350px;
-        text-align: center;
-        padding: 20px;
-    }
-    .custom-card:hover {
-        border-color: #4F46E5;
-        background: rgba(79, 70, 229, 0.05);
-    }
-    .custom-card i { font-size: 3rem; color: #4F46E5; margin-bottom: 15px; }
-</style>
+<link rel="stylesheet" href="{% static 'certificats/css/galerie_templates.css' %}">
 {% endblock %}
 
 {% block contenu %}
 <div class="top-bar">
     <a href="{% url 'certificats:details_formation' formation.id %}"><i class="fa-solid fa-arrow-left"></i> Retour à la formation</a>
-    <span style="font-weight: bold;">Configuration - {{ formation.nom }}</span>
-    <div style="width: 100px;"></div>
+    <span style="font-weight: 700; color: var(--text-primary);">Configuration — {{ formation.nom }}</span>
 </div>
 
 <div class="gallery-container">
@@ -125,7 +32,10 @@
             <div class="card-info">
                 <h3>{{ modele.nom }}</h3>
                 <p>{{ modele.description }}</p>
-                <a href="{% url 'certificats:choisir_modele' formation.id modele.id %}" class="btn-select">Sélectionner</a>
+                <form method="post" action="{% url 'certificats:choisir_modele' formation.id modele.id %}" class="select-template-form">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-select">Sélectionner</button>
+                </form>
             </div>
         </div>
         {% endfor %}
@@ -135,7 +45,10 @@
             <i class="fa-solid fa-cloud-arrow-up"></i>
             <h3>Design personnalisé</h3>
             <p>Uploadez votre propre image de fond et positionnez les champs manuellement.</p>
-            <a href="{% url 'certificats:choisir_modele' formation.id 'personnalise' %}" class="btn-select" style="background: white; color: #4F46E5; border: 1px solid #4F46E5;">Importer une image (À venir)</a>
+            <form method="post" action="{% url 'certificats:choisir_modele' formation.id 'personnalise' %}" class="select-template-form">
+                {% csrf_token %}
+                <button type="submit" class="btn-select" style="background: var(--btn-secondary-bg); color: var(--accent); border: 1.5px solid var(--border);">Importer une image (À venir)</button>
+            </form>
         </div>
     </div>
 </div>

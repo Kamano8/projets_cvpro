@@ -1,269 +1,254 @@
 {% extends 'base.html' %}
+{% load static %}
 
-{% block titre %}Certificats & Formations - ValoraPro{% endblock %}
+{% block titre %}Formations & Certificats — ValoraPro{% endblock %}
 
 {% block extra_css %}
-<style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    
-    .dashboard {
-        display: grid;
-        grid-template-columns: 260px 1fr;
-        min-height: 100vh;
-        background: #f5f5f5;
-    }
-    
-    /* ===== SIDEBAR NOIR ===== */
-    .sidebar {
-        background: #1a1a2e;
-        color: white;
-        padding: 1.5rem;
-        display: flex;
-        flex-direction: column;
-    }
-    
-    .sidebar-logo {
-        font-size: 1.3rem;
-        font-weight: 800;
-        color: white;
-        text-decoration: none;
-        margin-bottom: 2rem;
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-    }
-    
-    .logo-icon {
-        width: 32px;
-        height: 32px;
-        background: #4a5568;
-        border-radius: 6px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 0.9rem;
-    }
-    
-    .btn-nouveau {
-        background: transparent;
-        color: white;
-        border: 1px solid rgba(255,255,255,0.3);
-        padding: 0.7rem;
-        border-radius: 6px;
-        cursor: pointer;
-        font-size: 0.9rem;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 0.5rem;
-        margin-bottom: 2rem;
-        transition: all 0.3s;
-        text-decoration: none;
-    }
-    
-    .btn-nouveau:hover {
-        background: rgba(255,255,255,0.1);
-    }
-    
-    .sidebar-nav {
-        display: flex;
-        flex-direction: column;
-        gap: 0.3rem;
-        flex: 1;
-    }
-    
-    .sidebar-nav a {
-        color: rgba(255,255,255,0.7);
-        text-decoration: none;
-        padding: 0.7rem 1rem;
-        border-radius: 6px;
-        font-size: 0.9rem;
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-        transition: all 0.2s;
-    }
-    
-    .sidebar-nav a:hover,
-    .sidebar-nav a.active {
-        background: rgba(255,255,255,0.15);
-        color: white;
-    }
-    
-    .sidebar-nav a.active {
-        background: rgba(255,255,255,0.2);
-    }
-    
-    .sidebar-footer {
-        margin-top: auto;
-        padding-top: 1rem;
-        border-top: 1px solid rgba(255,255,255,0.1);
-    }
-    
-    .sidebar-footer a {
-        color: rgba(255,255,255,0.7);
-        text-decoration: none;
-        padding: 0.7rem 1rem;
-        border-radius: 6px;
-        font-size: 0.9rem;
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-    }
-    
-    /* ===== MAIN CONTENT ===== */
-    .main-content {
-        padding: 2rem;
-    }
-    
-    .main-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 2rem;
-    }
-    
-    .main-header h1 {
-        font-size: 1.8rem;
-        color: #2d3748;
-    }
-    
-    /* ===== GRILLE FORMATIONS ===== */
-    .cv-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-        gap: 1.5rem;
-    }
-    
-    .cv-card {
-        background: white;
-        border-radius: 8px;
-        overflow: hidden;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-        transition: all 0.3s;
-        cursor: pointer;
-        display: flex;
-        flex-direction: column;
-    }
-    
-    .cv-card:hover {
-        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-    }
-    
-    .cv-card-info {
-        padding: 1.5rem;
-        flex: 1;
-    }
-    
-    .cv-card-info h3 {
-        font-size: 1.1rem;
-        color: #2d3748;
-        margin-bottom: 0.5rem;
-    }
-    
-    .cv-card-info p {
-        color: #718096;
-        font-size: 0.9rem;
-        margin-bottom: 1rem;
-    }
-
-    .badge-count {
-        display: inline-block;
-        background: #ebf8ff;
-        color: #3182ce;
-        padding: 0.2rem 0.6rem;
-        border-radius: 12px;
-        font-size: 0.8rem;
-        font-weight: 600;
-    }
-    
-    /* Card nouveau */
-    .cv-card-new {
-        border: 2px dashed #cbd5e0;
-        background: transparent;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        min-height: 200px;
-        color: #3182ce;
-        text-decoration: none;
-        transition: all 0.3s;
-    }
-    
-    .cv-card-new:hover {
-        border-color: #3182ce;
-        background: rgba(49, 130, 206, 0.05);
-    }
-    
-    .cv-card-new .plus {
-        font-size: 3rem;
-        margin-bottom: 0.5rem;
-    }
-    
-    .cv-card-new span {
-        font-size: 0.9rem;
-    }
-    
-    .btn-dupliquer {
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        font-size: 0.75rem;
-        color: #6b7280;
-        text-decoration: none;
-        padding: 4px 8px;
-        border-radius: 4px;
-        border: 1px solid #e5e7eb;
-        background: #f9fafb;
-        cursor: pointer;
-        transition: all 0.2s;
-        margin-top: 8px;
-    }
-    .btn-dupliquer:hover {
-        background: #eef2ff;
-        color: #4f46e5;
-        border-color: #c7d2fe;
-    }
-</style>
+<link rel="stylesheet" href="{% static 'certificats/css/liste_formations.css' %}">
 {% endblock %}
 
 {% block contenu %}
 <div class="dashboard">
     <!-- Sidebar -->
     {% include 'partials/sidebar.html' %}
-    
+
     <!-- Main Content -->
     <main class="main-content">
         <div class="main-header">
-            <h1>Mes Formations (Génération de certificats)</h1>
+            <div class="main-header-title">
+                <h1>Formations & Certificats</h1>
+                {% if formations %}
+                <span class="formation-count-badge">{{ formations|length }} Sessions</span>
+                {% endif %}
+            </div>
+
+            <!-- Recherche & Boutons Toggle Grille / Liste -->
+            <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                <a href="{% url 'certificats:assistant_ia' %}" class="btn-assistant-ia-header" style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 10px; font-weight: 600; font-size: 0.88rem; text-decoration: none; color: #ffffff; background: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%); box-shadow: 0 4px 14px rgba(168, 85, 247, 0.35); transition: transform 0.2s, box-shadow 0.2s;">
+                    <span style="font-size: 1.05rem;">✨</span>
+                    <span>Créer avec l’IA</span>
+                </a>
+
+                {% if formations %}
+                <div class="search-formation-wrap" style="position: relative; min-width: 230px;">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none;">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="text" id="search-formation" placeholder="Filtrer vos formations..." style="width: 100%; padding: 8px 14px 8px 36px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-surface); color: var(--text-primary); font-size: 0.85rem; outline: none; transition: border-color 0.2s;">
+                </div>
+                {% endif %}
+
+                <div class="view-toggle" role="group" aria-label="Mode d'affichage">
+                    <button type="button" class="view-btn active" id="btn-view-grid" onclick="switchFormationView('grid')"
+                        title="Vue en grille">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                            <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+                            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+                        </svg>
+                    </button>
+                    <button type="button" class="view-btn" id="btn-view-list" onclick="switchFormationView('list')"
+                        title="Vue en liste">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="8" y1="6" x2="21" y2="6"></line>
+                            <line x1="8" y1="12" x2="21" y2="12"></line>
+                            <line x1="8" y1="18" x2="21" y2="18"></line>
+                            <circle cx="4" cy="6" r="1.5" fill="currentColor"></circle>
+                            <circle cx="4" cy="12" r="1.5" fill="currentColor"></circle>
+                            <circle cx="4" cy="18" r="1.5" fill="currentColor"></circle>
+                        </svg>
+                    </button>
+                </div>
+            </div>
         </div>
-        
-        <div class="cv-grid">
-            <!-- Card Nouveau -->
-            <a href="{% url 'certificats:creer_formation' %}" class="cv-card cv-card-new">
-                <span class="plus">+</span>
-                <span>Nouvelle formation</span>
+
+        <div class="formations-container" id="formations-container">
+            <!-- Card Créer avec l'IA -->
+            <a href="{% url 'certificats:assistant_ia' %}" class="formation-card-ia" style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 2rem 1.5rem; border-radius: 16px; border: 2px dashed rgba(168, 85, 247, 0.45); background: linear-gradient(145deg, rgba(99, 102, 241, 0.06), rgba(168, 85, 247, 0.08)); text-decoration: none; color: inherit; transition: all 0.25s ease; position: relative; overflow: hidden;">
+                <div style="width: 52px; height: 52px; border-radius: 50%; background: linear-gradient(135deg, #6366f1, #a855f7); color: white; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin-bottom: 0.9rem; box-shadow: 0 4px 12px rgba(168, 85, 247, 0.35);">✨</div>
+                <div class="new-text">
+                    <span class="new-title" style="display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 1.05rem; color: var(--text-primary);">
+                        Créer avec l’IA
+                        <span style="font-size: 0.68rem; font-weight: 700; padding: 2px 7px; border-radius: 9999px; background: #a855f7; color: #ffffff; text-transform: uppercase; letter-spacing: 0.5px;">Magique</span>
+                    </span>
+                    <span class="new-sub" style="display: block; font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">Import Excel & 7 étapes guidées</span>
+                </div>
             </a>
-            
+
+            <!-- Card Nouvelle Formation (Manuelle) -->
+            <a href="{% url 'certificats:creer_formation' %}" class="formation-card-new">
+                <div class="plus-icon-circle">+</div>
+                <div class="new-text">
+                    <span class="new-title">Nouvelle formation</span>
+                    <span class="new-sub">Création manuelle standard</span>
+                </div>
+            </a>
+
             {% for formation in formations %}
-            <div class="cv-card" onclick="window.location.href='{% url 'certificats:details_formation' formation.id %}'">
-                <div class="cv-card-info">
-                    <h3>{{ formation.nom }}</h3>
-                    <p>Session: {{ formation.date_session|date:"d M Y"|default:"Non définie" }}</p>
-                    <span class="badge-count">{{ formation.diplomes.count }} certificats générés</span>
-                    <br>
-                    <a href="{% url 'certificats:dupliquer_formation' formation.id %}" class="btn-dupliquer" onclick="event.stopPropagation();">
-                        <i class="fa-solid fa-copy"></i> Dupliquer
-                    </a>
+            <div class="formation-card" data-href="{% url 'certificats:details_formation' formation.id %}" tabindex="0" role="link" aria-label="Ouvrir la formation {{ formation.nom }}">
+                <div class="formation-card-header">
+                    <div class="formation-icon-wrap">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                            <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+                        </svg>
+                    </div>
+                    <div class="formation-info">
+                        <h3>{{ formation.nom }}</h3>
+                        <p class="formation-session-date">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                <line x1="16" y1="2" x2="16" y2="6"></line>
+                                <line x1="8" y1="2" x2="8" y2="6"></line>
+                                <line x1="3" y1="10" x2="21" y2="10"></line>
+                            </svg>
+                            <span>Session : {{ formation.date_session|date:"d M Y"|default:"Non définie" }}</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="formation-stats-row">
+                    <span class="badge-count">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                        <span>{{ formation.diplomes.count }} certificats générés</span>
+                    </span>
+                </div>
+
+                <div class="formation-card-footer" onclick="event.stopPropagation()">
+                    <!-- Menu déroulant (•••) avec toutes les actions -->
+                    <div class="dropdown-actions-wrap">
+                        <button type="button" class="btn-action-dots"
+                            onclick="toggleFormationDropdown(event, 'drop-{{ formation.id }}')" title="Actions">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="1.5" fill="currentColor"></circle>
+                                <circle cx="19" cy="12" r="1.5" fill="currentColor"></circle>
+                                <circle cx="5" cy="12" r="1.5" fill="currentColor"></circle>
+                            </svg>
+                        </button>
+                        <div id="drop-{{ formation.id }}" class="dropdown-menu-custom">
+                            <a href="{% url 'certificats:details_formation' formation.id %}" class="drop-item">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#4F46E5"
+                                    stroke-width="2">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                </svg>
+                                <span>Gérer les étudiants &amp; certificats</span>
+                            </a>
+                            <a href="{% url 'certificats:galerie_templates' formation.id %}" class="drop-item">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8B5CF6"
+                                    stroke-width="2">
+                                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                    <polyline points="21 15 16 10 5 21"></polyline>
+                                </svg>
+                                <span>Changer de modèle</span>
+                            </a>
+                            <form method="post" action="{% url 'certificats:dupliquer_formation' formation.id %}" class="drop-item-form">
+                                {% csrf_token %}
+                                <button type="submit" class="drop-item">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0EA5E9"
+                                        stroke-width="2">
+                                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                    </svg>
+                                    <span>Dupliquer la formation</span>
+                                </button>
+                            </form>
+                            {% if formation.diplomes.count > 0 %}
+                            <div class="drop-divider"></div>
+                            <a href="{% url 'certificats:telecharger_zip' formation.id %}" class="drop-item">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#F59E0B"
+                                    stroke-width="2">
+                                    <polyline points="8 17 12 21 16 17"></polyline>
+                                    <line x1="12" y1="12" x2="12" y2="21"></line>
+                                    <path d="M20.88 18.09A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.29"></path>
+                                </svg>
+                                <span>Télécharger ZIP (PDFs)</span>
+                            </a>
+                            {% endif %}
+                            <div class="drop-divider"></div>
+                            <button type="button" class="drop-item drop-item-danger"
+                                onclick="openDeleteModal('{% url 'certificats:supprimer_formation' formation.id %}', '{{ formation.nom|escapejs }}')">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#DC2626"
+                                    stroke-width="2">
+                                    <polyline points="3 6 5 6 21 6"></polyline>
+                                    <path
+                                        d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2">
+                                    </path>
+                                </svg>
+                                <span>Supprimer définitivement</span>
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </div>
             {% empty %}
-            <div style="grid-column: 1/-1; padding: 2rem; text-align: center; color: #a0aec0;">
-                Vous n'avez pas encore créé de formation.
+            <div
+                style="grid-column: 1/-1; padding: 3rem 1rem; text-align: center; color: #64748B; background: #ffffff; border-radius: 16px; border: 1px dashed #CBD5E1;">
+                <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.8"
+                    stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 0.75rem;">
+                    <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                    <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+                </svg>
+                <div style="font-weight: 700; color: #0F172A; margin-bottom: 0.25rem;">Aucune formation créée pour
+                    l'instant</div>
+                <div style="font-size: 0.88rem;">Cliquez sur « Nouvelle formation » pour configurer votre première
+                    session de remise de certificats.</div>
             </div>
             {% endfor %}
         </div>
     </main>
 </div>
+
+<!-- Modal de Confirmation de Suppression de Formation -->
+<div id="modal-delete-formation" class="modal-backdrop-custom" onclick="closeDeleteModal(event)">
+    <div class="modal-card-custom" onclick="event.stopPropagation()">
+        <div class="modal-danger-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                <line x1="10" y1="11" x2="10" y2="17"></line>
+                <line x1="14" y1="11" x2="14" y2="17"></line>
+            </svg>
+        </div>
+        <h3 class="modal-title-custom">Supprimer la formation ?</h3>
+        <p class="modal-desc-custom">
+            Êtes-vous sûr de vouloir supprimer définitivement <strong id="delete-modal-formation-name"
+                style="color: #0F172A;"></strong> ?
+        </p>
+        <div class="modal-warning-box">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 1px;">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+            <div>
+                <strong>Action irréversible :</strong> Tous les modèles personnalisés, signatures, logos et certificats
+                PDF générés associés à cette session seront supprimés.
+            </div>
+        </div>
+        <form id="form-delete-formation" method="POST" action="">
+            {% csrf_token %}
+            <div class="modal-actions-row">
+                <button type="button" class="btn-modal-cancel" onclick="closeDeleteModal()">Annuler</button>
+                <button type="submit" class="btn-modal-delete">Oui, supprimer</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Script interactif : Grille/Liste, Dropdowns & Modals -->
+<script src="{% static 'certificats/js/liste_formations.js' %}"></script>
 {% endblock %}

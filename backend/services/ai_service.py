@@ -9,12 +9,14 @@ Extrait depuis cv/views.py pour respecter la séparation des responsabilités.
 
 import os
 import json
+import logging
 import random
 import urllib.request
 import urllib.error
 
 from django.conf import settings
 
+logger = logging.getLogger(__name__)
 
 # ==============================================================================
 # MOTEUR LOCAL DE SECOURS (pas besoin de clé API)
@@ -263,9 +265,25 @@ def appeler_service_ia(action: str, texte: str, champ: str, mots_cles: str = Non
                     if result:
                         return {"corrected": result}
             except urllib.error.HTTPError as e:
-                if e.code in (400, 401, 403, 429):
+                if e.code in (400, 401, 403):
+                    # Clé invalide ou quota dépassé : inutile d'essayer l'autre modèle
+                    logger.warning("Gemini API erreur %d pour le modèle %s — bascule sur moteur local.", e.code, model)
                     break
-            except Exception:
+                elif e.code == 429:
+                    # Rate limit : on continue vers le modèle suivant ou le moteur local
+                    logger.info("Gemini API rate limit (429) sur %s — tentative modèle suivant.", model)
+                    continue
+                else:
+                    logger.warning("Gemini API HTTPError %d sur %s.", e.code, model)
+                    continue
+            except urllib.error.URLError as e:
+                logger.warning("Gemini API URLError (réseau) sur %s : %s", model, e.reason)
+                break  # Problème réseau global, inutile de réessayer
+            except (KeyError, IndexError, json.JSONDecodeError) as e:
+                logger.error("Gemini API réponse malformée sur %s : %s", model, e)
+                continue
+            except Exception as e:
+                logger.exception("Gemini API erreur inattendue sur %s.", model)
                 continue
 
     # --- OpenAI ---
@@ -292,8 +310,12 @@ def appeler_service_ia(action: str, texte: str, champ: str, mots_cles: str = Non
                 res_data = json.loads(response.read().decode('utf-8'))
                 result = res_data['choices'][0]['message']['content'].strip().strip('"')
                 return {"corrected": result}
-        except Exception:
-            pass
+        except urllib.error.HTTPError as e:
+            logger.warning("OpenAI API HTTPError %d.", e.code)
+        except urllib.error.URLError as e:
+            logger.warning("OpenAI API URLError (réseau) : %s", e.reason)
+        except Exception as e:
+            logger.exception("OpenAI API erreur inattendue.")
 
     # --- Moteur local ---
     return generer_reponse_mock(action, texte, champ, mots_cles)

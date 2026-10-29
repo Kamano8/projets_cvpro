@@ -11,7 +11,7 @@
 <style>
   :root {
     --primary: {{ cv.couleur_principale|default:'#007A87' }};
-    --teal-dark: #005F69;
+    --teal-dark: color-mix(in srgb, var(--primary) 80%, black);
     --text-dark: #1F2937;
     --muted: #6B7280;
     --border: #E5E7EB;

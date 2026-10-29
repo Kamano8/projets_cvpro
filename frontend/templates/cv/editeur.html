@@ -5,35 +5,55 @@
 
 {% block extra_css %}
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-<link
-    href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Open+Sans:wght@400;600&family=Lato:wght@400;700&family=Montserrat:wght@400;600&family=Poppins:wght@400;600&family=Inter:wght@400;500;600&family=Source+Sans+Pro:wght@400;600&display=swap"
-    rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=Bitter:wght@500;700&family=Bodoni+Moda:wght@500;700&family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,400&family=DM+Sans:wght@400;500;700&family=Fira+Sans:wght@400;600&family=Inter:wght@400;500;600;700&family=Lato:wght@400;700&family=Libre+Baskerville:wght@400;700&family=Lora:ital,wght@0,400;0,600;1,400&family=Manrope:wght@400;600;700&family=Merriweather:wght@400;700&family=Montserrat:wght@400;600;700&family=Nunito:wght@400;600;700&family=Open+Sans:wght@400;600;700&family=Outfit:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;600;700&family=Poppins:wght@400;600;700&family=PT+Sans:wght@400;700&family=Quicksand:wght@500;700&family=Raleway:wght@400;600;700&family=Roboto:wght@400;500;700&family=Source+Sans+3:wght@400;600;700&family=Space+Grotesk:wght@500;700&family=Ubuntu:wght@400;700&family=Work+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 
 <!-- Flatpickr for Date Selection -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/plugins/monthSelect/style.css">
 
 <style>
-    :root {
-        --ink: #14213D;
-        --ink-soft: #2B3555;
-        --muted: #667085;
-        --muted-light: #98A2B3;
-        --bg: #F6F7FA;
-        --panel: #FFFFFF;
-        --border: #E5E8EE;
-        --border-soft: #EEF0F4;
-        --accent: #4F46E5;
-        --accent-hover: #4338CA;
-        --accent-soft: #EEF0FF;
+    :root, [data-theme="light"] {
+        --ink: var(--text-primary);
+        --ink-soft: var(--text-secondary);
+        --muted: var(--text-secondary);
+        --muted-light: var(--text-muted);
+        --bg: var(--bg-body);
+        --panel: var(--bg-surface);
+        --border: var(--border);
+        --border-soft: var(--border);
+        --accent: var(--accent);
+        --accent-hover: var(--accent-hover);
+        --accent-soft: var(--accent-subtle);
         --gold: #C8932A;
-        --success: #12B76A;
-        --danger: #E4483B;
-        --danger-soft: #FDEEEC;
-        --shadow-sm: 0 1px 2px rgba(20, 33, 61, 0.06);
-        --shadow-md: 0 4px 16px rgba(20, 33, 61, 0.08);
-        --shadow-lg: 0 12px 40px rgba(20, 33, 61, 0.14);
-        --radius: 10px;
+        --success: var(--success);
+        --danger: var(--error);
+        --danger-soft: var(--error-subtle);
+        --shadow-sm: var(--shadow-sm);
+        --shadow-md: var(--shadow-md);
+        --shadow-lg: var(--shadow-lg);
+        --radius: var(--radius-md);
+        --cv-preview-bg: var(--bg-preview, #EDEBE6);
+    }
+
+    [data-theme="dark"] {
+        --ink: var(--text-primary);
+        --ink-soft: var(--text-secondary);
+        --muted: var(--text-secondary);
+        --muted-light: var(--text-muted);
+        --bg: var(--bg-body);
+        --panel: var(--bg-surface);
+        --border: var(--border);
+        --border-soft: var(--border);
+        --accent: var(--accent);
+        --accent-hover: var(--accent-hover);
+        --accent-soft: var(--accent-subtle);
+        --gold: #E5B567;
+        --success: var(--success);
+        --danger: var(--error);
+        --danger-soft: var(--error-subtle);
+        --cv-preview-bg: var(--bg-preview, #0B0F19);
     }
 
     * {
@@ -49,8 +69,9 @@
     }
 
     .top-bar {
-        background: var(--ink);
-        color: white;
+        background: var(--bg-surface);
+        color: var(--text-primary);
+        border-bottom: 1px solid var(--border);
         padding: 0 20px;
         height: 60px;
         display: flex;
@@ -59,6 +80,7 @@
         position: sticky;
         top: 0;
         z-index: 100;
+        transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease;
     }
 
     .top-bar-left {
@@ -82,11 +104,36 @@
     }
 
     .cv-title {
-        font-size: 0.95rem;
-        font-weight: 600;
         display: flex;
         align-items: center;
         gap: 8px;
+    }
+
+    .cv-title-input {
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: 6px;
+        color: #ffffff;
+        font-family: inherit;
+        font-size: 0.95rem;
+        font-weight: 600;
+        padding: 4px 8px;
+        transition: all 0.2s ease;
+        max-width: 320px;
+        min-width: 130px;
+        cursor: text;
+    }
+
+    .cv-title-input:hover {
+        background: rgba(255, 255, 255, 0.08);
+        border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .cv-title-input:focus {
+        background: rgba(255, 255, 255, 0.15);
+        border-color: var(--accent);
+        outline: none;
+        box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.3);
     }
 
     .cv-title .cloud-status {
@@ -95,6 +142,7 @@
         display: flex;
         align-items: center;
         gap: 4px;
+        white-space: nowrap;
     }
 
     .top-bar-right {
@@ -103,44 +151,67 @@
         gap: 8px;
     }
 
+    .top-dropdown-wrap {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+    }
+
     .btn-icon {
         background: transparent;
         border: none;
-        color: rgba(255, 255, 255, 0.6);
-        width: 34px;
-        height: 34px;
+        color: rgba(255, 255, 255, 0.7);
+        width: 36px;
+        height: 36px;
         border-radius: 8px;
         cursor: pointer;
         display: flex;
         align-items: center;
         justify-content: center;
         font-size: 0.95rem;
+        transition: all 0.2s ease;
     }
 
     .btn-icon:hover {
-        background: rgba(255, 255, 255, 0.08);
+        background: rgba(255, 255, 255, 0.12);
         color: white;
+    }
+
+    .btn-icon:disabled {
+        opacity: 0.3;
+        cursor: not-allowed;
+        pointer-events: none;
     }
 
     .btn-lang {
-        background: transparent;
-        border: 1px solid rgba(255, 255, 255, 0.14);
-        color: rgba(255, 255, 255, 0.8);
-        padding: 6px 12px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        color: rgba(255, 255, 255, 0.9);
+        padding: 6px 14px;
         border-radius: 8px;
         cursor: pointer;
-        font-size: 0.82rem;
-        font-weight: 500;
+        font-size: 0.85rem;
+        font-weight: 600;
         display: flex;
         align-items: center;
-        gap: 6px;
+        gap: 8px;
+        transition: all 0.2s ease;
+        height: 36px;
+        box-sizing: border-box;
+    }
+
+    .btn-lang:hover, .btn-lang.active {
+        background: rgba(255, 255, 255, 0.14);
+        border-color: rgba(255, 255, 255, 0.4);
+        color: white;
     }
 
     .btn-download {
-        background: var(--accent);
+        background: #2563EB;
         border: none;
         color: white;
-        padding: 9px 18px;
+        padding: 0 18px;
+        height: 36px;
         border-radius: 8px;
         cursor: pointer;
         font-size: 0.85rem;
@@ -148,64 +219,235 @@
         display: flex;
         align-items: center;
         gap: 8px;
+        transition: all 0.2s ease;
+        box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
+        box-sizing: border-box;
     }
 
     .btn-download:hover {
-        background: var(--accent-hover);
+        background: #1D4ED8;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 14px rgba(37, 99, 235, 0.5);
+    }
+
+    /* Top bar dropdown menus */
+    .top-menu-dropdown {
+        position: absolute;
+        top: calc(100% + 8px);
+        left: 0;
+        min-width: 210px;
+        background: #182234;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 10px;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), 0 4px 10px rgba(0, 0, 0, 0.35);
+        padding: 6px;
+        z-index: 1050;
+        display: none;
+        flex-direction: column;
+        gap: 2px;
+        animation: topDropdownFadeIn 0.15s ease-out;
+    }
+
+    .top-menu-dropdown.right-aligned {
+        left: auto;
+        right: 0;
+        min-width: 250px;
+    }
+
+    .top-menu-dropdown.show {
+        display: flex;
+    }
+
+    @keyframes topDropdownFadeIn {
+        from { opacity: 0; transform: translateY(-5px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .tmd-header {
+        font-size: 0.68rem;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        color: rgba(255, 255, 255, 0.45);
+        padding: 6px 10px 4px;
+        font-weight: 700;
+    }
+
+    .tmd-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 12px;
+        border-radius: 6px;
+        color: rgba(255, 255, 255, 0.88);
+        text-decoration: none;
+        background: transparent;
+        border: none;
+        font-size: 0.84rem;
+        font-weight: 500;
+        cursor: pointer;
+        width: 100%;
+        text-align: left;
+        transition: all 0.15s ease;
+        box-sizing: border-box;
+    }
+
+    .tmd-item:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+    }
+
+    .tmd-item.active {
+        background: rgba(79, 70, 229, 0.28);
+        color: #A5B4FC;
+        font-weight: 600;
+    }
+
+    .tmd-flag {
+        font-size: 1.15rem;
+        line-height: 1;
+    }
+
+    .tmd-icon {
+        font-size: 0.95rem;
+        width: 18px;
+        text-align: center;
+        color: rgba(255, 255, 255, 0.7);
+    }
+
+    .tmd-check {
+        margin-left: auto;
+        font-size: 0.75rem;
+        color: #818CF8;
+        display: none;
+    }
+
+    .tmd-item.active .tmd-check {
+        display: inline-block;
+    }
+
+    .tmd-text {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .tmd-label {
+        font-size: 0.84rem;
+        line-height: 1.2;
+    }
+
+    .tmd-sub {
+        font-size: 0.7rem;
+        color: rgba(255, 255, 255, 0.45);
+        line-height: 1.2;
+    }
+
+    .tmd-item:hover .tmd-sub {
+        color: rgba(255, 255, 255, 0.75);
+    }
+
+    .tmd-divider {
+        height: 1px;
+        background: rgba(255, 255, 255, 0.1);
+        margin: 4px 6px;
+    }
+
+    .tmd-item.tmd-danger {
+        color: #F87171;
+    }
+
+    .tmd-item.tmd-danger:hover {
+        background: rgba(239, 68, 68, 0.2);
+        color: #FCA5A5;
+    }
+
+    .tmd-item.tmd-danger .tmd-icon {
+        color: #F87171;
+    }
+
+    .tmd-item.primary-action {
+        background: rgba(37, 99, 235, 0.18);
+        color: #93C5FD;
+    }
+
+    .tmd-item.primary-action:hover {
+        background: rgba(37, 99, 235, 0.35);
+        color: #BFDBFE;
     }
 
     .main-content {
         display: flex;
         height: calc(100vh - 60px);
+        background: var(--bg-body);
+        padding: 16px 20px;
+        gap: 22px;
+        box-sizing: border-box;
     }
 
     .panel-left {
         width: 46%;
         overflow-y: auto;
-        background: var(--bg);
-        padding-bottom: 40px;
+        background: var(--bg-surface);
+        border-radius: 16px;
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow-sm);
+        padding: 12px 10px 40px;
+        box-sizing: border-box;
     }
 
     .panel-right {
         width: 54%;
-        background: #EDEEF2;
+        background: var(--cv-preview-bg, #EDEBE6);
+        border-radius: 16px;
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow-sm);
         display: flex;
         flex-direction: column;
-        border-left: 1px solid var(--border);
         position: relative;
+        overflow: hidden;
+        box-sizing: border-box;
     }
 
     .form-section {
-        background: var(--panel);
-        margin: 12px 20px;
-        border-radius: var(--radius);
+        background: var(--bg-surface);
+        margin: 16px 10px;
+        border-radius: 14px;
         border: 1px solid var(--border);
+        box-shadow: var(--shadow-sm);
         overflow: hidden;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .form-section:hover {
+        border-color: var(--border-strong);
+        box-shadow: var(--shadow-md);
     }
 
     .form-header {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 16px 18px;
+        padding: 16px 20px;
         cursor: pointer;
         transition: background 0.2s;
+        background: var(--bg-surface);
     }
 
     .form-header:hover {
-        background: var(--bg);
+        background: var(--bg-surface-2);
     }
 
     .form-header h2 {
-        font-size: 0.95rem;
+        font-size: 0.98rem;
         font-weight: 700;
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: 12px;
+        color: var(--text-primary);
     }
 
     .form-header h2 .section-icon {
-        font-size: 1.1rem;
+        font-size: 1.15rem;
     }
 
     .form-header .toggle-icon {
@@ -222,24 +464,24 @@
         max-height: 0;
         overflow: hidden;
         transition: max-height 0.3s ease-out, padding 0.3s ease-out;
-        padding: 0 18px;
+        padding: 0 20px;
     }
 
     .form-section.open .form-body {
         max-height: 5000px;
-        padding: 0 18px 16px;
+        padding: 6px 20px 22px;
     }
 
     .form-grid {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 12px;
+        gap: 16px 14px;
     }
 
     .form-group {
         display: flex;
         flex-direction: column;
-        gap: 4px;
+        gap: 6px;
         margin-bottom: 8px;
     }
 
@@ -248,11 +490,11 @@
     }
 
     .form-group label {
-        font-size: 0.75rem;
-        color: var(--muted);
-        font-weight: 600;
+        font-size: 0.76rem;
+        color: #64748B;
+        font-weight: 700;
         text-transform: uppercase;
-        letter-spacing: 0.3px;
+        letter-spacing: 0.4px;
     }
 
     .form-group input,
@@ -277,6 +519,37 @@
     .form-group textarea {
         min-height: 80px;
         resize: vertical;
+    }
+
+    .form-date-input {
+        width: 100%;
+        padding: 10px 14px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font-size: 0.9rem;
+        font-family: inherit;
+        color: var(--text-primary);
+        background: var(--bg-surface);
+        transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+        box-sizing: border-box;
+        cursor: pointer;
+    }
+
+    .form-date-input:focus {
+        outline: none;
+        border-color: var(--accent);
+        background: var(--bg-surface);
+        box-shadow: 0 0 0 3px var(--accent-subtle);
+    }
+
+    .form-date-input::-webkit-calendar-picker-indicator {
+        cursor: pointer;
+        opacity: 0.75;
+        transition: opacity 0.2s;
+    }
+
+    .form-date-input::-webkit-calendar-picker-indicator:hover {
+        opacity: 1;
     }
 
     .photo-upload {
@@ -374,18 +647,109 @@
 
     .preview-area {
         flex: 1;
-        overflow: auto;
-        padding: 28px;
+        min-height: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: 24px 20px 40px;
         display: flex;
         justify-content: center;
+        align-items: flex-start;
         position: relative;
+        background: #E5E7EB;
+        -webkit-overflow-scrolling: touch;
     }
 
     .preview-paper {
         width: 210mm;
         min-height: 297mm;
         background: white;
-        box-shadow: var(--shadow-lg);
+        box-shadow: 0 10px 35px rgba(15, 23, 42, 0.16), 0 2px 8px rgba(15, 23, 42, 0.08);
+        border-radius: 4px;
+        transform-origin: top center;
+        flex-shrink: 0;
+        margin: 0 auto;
+        transition: transform 0.12s ease-out;
+    }
+
+    /* Neutraliser les doubles marges/ombres des templates internes */
+    #apercu-cv > .page {
+        margin: 0 auto !important;
+        box-shadow: none !important;
+    }
+
+    /* ─── Barre de Zoom Flottante Premium (Canva / Figma style) ─── */
+    .floating-zoom-bar {
+        position: absolute;
+        bottom: 82px;
+        right: 24px;
+        z-index: 30;
+        background: rgba(15, 23, 42, 0.88);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 9999px;
+        padding: 4px 8px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+        user-select: none;
+    }
+
+    .fzb-btn {
+        background: transparent;
+        border: none;
+        color: #E2E8F0;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .fzb-btn:hover {
+        background: rgba(255, 255, 255, 0.15);
+        color: #ffffff;
+        transform: scale(1.05);
+    }
+
+    .fzb-btn:active {
+        transform: scale(0.95);
+    }
+
+    .fzb-value-btn {
+        width: auto !important;
+        border-radius: 9999px !important;
+        padding: 0 10px !important;
+        font-weight: 700 !important;
+        font-size: 0.78rem !important;
+        color: #93C5FD !important;
+    }
+
+    .fzb-value-btn:hover {
+        background: rgba(59, 130, 246, 0.2) !important;
+        color: #BFDBFE !important;
+    }
+
+    .fzb-sep {
+        width: 1px;
+        height: 18px;
+        background: rgba(255, 255, 255, 0.18);
+        margin: 0 2px;
+    }
+
+    @media (max-width: 1024px) {
+        .floating-zoom-bar {
+            bottom: 74px;
+            right: 12px;
+            padding: 3px 6px;
+            transform: scale(0.92);
+            transform-origin: bottom right;
+        }
     }
 
     /* ========== NOUVELLE BARRE D'OUTILS ========== */
@@ -411,6 +775,7 @@
         background: #fff;
         border-top: 1px solid var(--border);
         height: 68px;
+        flex-shrink: 0 !important;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -868,28 +1233,95 @@
     #tp-font {
         left: 50%;
         transform: translateX(-50%) translateY(10px) scale(0.97);
-        width: 400px;
+        width: 480px;
+        max-width: calc(100vw - 32px);
     }
 
     #tp-font.open {
         transform: translateX(-50%) translateY(0) scale(1);
     }
 
+    .font-search-wrap {
+        position: relative;
+        margin-bottom: 10px;
+    }
+
+    .font-search-wrap input {
+        width: 100%;
+        padding: 8px 12px 8px 32px;
+        border: 1.5px solid var(--border);
+        border-radius: 8px;
+        font-size: 0.82rem;
+        outline: none;
+        background: #f8fafc;
+        transition: all .15s;
+    }
+
+    .font-search-wrap input:focus {
+        border-color: var(--accent);
+        background: #fff;
+    }
+
+    .font-search-wrap i {
+        position: absolute;
+        left: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--muted);
+        font-size: 0.8rem;
+    }
+
+    .font-cat-pills {
+        display: flex;
+        gap: 6px;
+        margin-bottom: 10px;
+        overflow-x: auto;
+        padding-bottom: 2px;
+    }
+
+    .fcat-pill {
+        padding: 4px 10px;
+        border-radius: 16px;
+        border: 1px solid var(--border);
+        background: #f8fafc;
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: var(--muted);
+        cursor: pointer;
+        white-space: nowrap;
+        transition: all .15s;
+    }
+
+    .fcat-pill:hover {
+        background: #f1f5f9;
+        color: var(--ink);
+    }
+
+    .fcat-pill.active {
+        background: #4F46E5;
+        color: #fff;
+        border-color: #4F46E5;
+    }
+
     .font-grid {
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 8px;
+        max-height: 280px;
+        overflow-y: auto;
+        padding-right: 4px;
     }
 
     .font-opt {
-        padding: 10px 14px;
-        border: 2px solid var(--border);
-        border-radius: 10px;
+        padding: 8px 12px;
+        border: 1.5px solid var(--border);
+        border-radius: 8px;
         cursor: pointer;
         transition: all .15s;
         display: flex;
         flex-direction: column;
         gap: 2px;
+        position: relative;
     }
 
     .font-opt:hover {
@@ -899,13 +1331,33 @@
 
     .font-opt.active {
         border-color: var(--accent);
-        background: var(--accent-soft);
+        background: #f0fdf4;
+    }
+
+    .font-opt-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
     }
 
     .font-opt .fn {
-        font-size: 1rem;
+        font-size: 0.92rem;
         font-weight: 600;
         color: var(--ink);
+    }
+
+    .font-opt .fbadge {
+        font-size: 0.65rem;
+        font-weight: 600;
+        padding: 2px 6px;
+        border-radius: 4px;
+        background: #f1f5f9;
+        color: #64748b;
+    }
+
+    .font-opt.active .fbadge {
+        background: #dcfce7;
+        color: #15803d;
     }
 
     .font-opt .fs {
@@ -918,9 +1370,10 @@
         padding: 10px 14px;
         background: var(--bg);
         border-radius: 8px;
-        font-size: 0.9rem;
+        font-size: 0.95rem;
         color: var(--ink);
         text-align: center;
+        border: 1px dashed var(--border);
         transition: font-family .2s;
     }
 
@@ -928,7 +1381,8 @@
     #tp-texte {
         left: 50%;
         transform: translateX(-50%) translateY(10px) scale(0.97);
-        width: 340px;
+        width: 380px;
+        max-width: calc(100vw - 32px);
     }
 
     #tp-texte.open {
@@ -939,7 +1393,8 @@
     #tp-mise-en-page {
         left: 50%;
         transform: translateX(-50%) translateY(10px) scale(0.97);
-        width: 340px;
+        width: 380px;
+        max-width: calc(100vw - 32px);
     }
 
     #tp-mise-en-page.open {
@@ -976,9 +1431,36 @@
         background: var(--accent-soft);
     }
 
-    .shape-opt .sh-icon {
-        font-size: 1.4rem;
+    .sh-preview-wrap {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 28px;
         margin-bottom: 4px;
+    }
+
+    .sh-shape-badge {
+        display: inline-block;
+        width: 22px;
+        height: 22px;
+        background: #1e293b;
+        transition: all .2s;
+    }
+
+    .sh-shape-badge.circle {
+        border-radius: 50%;
+    }
+
+    .sh-shape-badge.rounded {
+        border-radius: 7px;
+    }
+
+    .sh-shape-badge.square {
+        border-radius: 2px;
+    }
+
+    .shape-opt.active .sh-shape-badge {
+        background: var(--accent);
     }
 
     .shape-opt .sh-label {
@@ -1045,28 +1527,37 @@
     .tp-slider-row {
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: 12px;
         margin-bottom: 14px;
+        width: 100%;
+        box-sizing: border-box;
     }
 
     .tp-slider-row label {
-        font-size: 0.75rem;
+        font-size: 0.78rem;
         font-weight: 600;
         color: var(--muted);
-        min-width: 90px;
+        width: 110px;
+        min-width: 110px;
+        flex-shrink: 0;
     }
 
     .tp-slider-row input[type=range] {
         flex: 1;
+        min-width: 0;
         accent-color: var(--accent);
+        cursor: pointer;
     }
 
     .tp-slider-row .val {
-        font-size: 0.78rem;
+        font-size: 0.8rem;
         font-weight: 700;
         color: var(--accent);
-        min-width: 28px;
+        width: 55px;
+        min-width: 55px;
+        flex-shrink: 0;
         text-align: right;
+        font-family: 'Space Mono', monospace;
     }
 
     .tp-label {
@@ -1606,15 +2097,378 @@
         background: var(--accent-hover);
     }
 
-    @keyframes fadeIn {
-        from {
-            opacity: 0;
-            transform: translateY(4px);
+    /* ============================================================
+       ADAPTATION MOBILE COMPLÈTE & RESPONSIVE (Tablettes & Téléphones)
+       ============================================================ */
+    .mobile-switch-bar {
+        display: none;
+    }
+    .fab-mobile-preview {
+        display: none;
+    }
+    .mobile-preview-floating-actions {
+        display: none;
+    }
+
+    @media (max-width: 1024px) {
+        /* Barre supérieure responsive */
+        .top-bar {
+            height: 54px;
+            padding: 0 10px;
+        }
+        .top-bar-left a {
+            font-size: 0.82rem;
+            gap: 4px;
+            white-space: nowrap;
+        }
+        .cv-title {
+            gap: 4px;
+            flex: 1;
+            justify-content: center;
+            max-width: calc(100% - 150px);
+        }
+        .cv-title-input {
+            max-width: 140px;
+            font-size: 0.84rem;
+            padding: 3px 6px;
+        }
+        .cv-title .cloud-status span#cv-cloud-text {
+            display: none;
+        }
+        .top-bar-right {
+            gap: 4px;
+        }
+        #top-undo, #top-redo, #lang-dropdown-wrap {
+            display: none !important;
+        }
+        .btn-download {
+            width: 38px !important;
+            height: 38px !important;
+            min-width: 38px !important;
+            padding: 0 !important;
+            border-radius: 9px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            background: #2563EB !important;
+            color: #ffffff !important;
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35) !important;
+        }
+        .btn-download .btn-download-text {
+            display: none !important;
+        }
+        .btn-download-icon {
+            width: 19px !important;
+            height: 19px !important;
+            display: block !important;
         }
 
-        to {
-            opacity: 1;
-            transform: translateY(0);
+        /* Barre d'onglets mobile (Formulaire / Aperçu) */
+        .mobile-switch-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #ffffff;
+            border-bottom: 1px solid #E2E8F0;
+            padding: 6px 10px;
+            gap: 8px;
+            position: sticky;
+            top: 54px;
+            z-index: 95;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+            width: 100%;
+        }
+        .msb-tab {
+            flex: 1;
+            max-width: 220px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 8px 14px;
+            border-radius: 9999px;
+            border: 1px solid transparent;
+            background: #F1F5F9;
+            color: #64748B;
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .msb-tab.active {
+            background: #2563EB;
+            color: #ffffff;
+            box-shadow: 0 3px 10px rgba(37, 99, 235, 0.35);
+        }
+
+        /* Layout Container sur Mobile & Tablette */
+        .main-content {
+            flex-direction: column !important;
+            height: calc(100vh - 105px) !important;
+            position: relative;
+            overflow: hidden;
+            padding: 0 !important;
+            gap: 0 !important;
+            background: #F8FAFC !important;
+        }
+
+        /* PAR DÉFAUT EN PURE CSS (sans dépendre d'une classe JS) :
+           Le formulaire prend 100% de la largeur et l'aperçu est CACHÉ !
+           Ils ne peuvent JAMAIS être affichés côte-à-côte écrasés sur mobile/tablette ! */
+        .panel-left {
+            display: block !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            height: 100% !important;
+            overflow-y: auto !important;
+            -webkit-overflow-scrolling: touch;
+            padding: 12px 10px 100px !important;
+            border-radius: 0 !important;
+            border: none !important;
+            box-shadow: none !important;
+            background: #F8FAFC !important;
+        }
+        .panel-right {
+            display: none !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            height: 100% !important;
+            border-left: none !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            position: relative;
+            background: #F1F5F9 !important;
+        }
+
+        /* UNIQUEMENT si l'utilisateur clique sur "Aperçu" */
+        body.mobile-mode-preview .panel-left {
+            display: none !important;
+        }
+        body.mobile-mode-preview .panel-right {
+            display: flex !important;
+        }
+
+        /* Formulaires aérés & optimisés touch */
+        .form-section {
+            margin: 12px 6px 18px !important;
+            border-radius: 14px !important;
+            border-color: #E2E8F0 !important;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03) !important;
+            background: #FFFFFF !important;
+        }
+        .form-header {
+            padding: 16px 18px !important;
+        }
+        .form-header h2 {
+            font-size: 0.96rem !important;
+        }
+        .form-body {
+            padding: 4px 16px 20px !important;
+        }
+        .form-grid {
+            grid-template-columns: 1fr !important;
+            gap: 14px !important;
+        }
+        .form-group {
+            gap: 6px !important;
+            margin-bottom: 10px !important;
+        }
+        .form-group input,
+        .form-group textarea,
+        .form-group select,
+        .form-date-input {
+            font-size: 16px !important; /* Crucial : évite le zoom auto Safari iOS */
+            padding: 12px 14px !important;
+            border-radius: 10px !important;
+            min-height: 46px !important;
+            background: #F8FAFC !important;
+            border-color: #CBD5E1 !important;
+        }
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus,
+        .form-date-input:focus {
+            background: #FFFFFF !important;
+            border-color: #2563EB !important;
+        }
+
+        /* Photo upload centré et moderne */
+        .photo-upload {
+            width: 90px;
+            height: 90px;
+            border-radius: 12px;
+            border: 2px dashed #CBD5E1;
+            background: #F8FAFC;
+        }
+
+        /* FAB (Floating Action Button) Aperçu en mode Édition */
+        body.mobile-mode-edit .fab-mobile-preview {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            position: fixed;
+            bottom: 24px;
+            right: 20px;
+            background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+            color: #ffffff;
+            padding: 13px 20px;
+            border-radius: 9999px;
+            border: none;
+            box-shadow: 0 8px 25px rgba(37, 99, 235, 0.45);
+            font-weight: 700;
+            font-size: 0.9rem;
+            z-index: 99;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            animation: pulseFabMobile 3s infinite;
+        }
+        body.mobile-mode-edit .fab-mobile-preview:active {
+            transform: scale(0.95);
+        }
+        body.mobile-mode-edit .fab-mobile-preview i {
+            font-size: 1.15rem;
+        }
+
+        @keyframes pulseFabMobile {
+            0%, 100% { transform: scale(1); box-shadow: 0 8px 25px rgba(37, 99, 235, 0.45); }
+            50% { transform: scale(1.04); box-shadow: 0 12px 30px rgba(37, 99, 235, 0.6); }
+        }
+
+        /* Actions flottantes en mode Aperçu */
+        body.mobile-mode-preview .mobile-preview-floating-actions {
+            display: flex !important;
+            position: fixed;
+            bottom: 74px;
+            right: 14px;
+            gap: 8px;
+            z-index: 90;
+        }
+        .btn-float-back-edit {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #ffffff;
+            color: #0F172A;
+            border: 1px solid #CBD5E1;
+            padding: 9px 15px;
+            border-radius: 9999px;
+            font-weight: 700;
+            font-size: 0.82rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+            cursor: pointer;
+            transition: all 0.18s;
+        }
+        .btn-float-back-edit:active {
+            background: #F1F5F9;
+        }
+        .btn-float-download-pdf {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #2563EB;
+            color: #ffffff;
+            padding: 9px 16px;
+            border-radius: 9999px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.82rem;
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.45);
+            transition: all 0.18s;
+        }
+        .btn-float-download-pdf:active {
+            background: #1D4ED8;
+            color: #ffffff;
+        }
+
+        /* Zone d'aperçu A4 avec auto-scale pour smartphone */
+        .preview-area {
+            padding: 12px 4px 85px !important;
+            overflow-x: hidden !important;
+            overflow-y: auto !important;
+            display: flex !important;
+            justify-content: center !important;
+            align-items: flex-start !important;
+            width: 100% !important;
+            background: #F1F5F9 !important;
+        }
+        .preview-paper {
+            transform-origin: top center !important;
+            box-shadow: 0 6px 25px rgba(0,0,0,0.12) !important;
+            border-radius: 4px;
+            margin: 0 auto !important;
+        }
+
+        /* Barre d'outils mobile en bas (Modèles, Couleurs, etc.) */
+        .preview-toolbar {
+            height: 60px !important;
+            padding: 0 8px !important;
+            gap: 3px !important;
+            overflow-x: auto !important;
+            -webkit-overflow-scrolling: touch !important;
+            justify-content: flex-start !important;
+            background: #ffffff !important;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.08) !important;
+            position: sticky !important;
+            bottom: 0 !important;
+            z-index: 85 !important;
+        }
+        .tb-btn {
+            min-width: 46px !important;
+            height: 46px !important;
+            padding: 3px 6px !important;
+            font-size: 0.65rem !important;
+        }
+        .tb-btn i {
+            font-size: 0.95rem !important;
+        }
+        .tb-sep {
+            margin: 0 2px !important;
+        }
+
+        /* Panneaux d'options transformés en Bottom Sheet mobile */
+        .tp {
+            position: fixed !important;
+            bottom: 60px !important;
+            left: 0 !important;
+            right: 0 !important;
+            width: 100vw !important;
+            max-width: 100% !important;
+            border-radius: 20px 20px 0 0 !important;
+            max-height: 72vh !important;
+            overflow-y: auto !important;
+            -webkit-overflow-scrolling: touch !important;
+            box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.3) !important;
+            z-index: 100 !important;
+            animation: slideUpSheet 0.22s cubic-bezier(0.16, 1, 0.3, 1) !important;
+            padding: 16px !important;
+        }
+        @keyframes slideUpSheet {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+        .tp-head {
+            margin-bottom: 12px !important;
+        }
+        .tp-head h3 {
+            font-size: 0.95rem !important;
+        }
+        .models-grid {
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)) !important;
+            gap: 10px !important;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .top-bar-left a span {
+            display: none;
+        }
+        .cv-title-input {
+            max-width: 110px;
+        }
+        .msb-tab {
+            padding: 7px 10px;
+            font-size: 0.8rem;
         }
     }
 </style>
@@ -1628,18 +2482,136 @@
         <a href="{% url 'cv:liste_cv' %}">← Curriculum vitae</a>
     </div>
     <div class="cv-title">
-        {{ cv.titre|default:"CV sans titre" }}
-        <span class="cloud-status">☁ Enregistré</span>
+        <input type="text"
+               id="cv-title-input"
+               class="cv-title-input"
+               value="{{ cv.titre|default:'CV sans titre' }}"
+               placeholder="CV sans titre"
+               oninput="adjustTitleInputWidth(this); majTitreCV(this.value);"
+               onblur="if(!this.value.trim()){ this.value='CV sans titre'; majTitreCV('CV sans titre'); }"
+               onkeydown="if(event.key==='Enter') this.blur();"
+               title="Cliquer pour renommer votre CV">
+        <span class="cloud-status" id="cv-cloud-status">☁ <span id="cv-cloud-text">Enregistré</span></span>
     </div>
     <div class="top-bar-right">
-        <button class="btn-icon" title="Annuler" onclick="undo()">↩</button>
-        <button class="btn-icon" title="Rétablir" onclick="redo()">↪</button>
-        <button class="btn-lang">🌐 FR</button>
-        <button class="btn-icon" title="Plus d'options">⋮</button>
-        <button class="btn-download" onclick="telechargerPDF()">⬇ Télécharger</button>
+        <!-- 1. Annuler (Undo) -->
+        <button class="btn-icon" id="top-undo" title="Annuler (Ctrl+Z)" onclick="undo()" disabled>
+            <i class="fa-solid fa-rotate-left"></i>
+        </button>
+
+        <!-- 2. Rétablir (Redo) -->
+        <button class="btn-icon" id="top-redo" title="Rétablir (Ctrl+Y)" onclick="redo()" disabled>
+            <i class="fa-solid fa-rotate-right"></i>
+        </button>
+
+        <!-- 3. Langue -->
+        <div class="top-dropdown-wrap" id="lang-dropdown-wrap">
+            <button type="button" class="btn-lang" id="btn-lang-trigger" onclick="toggleTopDropdown('lang-menu')" title="Changer la langue du CV">
+                <span>🌐</span>
+                <span id="current-lang-code">{{ cv.langue|default:'fr'|upper }}</span>
+                <i class="fa-solid fa-chevron-down" style="font-size:0.65rem; margin-left:2px; opacity:0.7;"></i>
+            </button>
+            <div class="top-menu-dropdown" id="lang-menu">
+                <div class="tmd-header">Langue du document & du site</div>
+                <button type="button" class="tmd-item {% if cv.langue == 'fr' or not cv.langue %}active{% endif %}" onclick="changerLangueCV('fr', 'FR')">
+                    <span class="tmd-flag">🇫🇷</span>
+                    <span class="tmd-label">Français</span>
+                    <i class="fa-solid fa-check tmd-check"></i>
+                </button>
+                <button type="button" class="tmd-item {% if cv.langue == 'en' %}active{% endif %}" onclick="changerLangueCV('en', 'EN')">
+                    <span class="tmd-flag">🇬🇧</span>
+                    <span class="tmd-label">English</span>
+                    <i class="fa-solid fa-check tmd-check"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- 4. Plus d'options (⋮) -->
+        <div class="top-dropdown-wrap" id="options-dropdown-wrap">
+            <button type="button" class="btn-icon" id="btn-options-trigger" title="Plus d'options" onclick="toggleTopDropdown('options-menu')">
+                <i class="fa-solid fa-ellipsis-vertical"></i>
+            </button>
+            <div class="top-menu-dropdown right-aligned" id="options-menu">
+                <a href="{% url 'cv:preview_cv' cv.pk %}" target="_blank" class="tmd-item">
+                    <i class="fa-solid fa-arrow-up-right-from-square tmd-icon"></i>
+                    <div class="tmd-text">
+                        <span class="tmd-label">Aperçu plein écran</span>
+                        <span class="tmd-sub">Ouvrir dans un nouvel onglet</span>
+                    </div>
+                </a>
+                <button type="button" class="tmd-item" onclick="imprimerCVDirection()">
+                    <i class="fa-solid fa-print tmd-icon"></i>
+                    <div class="tmd-text">
+                        <span class="tmd-label">Imprimer le CV</span>
+                        <span class="tmd-sub">Format A4 optimisé</span>
+                    </div>
+                </button>
+                <button type="button" class="tmd-item" onclick="copierLienPartage()">
+                    <i class="fa-solid fa-link tmd-icon"></i>
+                    <div class="tmd-text">
+                        <span class="tmd-label">Copier le lien public</span>
+                        <span class="tmd-sub">Partager votre CV</span>
+                    </div>
+                </button>
+                <div class="tmd-divider"></div>
+                <a href="{% url 'cv:supprimer_cv' cv.pk %}" class="tmd-item tmd-danger">
+                    <i class="fa-solid fa-trash tmd-icon"></i>
+                    <div class="tmd-text">
+                        <span class="tmd-label">Supprimer ce CV</span>
+                        <span class="tmd-sub">Action irréversible</span>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- 5. Télécharger -->
+        <div class="top-dropdown-wrap" id="download-dropdown-wrap">
+            <button type="button" class="btn-download" id="btn-download-trigger" onclick="toggleTopDropdown('download-menu')" title="Télécharger le CV (PDF)">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="btn-download-icon">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span class="btn-download-text">Télécharger</span>
+            </button>
+            <div class="top-menu-dropdown right-aligned" id="download-menu">
+                <a href="{% url 'export_pdf:telecharger_pdf' cv.pk %}" class="tmd-item primary-action">
+                    <i class="fa-solid fa-file-pdf tmd-icon" style="color:#ef4444; font-size:1.1rem;"></i>
+                    <div class="tmd-text">
+                        <span class="tmd-label">Télécharger le PDF</span>
+                        <span class="tmd-sub">Téléchargement direct instantané</span>
+                    </div>
+                </a>
+                <a href="{% url 'export_pdf:exporter_pdf' cv.pk %}" class="tmd-item">
+                    <i class="fa-solid fa-print tmd-icon" style="color:#3B82F6;"></i>
+                    <div class="tmd-text">
+                        <span class="tmd-label">Page d'impression & export</span>
+                        <span class="tmd-sub">Aperçu A4 haute définition</span>
+                    </div>
+                </a>
+            </div>
+        </div>
     </div>
 
 </div>
+
+<!-- Sélecteur d'onglets pour téléphones & tablettes -->
+<div class="mobile-switch-bar" id="mobile-switch-bar">
+    <button type="button" class="msb-tab active" id="tab-mode-edit" onclick="setMobileEditorMode('edit')">
+        <i class="fa-solid fa-pen-to-square"></i>
+        <span>Formulaire</span>
+    </button>
+    <button type="button" class="msb-tab" id="tab-mode-preview" onclick="setMobileEditorMode('preview')">
+        <i class="fa-solid fa-file-lines"></i>
+        <span>Aperçu du CV</span>
+    </button>
+</div>
+
+<!-- Bouton Flottant (FAB) Aperçu en mode Édition sur Mobile -->
+<button type="button" class="fab-mobile-preview" id="fab-mobile-preview" onclick="setMobileEditorMode('preview')" title="Voir l'aperçu du CV">
+    <i class="fa-solid fa-file-circle-check"></i>
+    <span>Aperçu</span>
+</button>
 
 <div class="main-content">
     <div class="panel-left">
@@ -1652,9 +2624,9 @@
             <div class="form-body">
                 <div class="form-grid">
                     <div class="form-group"><label>Prénom</label><input type="text" value="{{ cv.prenom|default:'' }}"
-                            oninput="majCVTempsReel('prenom', this.value)" placeholder="Jean"></div>
+                            oninput="majCVTempsReel('prenom', this.value)" placeholder="Amadou"></div>
                     <div class="form-group"><label>Nom</label><input type="text" value="{{ cv.nom|default:'' }}"
-                            oninput="majCVTempsReel('nom', this.value)" placeholder="Dupont"></div>
+                            oninput="majCVTempsReel('nom', this.value)" placeholder="Kamano"></div>
                     <div class="form-group full"><label>Titre du poste recherché</label><input type="text"
                             value="{{ cv.poste_recherche|default:'' }}"
                             oninput="majCVTempsReel('poste_recherche', this.value)" placeholder="Développeur Web"></div>
@@ -1665,6 +2637,10 @@
                     <div class="form-group"><label>Téléphone</label><input type="text"
                             value="{{ cv.telephone|default:'' }}" oninput="majCVTempsReel('telephone', this.value)"
                             placeholder="06 12 34 56 78"></div>
+                    <div class="form-group"><label>Date de naissance</label><input type="date"
+                            value="{{ cv.date_naissance|date:'Y-m-d'|default:'' }}"
+                            oninput="majCVTempsReel('date_naissance', this.value)"
+                            class="form-date-input"></div>
                     <div class="form-group"><label>Photo</label>
                         <div class="photo-upload" onclick="document.getElementById('photo-input').click()">
                             {% if cv.photo %}<img src="{{ cv.photo.url }}" alt="Photo">{% else %}📷 Ajouter{% endif %}
@@ -1864,14 +2840,111 @@
 
 
     <div class="panel-right">
+        <!-- Actions flottantes en mode Aperçu (sur smartphone & tablette) -->
+        <div class="mobile-preview-floating-actions" id="mobile-preview-floating-actions">
+            <button type="button" class="btn-float-back-edit" onclick="setMobileEditorMode('edit')">
+                <i class="fa-solid fa-pen-to-square"></i>
+                <span>Modifier</span>
+            </button>
+            <a href="{% url 'export_pdf:telecharger_pdf' cv.pk %}" class="btn-float-download-pdf">
+                <i class="fa-solid fa-download"></i>
+                <span>Télécharger PDF</span>
+            </a>
+        </div>
         <div class="preview-area">
             <div class="preview-loading" id="preview-loading">
                 <div class="spinner"></div>
             </div>
             <div class="preview-paper" id="apercu-cv"
-                style="font-family:{{ cv.police|default:'Arial' }};--cv-color:{{ cv.couleur_principale|default:'#4F46E5' }};">
+                style="font-family:{{ cv.police|default:'Arial' }};--cv-color:{{ cv.couleur_principale|default:'#4F46E5' }};--primary:{{ cv.couleur_principale|default:'#4F46E5' }};--gold:{{ cv.couleur_principale|default:'#4F46E5' }};--accent:{{ cv.couleur_principale|default:'#4F46E5' }};--accent-color:{{ cv.couleur_principale|default:'#4F46E5' }};--teal:{{ cv.couleur_principale|default:'#4F46E5' }};--coral:{{ cv.couleur_principale|default:'#4F46E5' }};--terracotta:{{ cv.couleur_principale|default:'#4F46E5' }};--dark-navy:{{ cv.couleur_principale|default:'#4F46E5' }};--obsidian:{{ cv.couleur_entete|default:'#18181b' }};--slate-dark:{{ cv.couleur_entete|default:'#0f172a' }};--sidebar-bg:{{ cv.couleur_entete|default:'#1a1a2e' }};--dark-bg:{{ cv.couleur_entete|default:'#1a1a2e' }};">
+                <style id="cv-initial-styles">
+                    #apercu-cv p, #apercu-cv li, #apercu-cv td, #apercu-cv dd, #apercu-cv .exp-desc-lux, #apercu-cv .exp-desc-art, #apercu-cv .contact-badge-lux, #apercu-cv .profil-text, #apercu-cv .timeline-desc, #apercu-cv .card-desc, #apercu-cv .item-desc, #apercu-cv .job-desc, #apercu-cv .exp-content, #apercu-cv .skill-item, #apercu-cv .info-value, #apercu-cv .detail-text, #apercu-cv .description {
+                        font-size: {{ cv.taille_police|default:11 }}px !important;
+                        line-height: {{ cv.espacement_ligne|default:'1.25' }} !important;
+                    }
+                    #apercu-cv p, #apercu-cv .exp-timeline-item, #apercu-cv .exp-item, #apercu-cv .experience-item, #apercu-cv .formation-item, #apercu-cv .job-desc, #apercu-cv .exp-desc-lux, #apercu-cv .exp-desc-art, #apercu-cv .profil-text, #apercu-cv .timeline-desc, #apercu-cv .card-desc, #apercu-cv .item-desc, #apercu-cv .description, #apercu-cv .exp-content, #apercu-cv .detail-text, #apercu-cv .skill-group, #apercu-cv .education-item, #apercu-cv .section-block, #apercu-cv .mb-4 {
+                        margin-bottom: {{ cv.espacement_paragraphes|default:10 }}px !important;
+                    }
+                </style>
                 {% include cv.template.fichier_template|default:'cv/modeles/classique.html' %}
+                <style id="dynamic-photo-shape-override">
+                    #apercu-cv .photo-frame-lux,
+                    #apercu-cv .photo-placeholder-lux,
+                    #apercu-cv .header-photo,
+                    #apercu-cv .photo-tech,
+                    #apercu-cv .photo-creative,
+                    #apercu-cv .photo-art,
+                    #apercu-cv .photo-frame-stripe,
+                    #apercu-cv .photo-placeholder-stripe,
+                    #apercu-cv .photo-frame-tit,
+                    #apercu-cv .photo-placeholder-tit,
+                    #apercu-cv .photo-square,
+                    #apercu-cv .photo-square img,
+                    #apercu-cv .photo-square .ph,
+                    #apercu-cv .prestige-photo-wrap,
+                    #apercu-cv .prestige-photo,
+                    #apercu-cv .photo-ring,
+                    #apercu-cv .photo-ring img,
+                    #apercu-cv .photo-ring .photo-placeholder,
+                    #apercu-cv .hero-avatar,
+                    #apercu-cv .profile-photo-wrap,
+                    #apercu-cv .profile-photo,
+                    #apercu-cv .avatar-img,
+                    #apercu-cv .photo-circle,
+                    #apercu-cv .photo-placeholder,
+                    #apercu-cv .photo-frame-hor,
+                    #apercu-cv .creative-photo,
+                    #apercu-cv .photo-box,
+                    #apercu-cv .photo-de-profil,
+                    #apercu-cv .cv-photo,
+                    #apercu-cv .profil-photo,
+                    #apercu-cv .photo-container,
+                    #apercu-cv .photo-wrapper,
+                    #apercu-cv .profile-picture,
+                    #apercu-cv .avatar,
+                    #apercu-cv .user-avatar,
+                    #apercu-cv .user-photo,
+                    #apercu-cv .photo-profil,
+                    #apercu-cv .hero-photo,
+                    #apercu-cv .side-photo,
+                    #apercu-cv [data-cv="photo"],
+                    #apercu-cv .photo,
+                    #apercu-cv img.photo,
+                    #apercu-cv .photo img,
+                    #apercu-cv .photo-container img,
+                    #apercu-cv .photo-wrapper img,
+                    #apercu-cv .profil-photo img,
+                    #apercu-cv [class*="photo-frame"],
+                    #apercu-cv [class*="photo-placeholder"],
+                    #apercu-cv img[class*="photo"],
+                    #apercu-cv img[class*="avatar"],
+                    #apercu-cv div[class*="photo"],
+                    #apercu-cv div[class*="avatar"] {
+                        border-radius: {% if cv.forme_photo == 'square' %}2px{% elif cv.forme_photo == 'rounded' %}22%{% else %}50%{% endif %} !important;
+                        overflow: hidden !important;
+                    }
+                </style>
             </div>
+        </div>
+
+        <!-- ─── Barre de Zoom Flottante (Canva / Figma style) ─── -->
+        <div class="floating-zoom-bar" id="floating-zoom-bar">
+            <button type="button" class="fzb-btn" onclick="zoomCVStep(-0.1)" title="Zoom arrière (-)">
+                <i class="fa-solid fa-minus"></i>
+            </button>
+            <button type="button" class="fzb-btn fzb-value-btn" onclick="resetZoomCV()" title="Cliquez pour réajuster à l'écran">
+                <span id="fzb-zoom-percent">Ajuster</span>
+            </button>
+            <button type="button" class="fzb-btn" onclick="zoomCVStep(0.1)" title="Zoom avant (+)">
+                <i class="fa-solid fa-plus"></i>
+            </button>
+            <div class="fzb-sep"></div>
+            <button type="button" class="fzb-btn" onclick="setZoomCV(1.0)" title="Taille réelle 100%">
+                <span style="font-size:0.75rem;font-weight:700;">100%</span>
+            </button>
+            <button type="button" class="fzb-btn" onclick="togglePreview()" title="Aperçu Plein écran">
+                <i class="fa-solid fa-expand"></i>
+            </button>
         </div>
 
         <!-- Overlay pour fermer les panneaux -->
@@ -2016,40 +3089,231 @@
             </div>
         </div>
 
-        <!-- 3. Police -->
+        <!-- 3. Police (36 polices pro & Word) -->
         <div class="tp" id="tp-font">
             <div class="tp-head">
-                <h3><i class="fa-solid fa-font"></i> Police d'écriture</h3>
+                <h3><i class="fa-solid fa-font"></i> Police d'écriture (36 polices)</h3>
                 <button class="tp-close" onclick="closeAllTbPanels()">✕</button>
             </div>
-            <div class="font-grid">
-                <div class="font-opt {% if cv.police == 'Roboto' %}active{% endif %}"
-                    style="font-family:'Roboto',sans-serif" onclick="selectFont('Roboto',this)"><span
-                        class="fn">Roboto</span><span class="fs">Aa Bb Cc 123</span></div>
-                <div class="font-opt {% if cv.police == 'Open Sans' %}active{% endif %}"
-                    style="font-family:'Open Sans',sans-serif" onclick="selectFont('Open Sans',this)"><span
-                        class="fn">Open Sans</span><span class="fs">Aa Bb Cc 123</span></div>
-                <div class="font-opt {% if cv.police == 'Lato' %}active{% endif %}"
-                    style="font-family:'Lato',sans-serif" onclick="selectFont('Lato',this)"><span
-                        class="fn">Lato</span><span class="fs">Aa Bb Cc 123</span></div>
-                <div class="font-opt {% if cv.police == 'Montserrat' %}active{% endif %}"
-                    style="font-family:'Montserrat',sans-serif" onclick="selectFont('Montserrat',this)"><span
-                        class="fn">Montserrat</span><span class="fs">Aa Bb Cc 123</span></div>
-                <div class="font-opt {% if cv.police == 'Poppins' %}active{% endif %}"
-                    style="font-family:'Poppins',sans-serif" onclick="selectFont('Poppins',this)"><span
-                        class="fn">Poppins</span><span class="fs">Aa Bb Cc 123</span></div>
-                <div class="font-opt {% if cv.police == 'Inter' %}active{% endif %}"
-                    style="font-family:'Inter',sans-serif" onclick="selectFont('Inter',this)"><span
-                        class="fn">Inter</span><span class="fs">Aa Bb Cc 123</span></div>
-                <div class="font-opt {% if cv.police == 'Source Sans Pro' %}active{% endif %}"
-                    style="font-family:'Source Sans Pro',sans-serif" onclick="selectFont('Source Sans Pro',this)"><span
-                        class="fn">Source Sans Pro</span><span class="fs">Aa Bb Cc 123</span></div>
+
+            <!-- Barre de recherche -->
+            <div class="font-search-wrap">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="font-search-input" placeholder="Rechercher une police (ex: Calibri, Arial, Garamond...)" oninput="filterFontList(this.value)">
             </div>
-            <div class="font-preview" id="font-preview"
-                style="font-family:'{{ cv.police|default:'Inter' }}',sans-serif">Aperçu — {{ cv.police|default:'Inter'
-                }} — Jean Dupont</div>
+
+            <!-- Onglets de catégories -->
+            <div class="font-cat-pills">
+                <button class="fcat-pill active" onclick="filterFontCat('all', this)">Toutes (36)</button>
+                <button class="fcat-pill" onclick="filterFontCat('word', this)"><i class="fa-solid fa-file-word"></i> Word / ATS (10)</button>
+                <button class="fcat-pill" onclick="filterFontCat('sans', this)">Modernes Sans (18)</button>
+                <button class="fcat-pill" onclick="filterFontCat('serif', this)">Élégantes Serif (8)</button>
+            </div>
+
+            <!-- Grille de polices -->
+            <div class="font-grid" id="font-grid-list">
+                <!-- ── 1. POLICES WORD & STANDARDS ATS (10) ── -->
+                <div class="font-opt {% if cv.police == 'Calibri' %}active{% endif %}" data-cat="word" data-name="calibri"
+                    style="font-family:'Calibri',sans-serif" onclick="selectFont('Calibri',this)">
+                    <div class="font-opt-top"><span class="fn">Calibri</span><span class="fbadge">Word</span></div>
+                    <span class="fs">Aa Bb Cc 123</span>
+                </div>
+                <div class="font-opt {% if cv.police == 'Arial' %}active{% endif %}" data-cat="word" data-name="arial"
+                    style="font-family:'Arial',sans-serif" onclick="selectFont('Arial',this)">
+                    <div class="font-opt-top"><span class="fn">Arial</span><span class="fbadge">Word / ATS</span></div>
+                    <span class="fs">Aa Bb Cc 123</span>
+                </div>
+                <div class="font-opt {% if cv.police == 'Times New Roman' %}active{% endif %}" data-cat="word" data-name="times new roman"
+                    style="font-family:'Times New Roman',serif" onclick="selectFont('Times New Roman',this)">
+                    <div class="font-opt-top"><span class="fn">Times New Roman</span><span class="fbadge">Word</span></div>
+                    <span class="fs">Aa Bb Cc 123</span>
+                </div>
+                <div class="font-opt {% if cv.police == 'Georgia' %}active{% endif %}" data-cat="word" data-name="georgia"
+                    style="font-family:'Georgia',serif" onclick="selectFont('Georgia',this)">
+                    <div class="font-opt-top"><span class="fn">Georgia</span><span class="fbadge">Word</span></div>
+                    <span class="fs">Aa Bb Cc 123</span>
+                </div>
+                <div class="font-opt {% if cv.police == 'Garamond' %}active{% endif %}" data-cat="word" data-name="garamond"
+                    style="font-family:'Garamond',serif" onclick="selectFont('Garamond',this)">
+                    <div class="font-opt-top"><span class="fn">Garamond</span><span class="fbadge">Word</span></div>
+                    <span class="fs">Aa Bb Cc 123</span>
+                </div>
+                <div class="font-opt {% if cv.police == 'Cambria' %}active{% endif %}" data-cat="word" data-name="cambria"
+                    style="font-family:'Cambria',serif" onclick="selectFont('Cambria',this)">
+                    <div class="font-opt-top"><span class="fn">Cambria</span><span class="fbadge">Word</span></div>
+                    <span class="fs">Aa Bb Cc 123</span>
+                </div>
+                <div class="font-opt {% if cv.police == 'Verdana' %}active{% endif %}" data-cat="word" data-name="verdana"
+                    style="font-family:'Verdana',sans-serif" onclick="selectFont('Verdana',this)">
+                    <div class="font-opt-top"><span class="fn">Verdana</span><span class="fbadge">Word</span></div>
+                    <span class="fs">Aa Bb Cc 123</span>
+                </div>
+                <div class="font-opt {% if cv.police == 'Trebuchet MS' %}active{% endif %}" data-cat="word" data-name="trebuchet ms"
+                    style="font-family:'Trebuchet MS',sans-serif" onclick="selectFont('Trebuchet MS',this)">
+                    <div class="font-opt-top"><span class="fn">Trebuchet MS</span><span class="fbadge">Word</span></div>
+                    <span class="fs">Aa Bb Cc 123</span>
+                </div>
+                <div class="font-opt {% if cv.police == 'Tahoma' %}active{% endif %}" data-cat="word" data-name="tahoma"
+                    style="font-family:'Tahoma',sans-serif" onclick="selectFont('Tahoma',this)">
+                    <div class="font-opt-top"><span class="fn">Tahoma</span><span class="fbadge">Word</span></div>
+                    <span class="fs">Aa Bb Cc 123</span>
+                </div>
+                <div class="font-opt {% if cv.police == 'Century Gothic' %}active{% endif %}" data-cat="word" data-name="century gothic"
+                    style="font-family:'Century Gothic',sans-serif" onclick="selectFont('Century Gothic',this)">
+                    <div class="font-opt-top"><span class="fn">Century Gothic</span><span class="fbadge">Word</span></div>
+                    <span class="fs">Aa Bb Cc 123</span>
+                </div>
+
+                <!-- ── 2. POLICES MODERNES & SANS-SERIF (18) ── -->
+                <div class="font-opt {% if cv.police == 'Inter' or not cv.police %}active{% endif %}" data-cat="sans" data-name="inter"
+                    style="font-family:'Inter',sans-serif" onclick="selectFont('Inter',this)">
+                    <div class="font-opt-top"><span class="fn">Inter</span><span class="fbadge">Google Pro</span></div>
+                    <span class="fs">Aa Bb Cc 123</span>
+                </div>
+                <div class="font-opt {% if cv.police == 'Roboto' %}active{% endif %}" data-cat="sans" data-name="roboto"
+                    style="font-family:'Roboto',sans-serif" onclick="selectFont('Roboto',this)">
+                    <div class="font-opt-top"><span class="fn">Roboto</span><span class="fbadge">Google Pro</span></div>
+                    <span class="fs">Aa Bb Cc 123</span>
+                </div>
+                <div class="font-opt {% if cv.police == 'Open Sans' %}active{% endif %}" data-cat="sans" data-name="open sans"
+                    style="font-family:'Open Sans',sans-serif" onclick="selectFont('Open Sans',this)">
+                    <div class="font-opt-top"><span class="fn">Open Sans</span><span class="fbadge">Google Pro</span></div>
+                    <span class="fs">Aa Bb Cc 123</span>
+                </div>
+                <div class="font-opt {% if cv.police == 'Lato' %}active{% endif %}" data-cat="sans" data-name="lato"
+                    style="font-family:'Lato',sans-serif" onclick="selectFont('Lato',this)">
+                    <div class="font-opt-top"><span class="fn">Lato</span><span class="fbadge">Google Pro</span></div>
+                    <span class="fs">Aa Bb Cc 123</span>
+                </div>
+                <div class="font-opt {% if cv.police == 'Montserrat' %}active{% endif %}" data-cat="sans" data-name="montserrat"
+                    style="font-family:'Montserrat',sans-serif" onclick="selectFont('Montserrat',this)">
+                    <div class="font-opt-top"><span class="fn">Montserrat</span><span class="fbadge">Impact</span></div>
+                    <span class="fs">Aa Bb Cc 123</span>
+                </div>
+                <div class="font-opt {% if cv.police == 'Poppins' %}active{% endif %}" data-cat="sans" data-name="poppins"
+                    style="font-family:'Poppins',sans-serif" onclick="selectFont('Poppins',this)">
+                    <div class="font-opt-top"><span class="fn">Poppins</span><span class="fbadge">Tendance</span></div>
+                    <span class="fs">Aa Bb Cc 123</span>
+                </div>
+                <div class="font-opt {% if cv.police == 'Plus Jakarta Sans' %}active{% endif %}" data-cat="sans" data-name="plus jakarta sans"
+                    style="font-family:'Plus Jakarta Sans',sans-serif" onclick="selectFont('Plus Jakarta Sans',this)">
+                    <div class="font-opt-top"><span class="fn">Plus Jakarta Sans</span><span class="fbadge">Premium</span></div>
+                    <span class="fs">Aa Bb Cc 123</span>
+                </div>
+                <div class="font-opt {% if cv.police == 'Outfit' %}active{% endif %}" data-cat="sans" data-name="outfit"
+                    style="font-family:'Outfit',sans-serif" onclick="selectFont('Outfit',this)">
+                    <div class="font-opt-top"><span class="fn">Outfit</span><span class="fbadge">Moderne</span></div>
+                    <span class="fs">Aa Bb Cc 123</span>
+                </div>
+                <div class="font-opt {% if cv.police == 'DM Sans' %}active{% endif %}" data-cat="sans" data-name="dm sans"
+                    style="font-family:'DM Sans',sans-serif" onclick="selectFont('DM Sans',this)">
+                    <div class="font-opt-top"><span class="fn">DM Sans</span><span class="fbadge">Minimal</span></div>
+                    <span class="fs">Aa Bb Cc 123</span>
+                </div>
+                <div class="font-opt {% if cv.police == 'Raleway' %}active{% endif %}" data-cat="sans" data-name="raleway"
+                    style="font-family:'Raleway',sans-serif" onclick="selectFont('Raleway',this)">
+                    <div class="font-opt-top"><span class="fn">Raleway</span><span class="fbadge">Design</span></div>
+                    <span class="fs">Aa Bb Cc 123</span>
+                </div>
+                <div class="font-opt {% if cv.police == 'Nunito' %}active{% endif %}" data-cat="sans" data-name="nunito"
+                    style="font-family:'Nunito',sans-serif" onclick="selectFont('Nunito',this)">
+                    <div class="font-opt-top"><span class="fn">Nunito</span><span class="fbadge">Moderne</span></div>
+                    <span class="fs">Aa Bb Cc 123</span>
+                </div>
+                <div class="font-opt {% if cv.police == 'Work Sans' %}active{% endif %}" data-cat="sans" data-name="work sans"
+                    style="font-family:'Work Sans',sans-serif" onclick="selectFont('Work Sans',this)">
+                    <div class="font-opt-top"><span class="fn">Work Sans</span><span class="fbadge">Technique</span></div>
+                    <span class="fs">Aa Bb Cc 123</span>
+                </div>
+                <div class="font-opt {% if cv.police == 'Manrope' %}active{% endif %}" data-cat="sans" data-name="manrope"
+                    style="font-family:'Manrope',sans-serif" onclick="selectFont('Manrope',this)">
+                    <div class="font-opt-top"><span class="fn">Manrope</span><span class="fbadge">Corporate</span></div>
+                    <span class="fs">Aa Bb Cc 123</span>
+                </div>
+                <div class="font-opt {% if cv.police == 'Fira Sans' %}active{% endif %}" data-cat="sans" data-name="fira sans"
+                    style="font-family:'Fira Sans',sans-serif" onclick="selectFont('Fira Sans',this)">
+                    <div class="font-opt-top"><span class="fn">Fira Sans</span><span class="fbadge">Tech</span></div>
+                    <span class="fs">Aa Bb Cc 123</span>
+                </div>
+                <div class="font-opt {% if cv.police == 'PT Sans' %}active{% endif %}" data-cat="sans" data-name="pt sans"
+                    style="font-family:'PT Sans',sans-serif" onclick="selectFont('PT Sans',this)">
+                    <div class="font-opt-top"><span class="fn">PT Sans</span><span class="fbadge">Classique</span></div>
+                    <span class="fs">Aa Bb Cc 123</span>
+                </div>
+                <div class="font-opt {% if cv.police == 'Ubuntu' %}active{% endif %}" data-cat="sans" data-name="ubuntu"
+                    style="font-family:'Ubuntu',sans-serif" onclick="selectFont('Ubuntu',this)">
+                    <div class="font-opt-top"><span class="fn">Ubuntu</span><span class="fbadge">Tech</span></div>
+                    <span class="fs">Aa Bb Cc 123</span>
+                </div>
+                <div class="font-opt {% if cv.police == 'Space Grotesk' %}active{% endif %}" data-cat="sans" data-name="space grotesk"
+                    style="font-family:'Space Grotesk',sans-serif" onclick="selectFont('Space Grotesk',this)">
+                    <div class="font-opt-top"><span class="fn">Space Grotesk</span><span class="fbadge">Créatif</span></div>
+                    <span class="fs">Aa Bb Cc 123</span>
+                </div>
+                <div class="font-opt {% if cv.police == 'Source Sans 3' %}active{% endif %}" data-cat="sans" data-name="source sans 3"
+                    style="font-family:'Source Sans 3',sans-serif" onclick="selectFont('Source Sans 3',this)">
+                    <div class="font-opt-top"><span class="fn">Source Sans 3</span><span class="fbadge">Adobe</span></div>
+                    <span class="fs">Aa Bb Cc 123</span>
+                </div>
+                <div class="font-opt {% if cv.police == 'Quicksand' %}active{% endif %}" data-cat="sans" data-name="quicksand"
+                    style="font-family:'Quicksand',sans-serif" onclick="selectFont('Quicksand',this)">
+                    <div class="font-opt-top"><span class="fn">Quicksand</span><span class="fbadge">Doux</span></div>
+                    <span class="fs">Aa Bb Cc 123</span>
+                </div>
+                <div class="font-opt {% if cv.police == 'Archivo' %}active{% endif %}" data-cat="sans" data-name="archivo"
+                    style="font-family:'Archivo',sans-serif" onclick="selectFont('Archivo',this)">
+                    <div class="font-opt-top"><span class="fn">Archivo</span><span class="fbadge">Impact</span></div>
+                    <span class="fs">Aa Bb Cc 123</span>
+                </div>
+
+                <!-- ── 3. POLICES ÉLÉGANTES & SERIF (8) ── -->
+                <div class="font-opt {% if cv.police == 'Playfair Display' %}active{% endif %}" data-cat="serif" data-name="playfair display"
+                    style="font-family:'Playfair Display',serif" onclick="selectFont('Playfair Display',this)">
+                    <div class="font-opt-top"><span class="fn">Playfair Display</span><span class="fbadge">Luxe</span></div>
+                    <span class="fs">Aa Bb Cc 123</span>
+                </div>
+                <div class="font-opt {% if cv.police == 'Merriweather' %}active{% endif %}" data-cat="serif" data-name="merriweather"
+                    style="font-family:'Merriweather',serif" onclick="selectFont('Merriweather',this)">
+                    <div class="font-opt-top"><span class="fn">Merriweather</span><span class="fbadge">Lecture</span></div>
+                    <span class="fs">Aa Bb Cc 123</span>
+                </div>
+                <div class="font-opt {% if cv.police == 'Lora' %}active{% endif %}" data-cat="serif" data-name="lora"
+                    style="font-family:'Lora',serif" onclick="selectFont('Lora',this)">
+                    <div class="font-opt-top"><span class="fn">Lora</span><span class="fbadge">Élégant</span></div>
+                    <span class="fs">Aa Bb Cc 123</span>
+                </div>
+                <div class="font-opt {% if cv.police == 'Cormorant Garamond' %}active{% endif %}" data-cat="serif" data-name="cormorant garamond"
+                    style="font-family:'Cormorant Garamond',serif" onclick="selectFont('Cormorant Garamond',this)">
+                    <div class="font-opt-top"><span class="fn">Cormorant Garamond</span><span class="fbadge">Prestige</span></div>
+                    <span class="fs">Aa Bb Cc 123</span>
+                </div>
+                <div class="font-opt {% if cv.police == 'Libre Baskerville' %}active{% endif %}" data-cat="serif" data-name="libre baskerville"
+                    style="font-family:'Libre Baskerville',serif" onclick="selectFont('Libre Baskerville',this)">
+                    <div class="font-opt-top"><span class="fn">Libre Baskerville</span><span class="fbadge">Juridique</span></div>
+                    <span class="fs">Aa Bb Cc 123</span>
+                </div>
+                <div class="font-opt {% if cv.police == 'Bitter' %}active{% endif %}" data-cat="serif" data-name="bitter"
+                    style="font-family:'Bitter',serif" onclick="selectFont('Bitter',this)">
+                    <div class="font-opt-top"><span class="fn">Bitter</span><span class="fbadge">Solide</span></div>
+                    <span class="fs">Aa Bb Cc 123</span>
+                </div>
+                <div class="font-opt {% if cv.police == 'Cinzel' %}active{% endif %}" data-cat="serif" data-name="cinzel"
+                    style="font-family:'Cinzel',serif" onclick="selectFont('Cinzel',this)">
+                    <div class="font-opt-top"><span class="fn">Cinzel</span><span class="fbadge">Impérial</span></div>
+                    <span class="fs">Aa Bb Cc 123</span>
+                </div>
+                <div class="font-opt {% if cv.police == 'Bodoni Moda' %}active{% endif %}" data-cat="serif" data-name="bodoni moda"
+                    style="font-family:'Bodoni Moda',serif" onclick="selectFont('Bodoni Moda',this)">
+                    <div class="font-opt-top"><span class="fn">Bodoni Moda</span><span class="fbadge">Haute Couture</span></div>
+                    <span class="fs">Aa Bb Cc 123</span>
+                </div>
+            </div>
+
+            <!-- Aperçu de la police choisie (Correction du bug template) -->
+            <div class="font-preview" id="font-preview" style="font-family:'{{ cv.police|default:'Inter' }}',sans-serif;">Aperçu — {{ cv.police|default:'Inter' }} — Amadou Kamano</div>
+
             <button id="btn-apply-font" onclick="applySelectedFont()"
-                style="margin-top:12px;width:100%;padding:10px;background:var(--accent);color:#fff;border:none;border-radius:8px;cursor:pointer;font-weight:700;font-size:.85rem;">Appliquer</button>
+                style="margin-top:12px;width:100%;padding:10px;background:var(--accent);color:#fff;border:none;border-radius:8px;cursor:pointer;font-weight:700;font-size:.85rem;">Appliquer cette police</button>
         </div>
 
         <!-- 4. Texte (taille + interligne + espacement) -->
@@ -2061,13 +3325,13 @@
             <div class="tp-label">Taille globale</div>
             <div class="tp-slider-row">
                 <label>Taille</label>
-                <input type="range" id="size-slider" min="1" max="3" step="1"
-                    value="{% if cv.taille_police <= 10 %}1{% elif cv.taille_police >= 13 %}3{% else %}2{% endif %}">
-                <span class="val" id="size-label">{% if cv.taille_police <= 10 %}Petit{% elif cv.taille_police >= 13 %}Grand{% else %}Normal{% endif %}</span>
+                <input type="range" id="size-slider" min="8" max="18" step="1"
+                    value="{{ cv.taille_police|default:'11' }}">
+                <span class="val" id="size-label">{{ cv.taille_police|default:'11' }}px</span>
             </div>
             <div
-                style="display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);margin-top:-8px;margin-bottom:14px;">
-                <span>Petit</span><span>Normal</span><span>Grand</span>
+                style="display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);margin-top:-8px;margin-bottom:14px;padding: 0 67px 0 122px;">
+                <span>8px</span><span>11px</span><span>18px</span>
             </div>
             <hr class="tp-section-divider">
             <div class="tp-label">Interligne</div>
@@ -2133,17 +3397,17 @@
             </div>
             <div class="tp-label" style="margin-top:4px;">Forme</div>
             <div class="shape-opts">
-                <div class="shape-opt active" onclick="applyPhotoShape('circle',this)">
-                    <div class="sh-icon">⬤</div>
+                <div class="shape-opt {% if cv.forme_photo == 'circle' or not cv.forme_photo %}active{% endif %}" data-shape="circle" onclick="applyPhotoShape('circle',this)" title="Cercle">
+                    <div class="sh-preview-wrap"><span class="sh-shape-badge circle"></span></div>
                     <div class="sh-label">Cercle</div>
                 </div>
-                <div class="shape-opt" onclick="applyPhotoShape('square',this)">
-                    <div class="sh-icon">■</div>
-                    <div class="sh-label">Carré</div>
+                <div class="shape-opt {% if cv.forme_photo == 'rounded' %}active{% endif %}" data-shape="rounded" onclick="applyPhotoShape('rounded',this)" title="Arrondi (doux)">
+                    <div class="sh-preview-wrap"><span class="sh-shape-badge rounded"></span></div>
+                    <div class="sh-label">Arrondi</div>
                 </div>
-                <div class="shape-opt" onclick="applyPhotoShape('rect',this)">
-                    <div class="sh-icon">▬</div>
-                    <div class="sh-label">Rectangle</div>
+                <div class="shape-opt {% if cv.forme_photo == 'square' %}active{% endif %}" data-shape="square" onclick="applyPhotoShape('square',this)" title="Carré">
+                    <div class="sh-preview-wrap"><span class="sh-shape-badge square"></span></div>
+                    <div class="sh-label">Carré</div>
                 </div>
             </div>
         </div>
@@ -2167,7 +3431,7 @@
         </div>
 
         <!-- ══════════════ BARRE D'OUTILS PRINCIPALE ══════════════ -->
-        <div class="preview-toolbar" id="cv-toolbar" data-cv-pk="{{ cv.pk }}" data-csrf="{{ csrf_token }}">
+        <div class="preview-toolbar" id="cv-toolbar" data-cv-pk="{{ cv.pk }}" data-csrf="{{ csrf_token }}" data-cv-police="{{ cv.police|default:'Inter' }}" data-cv-color="{{ cv.couleur_principale|default:'#4F46E5' }}" data-cv-entete="{{ cv.couleur_entete|default:'#18181b' }}" data-cv-forme-photo="{{ cv.forme_photo|default:'circle' }}">
 
             <!-- Undo / Redo -->
             <button class="tb-btn tb-btn-sm" id="tb-undo" onclick="undo()" data-tip="Annuler" disabled>
@@ -2249,58 +3513,66 @@
 {% block extra_js %}
 <!-- Modale pour ajouter/éditer un élément (expérience, formation) -->
 <div id="modale-element"
-    style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:500;align-items:center;justify-content:center;">
+    style="display:none;position:fixed;inset:0;background:rgba(15, 20, 32, 0.6);backdrop-filter:blur(4px);z-index:500;align-items:center;justify-content:center;">
     <div
-        style="background:#fff;border-radius:12px;padding:28px;width:520px;max-width:95vw;max-height:90vh;overflow-y:auto;">
+        style="background:var(--bg-surface);color:var(--text-primary);border:1px solid var(--border);border-radius:12px;padding:28px;width:520px;max-width:95vw;max-height:90vh;overflow-y:auto;box-shadow:var(--shadow-lg);">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
-            <h3 id="modale-titre" style="font-size:1rem;font-weight:700;">Ajouter</h3>
+            <h3 id="modale-titre" style="font-size:1rem;font-weight:700;color:var(--text-primary);">Ajouter</h3>
             <button onclick="fermerModale()"
-                style="background:none;border:none;font-size:1.3rem;cursor:pointer;color:#667085;">✕</button>
+                style="background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--text-secondary);">✕</button>
         </div>
         <input type="hidden" id="modale-section-id">
         <input type="hidden" id="modale-element-id">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
             <div style="grid-column:1/-1;"><label
-                    style="font-size:.75rem;font-weight:600;color:#667085;text-transform:uppercase;">Titre
+                    style="font-size:.75rem;font-weight:600;color:var(--text-secondary);text-transform:uppercase;">Titre
                     *</label><input id="el-titre" type="text" placeholder="Ex: Développeur Web"
-                    style="width:100%;padding:10px 12px;border:1px solid #E5E8EE;border-radius:8px;font-size:.9rem;margin-top:4px;">
+                    style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-size:.9rem;margin-top:4px;background:var(--bg-surface);color:var(--text-primary);">
             </div>
             <div style="grid-column:1/-1;"><label
-                    style="font-size:.75rem;font-weight:600;color:#667085;text-transform:uppercase;">Entreprise /
+                    style="font-size:.75rem;font-weight:600;color:var(--text-secondary);text-transform:uppercase;">Entreprise /
                     École</label><input id="el-sous-titre" type="text" placeholder="Ex: Google"
-                    style="width:100%;padding:10px 12px;border:1px solid #E5E8EE;border-radius:8px;font-size:.9rem;margin-top:4px;">
+                    style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-size:.9rem;margin-top:4px;background:var(--bg-surface);color:var(--text-primary);">
             </div>
-            <div><label style="font-size:.75rem;font-weight:600;color:#667085;text-transform:uppercase;">Date
-                    début</label><input id="el-date-debut" type="month"
-                    style="width:100%;padding:10px 12px;border:1px solid #E5E8EE;border-radius:8px;font-size:.9rem;margin-top:4px;">
+            <!-- Date début -->
+            <div>
+                <label style="font-size:.75rem;font-weight:600;color:var(--text-secondary);text-transform:uppercase;">Date début</label>
+                <div style="margin-top:4px;">
+                    <input type="date" id="el-date-debut" class="form-date-input" placeholder="jj/mm/aaaa">
+                </div>
             </div>
-            <div><label style="font-size:.75rem;font-weight:600;color:#667085;text-transform:uppercase;">Date
-                    fin</label><input id="el-date-fin" type="month"
-                    style="width:100%;padding:10px 12px;border:1px solid #E5E8EE;border-radius:8px;font-size:.9rem;margin-top:4px;"><label
-                    style="font-size:.8rem;margin-top:6px;display:flex;align-items:center;gap:6px;"><input
-                        id="el-en-cours" type="checkbox"
-                        onchange="document.getElementById('el-date-fin').disabled=this.checked"> En cours</label></div>
+
+            <!-- Date fin -->
+            <div>
+                <label style="font-size:.75rem;font-weight:600;color:var(--text-secondary);text-transform:uppercase;">Date fin</label>
+                <div style="margin-top:4px;">
+                    <input type="date" id="el-date-fin" class="form-date-input" placeholder="jj/mm/aaaa">
+                </div>
+                <label style="font-size:.8rem;margin-top:6px;display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--text-secondary);">
+                    <input id="el-en-cours" type="checkbox" onchange="toggleEnCours(this.checked)"> Poste actuel / En cours
+                </label>
+            </div>
             <div><label
-                    style="font-size:.75rem;font-weight:600;color:#667085;text-transform:uppercase;">Lieu</label><input
+                    style="font-size:.75rem;font-weight:600;color:var(--text-secondary);text-transform:uppercase;">Lieu</label><input
                     id="el-lieu" type="text" placeholder="Paris"
-                    style="width:100%;padding:10px 12px;border:1px solid #E5E8EE;border-radius:8px;font-size:.9rem;margin-top:4px;">
+                    style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-size:.9rem;margin-top:4px;background:var(--bg-surface);color:var(--text-primary);">
             </div>
             <div style="grid-column:1/-1;">
                 <label
-                    style="font-size:.75rem;font-weight:600;color:#667085;text-transform:uppercase;">Description</label>
-                <div class="ai-textarea-wrap" style="border:1px solid #E5E8EE;border-radius:8px;margin-top:4px;overflow:hidden;background:#fff;position:relative;">
+                    style="font-size:.75rem;font-weight:600;color:var(--text-secondary);text-transform:uppercase;">Description</label>
+                <div class="ai-textarea-wrap" style="border:1px solid var(--border);border-radius:8px;margin-top:4px;overflow:hidden;background:var(--bg-surface);position:relative;">
                     <textarea id="el-description" rows="4" placeholder="Commence à rédiger ici..."
-                        style="width:100%;padding:10px 12px;border:none;outline:none;font-size:.9rem;resize:vertical;font-family:inherit;box-sizing:border-box;display:block;"></textarea>
+                        style="width:100%;padding:10px 12px;border:none;outline:none;font-size:.9rem;resize:vertical;font-family:inherit;box-sizing:border-box;display:block;background:var(--bg-surface);color:var(--text-primary);"></textarea>
                     <div
-                        style="display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:#F9FAFB;border-top:1px solid #E5E8EE;">
-                        <div style="display:flex;gap:8px;color:#667085;font-size:.85rem;font-weight:700;">
+                        style="display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:var(--bg-surface-2);border-top:1px solid var(--border);">
+                        <div style="display:flex;gap:8px;color:var(--text-secondary);font-size:.85rem;font-weight:700;">
                             <span style="cursor:pointer;padding:2px 6px;" title="Gras">B</span>
                             <span style="cursor:pointer;padding:2px 6px;font-style:italic;" title="Italique">I</span>
                             <span style="cursor:pointer;padding:2px 6px;text-decoration:underline;"
                                 title="Souligné">U</span>
                         </div>
                         <button type="button" onclick="triggerAIModalDescription()"
-                            style="background:#fff;border:1px solid #D0D5DD;border-radius:6px;padding:5px 12px;font-size:.78rem;font-weight:600;color:#344054;cursor:pointer;display:flex;align-items:center;gap:6px;box-shadow:0 1px 2px rgba(16,24,40,0.05);">
+                            style="background:var(--bg-surface);border:1px solid var(--border);border-radius:6px;padding:5px 12px;font-size:.78rem;font-weight:600;color:var(--text-primary);cursor:pointer;display:flex;align-items:center;gap:6px;box-shadow:var(--shadow-sm);">
                             ✨ Suggestions de l'IA
                         </button>
                     </div>
@@ -2310,30 +3582,30 @@
         </div>
         <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:20px;">
             <button onclick="fermerModale()"
-                style="padding:10px 20px;border:1px solid #E5E8EE;border-radius:8px;background:#fff;cursor:pointer;font-size:.9rem;">Annuler</button>
+                style="padding:10px 20px;border:1px solid var(--btn-secondary-border);border-radius:8px;background:var(--btn-secondary-bg);color:var(--btn-secondary-text);cursor:pointer;font-size:.9rem;">Annuler</button>
             <button onclick="sauvegarderElement()"
-                style="padding:10px 20px;background:#4F46E5;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:.9rem;font-weight:700;">Enregistrer</button>
+                style="padding:10px 20px;background:var(--accent);color:var(--accent-text);border:none;border-radius:8px;cursor:pointer;font-size:.9rem;font-weight:700;">Enregistrer</button>
         </div>
     </div>
 </div>
 
 <!-- Modale compétence -->
 <div id="modale-competence"
-    style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:500;align-items:center;justify-content:center;">
-    <div style="background:#fff;border-radius:12px;padding:28px;width:420px;max-width:95vw;">
+    style="display:none;position:fixed;inset:0;background:rgba(15,20,32,0.6);backdrop-filter:blur(4px);z-index:500;align-items:center;justify-content:center;">
+    <div style="background:var(--bg-surface);color:var(--text-primary);border:1px solid var(--border);border-radius:12px;padding:28px;width:420px;max-width:95vw;box-shadow:var(--shadow-lg);">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
-            <h3 style="font-size:1rem;font-weight:700;">Ajouter une compétence</h3>
+            <h3 style="font-size:1rem;font-weight:700;color:var(--text-primary);">Ajouter une compétence</h3>
             <button onclick="document.getElementById('modale-competence').style.display='none'"
-                style="background:none;border:none;font-size:1.3rem;cursor:pointer;color:#667085;">✕</button>
+                style="background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--text-secondary);">✕</button>
         </div>
         <div style="display:flex;flex-direction:column;gap:12px;">
-            <div><label style="font-size:.75rem;font-weight:600;color:#667085;text-transform:uppercase;">Compétence
-                    *</label><input id="comp-nom" type="text" placeholder="Ex: Python"
-                    style="width:100%;padding:10px 12px;border:1px solid #E5E8EE;border-radius:8px;font-size:.9rem;margin-top:4px;">
+            <div><label style="font-size:.75rem;font-weight:600;color:var(--text-secondary);text-transform:uppercase;">Compétence *</label>
+                <input id="comp-nom" type="text" placeholder="Ex: Python"
+                    style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-size:.9rem;margin-top:4px;background:var(--bg-surface);color:var(--text-primary);">
             </div>
-            <div><label style="font-size:.75rem;font-weight:600;color:#667085;text-transform:uppercase;">Niveau</label>
+            <div><label style="font-size:.75rem;font-weight:600;color:var(--text-secondary);text-transform:uppercase;">Niveau</label>
                 <select id="comp-niveau"
-                    style="width:100%;padding:10px 12px;border:1px solid #E5E8EE;border-radius:8px;font-size:.9rem;margin-top:4px;">
+                    style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-size:.9rem;margin-top:4px;background:var(--bg-surface);color:var(--text-primary);">
                     <option value="1">Débutant</option>
                     <option value="2">Intermédiaire</option>
                     <option value="3" selected>Avancé</option>
@@ -2344,30 +3616,30 @@
         </div>
         <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:20px;">
             <button onclick="document.getElementById('modale-competence').style.display='none'"
-                style="padding:10px 20px;border:1px solid #E5E8EE;border-radius:8px;background:#fff;cursor:pointer;font-size:.9rem;">Annuler</button>
+                style="padding:10px 20px;border:1px solid var(--btn-secondary-border);border-radius:8px;background:var(--btn-secondary-bg);color:var(--btn-secondary-text);cursor:pointer;font-size:.9rem;">Annuler</button>
             <button onclick="sauvegarderCompetence()"
-                style="padding:10px 20px;background:#4F46E5;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:.9rem;font-weight:700;">Enregistrer</button>
+                style="padding:10px 20px;background:var(--accent);color:var(--accent-text);border:none;border-radius:8px;cursor:pointer;font-size:.9rem;font-weight:700;">Enregistrer</button>
         </div>
     </div>
 </div>
 
 <!-- Modale langue -->
 <div id="modale-langue"
-    style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:500;align-items:center;justify-content:center;">
-    <div style="background:#fff;border-radius:12px;padding:28px;width:420px;max-width:95vw;">
+    style="display:none;position:fixed;inset:0;background:rgba(15,20,32,0.6);backdrop-filter:blur(4px);z-index:500;align-items:center;justify-content:center;">
+    <div style="background:var(--bg-surface);color:var(--text-primary);border:1px solid var(--border);border-radius:12px;padding:28px;width:420px;max-width:95vw;box-shadow:var(--shadow-lg);">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
-            <h3 style="font-size:1rem;font-weight:700;">Ajouter une langue</h3>
+            <h3 style="font-size:1rem;font-weight:700;color:var(--text-primary);">Ajouter une langue</h3>
             <button onclick="document.getElementById('modale-langue').style.display='none'"
-                style="background:none;border:none;font-size:1.3rem;cursor:pointer;color:#667085;">✕</button>
+                style="background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--text-secondary);">✕</button>
         </div>
         <div style="display:flex;flex-direction:column;gap:12px;">
-            <div><label style="font-size:.75rem;font-weight:600;color:#667085;text-transform:uppercase;">Langue
-                    *</label><input id="lang-nom" type="text" placeholder="Ex: Anglais"
-                    style="width:100%;padding:10px 12px;border:1px solid #E5E8EE;border-radius:8px;font-size:.9rem;margin-top:4px;">
+            <div><label style="font-size:.75rem;font-weight:600;color:var(--text-secondary);text-transform:uppercase;">Langue *</label>
+                <input id="lang-nom" type="text" placeholder="Ex: Anglais"
+                    style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-size:.9rem;margin-top:4px;background:var(--bg-surface);color:var(--text-primary);">
             </div>
-            <div><label style="font-size:.75rem;font-weight:600;color:#667085;text-transform:uppercase;">Niveau</label>
+            <div><label style="font-size:.75rem;font-weight:600;color:var(--text-secondary);text-transform:uppercase;">Niveau</label>
                 <select id="lang-niveau"
-                    style="width:100%;padding:10px 12px;border:1px solid #E5E8EE;border-radius:8px;font-size:.9rem;margin-top:4px;">
+                    style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-size:.9rem;margin-top:4px;background:var(--bg-surface);color:var(--text-primary);">
                     <option value="A1">A1 - Débutant</option>
                     <option value="A2">A2 - Élémentaire</option>
                     <option value="B1">B1 - Intermédiaire</option>
@@ -2380,37 +3652,99 @@
         </div>
         <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:20px;">
             <button onclick="document.getElementById('modale-langue').style.display='none'"
-                style="padding:10px 20px;border:1px solid #E5E8EE;border-radius:8px;background:#fff;cursor:pointer;font-size:.9rem;">Annuler</button>
+                style="padding:10px 20px;border:1px solid var(--btn-secondary-border);border-radius:8px;background:var(--btn-secondary-bg);color:var(--btn-secondary-text);cursor:pointer;font-size:.9rem;">Annuler</button>
             <button onclick="sauvegarderLangue()"
-                style="padding:10px 20px;background:#4F46E5;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:.9rem;font-weight:700;">Enregistrer</button>
+                style="padding:10px 20px;background:var(--accent);color:var(--accent-text);border:none;border-radius:8px;cursor:pointer;font-size:.9rem;font-weight:700;">Enregistrer</button>
         </div>
     </div>
 </div>
 
 <!-- Modale hobby -->
 <div id="modale-hobbie"
-    style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:500;align-items:center;justify-content:center;">
-    <div style="background:#fff;border-radius:12px;padding:28px;width:420px;max-width:95vw;">
+    style="display:none;position:fixed;inset:0;background:rgba(15,20,32,0.6);backdrop-filter:blur(4px);z-index:500;align-items:center;justify-content:center;">
+    <div style="background:var(--bg-surface);color:var(--text-primary);border:1px solid var(--border);border-radius:12px;padding:28px;width:420px;max-width:95vw;box-shadow:var(--shadow-lg);">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
-            <h3 style="font-size:1rem;font-weight:700;">Ajouter un centre d'intérêt</h3>
+            <h3 style="font-size:1rem;font-weight:700;color:var(--text-primary);">Ajouter un centre d'intérêt</h3>
             <button onclick="document.getElementById('modale-hobbie').style.display='none'"
-                style="background:none;border:none;font-size:1.3rem;cursor:pointer;color:#667085;">✕</button>
+                style="background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--text-secondary);">✕</button>
         </div>
-        <div style="display:flex;flex-direction:column;gap:12px;">
-            <div><label style="font-size:.75rem;font-weight:600;color:#667085;text-transform:uppercase;">Intérêt
-                    *</label><input id="hob-nom" type="text" placeholder="Ex: Photographie"
-                    style="width:100%;padding:10px 12px;border:1px solid #E5E8EE;border-radius:8px;font-size:.9rem;margin-top:4px;">
+        <div style="display:flex;flex-direction:column;gap:14px;">
+            <div>
+                <label style="font-size:.75rem;font-weight:600;color:var(--text-secondary);text-transform:uppercase;">Intérêt *</label>
+                <input id="hob-nom" type="text" placeholder="Ex: Photographie, Guitare, Échecs..."
+                    oninput="autoDetecterEmojiHobbie(this.value)"
+                    style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-size:.9rem;margin-top:4px;background:var(--bg-surface);color:var(--text-primary);">
             </div>
-            <div><label style="font-size:.75rem;font-weight:600;color:#667085;text-transform:uppercase;">Icône
-                    (emoji)</label><input id="hob-icone" type="text" placeholder="📷"
-                    style="width:100%;padding:10px 12px;border:1px solid #E5E8EE;border-radius:8px;font-size:.9rem;margin-top:4px;">
+
+            <div>
+                <label style="font-size:.75rem;font-weight:600;color:var(--text-secondary);text-transform:uppercase;">Choisir une icône (en un clic)</label>
+                <div style="display:flex;align-items:center;gap:10px;margin-top:6px;margin-bottom:8px;">
+                    <div id="hob-icone-preview" style="width:44px;height:44px;border-radius:8px;background:#F1F5F9;border:1px solid #E2E8F0;display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0;">
+                        ⭐
+                    </div>
+                    <input id="hob-icone" type="text" value="⭐" placeholder="⭐"
+                        style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-size:.9rem;background:var(--bg-surface);color:var(--text-primary);"
+                        oninput="document.getElementById('hob-icone-preview').textContent = this.value || '⭐'">
+                </div>
+
+                <!-- Grille d'emojis populaires en un clic -->
+                <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:8px;">
+                    <div style="font-size:0.75rem;color:#64748B;font-weight:600;margin-bottom:6px;">Suggestions rapides :</div>
+                    <div style="display:grid;grid-template-columns:repeat(9, 1fr);gap:4px;text-align:center;">
+                        <button type="button" onclick="choisirEmojiHobbie('💻')" style="font-size:1.25rem;padding:6px;border:1px solid transparent;background:#fff;border-radius:6px;cursor:pointer;line-height:1;" title="Informatique">💻</button>
+                        <button type="button" onclick="choisirEmojiHobbie('🎮')" style="font-size:1.25rem;padding:6px;border:1px solid transparent;background:#fff;border-radius:6px;cursor:pointer;line-height:1;" title="Jeux vidéo">🎮</button>
+                        <button type="button" onclick="choisirEmojiHobbie('📸')" style="font-size:1.25rem;padding:6px;border:1px solid transparent;background:#fff;border-radius:6px;cursor:pointer;line-height:1;" title="Photo">📸</button>
+                        <button type="button" onclick="choisirEmojiHobbie('🎨')" style="font-size:1.25rem;padding:6px;border:1px solid transparent;background:#fff;border-radius:6px;cursor:pointer;line-height:1;" title="Art / Dessin">🎨</button>
+                        <button type="button" onclick="choisirEmojiHobbie('🎵')" style="font-size:1.25rem;padding:6px;border:1px solid transparent;background:#fff;border-radius:6px;cursor:pointer;line-height:1;" title="Musique">🎵</button>
+                        <button type="button" onclick="choisirEmojiHobbie('🎸')" style="font-size:1.25rem;padding:6px;border:1px solid transparent;background:#fff;border-radius:6px;cursor:pointer;line-height:1;" title="Guitare">🎸</button>
+                        <button type="button" onclick="choisirEmojiHobbie('📚')" style="font-size:1.25rem;padding:6px;border:1px solid transparent;background:#fff;border-radius:6px;cursor:pointer;line-height:1;" title="Lecture">📚</button>
+                        <button type="button" onclick="choisirEmojiHobbie('✍️')" style="font-size:1.25rem;padding:6px;border:1px solid transparent;background:#fff;border-radius:6px;cursor:pointer;line-height:1;" title="Écriture">✍️</button>
+                        <button type="button" onclick="choisirEmojiHobbie('⚽')" style="font-size:1.25rem;padding:6px;border:1px solid transparent;background:#fff;border-radius:6px;cursor:pointer;line-height:1;" title="Football / Sport">⚽</button>
+                        <button type="button" onclick="choisirEmojiHobbie('🏀')" style="font-size:1.25rem;padding:6px;border:1px solid transparent;background:#fff;border-radius:6px;cursor:pointer;line-height:1;" title="Basketball">🏀</button>
+                        <button type="button" onclick="choisirEmojiHobbie('🎾')" style="font-size:1.25rem;padding:6px;border:1px solid transparent;background:#fff;border-radius:6px;cursor:pointer;line-height:1;" title="Tennis">🎾</button>
+                        <button type="button" onclick="choisirEmojiHobbie('🚴')" style="font-size:1.25rem;padding:6px;border:1px solid transparent;background:#fff;border-radius:6px;cursor:pointer;line-height:1;" title="Vélo / Cyclisme">🚴</button>
+                        <button type="button" onclick="choisirEmojiHobbie('🏋️')" style="font-size:1.25rem;padding:6px;border:1px solid transparent;background:#fff;border-radius:6px;cursor:pointer;line-height:1;" title="Fitness / Musculation">🏋️</button>
+                        <button type="button" onclick="choisirEmojiHobbie('🏊')" style="font-size:1.25rem;padding:6px;border:1px solid transparent;background:#fff;border-radius:6px;cursor:pointer;line-height:1;" title="Natation">🏊</button>
+                        <button type="button" onclick="choisirEmojiHobbie('✈️')" style="font-size:1.25rem;padding:6px;border:1px solid transparent;background:#fff;border-radius:6px;cursor:pointer;line-height:1;" title="Voyages">✈️</button>
+                        <button type="button" onclick="choisirEmojiHobbie('🏕️')" style="font-size:1.25rem;padding:6px;border:1px solid transparent;background:#fff;border-radius:6px;cursor:pointer;line-height:1;" title="Camping / Nature">🏕️</button>
+                        <button type="button" onclick="choisirEmojiHobbie('🍳')" style="font-size:1.25rem;padding:6px;border:1px solid transparent;background:#fff;border-radius:6px;cursor:pointer;line-height:1;" title="Cuisine">🍳</button>
+                        <button type="button" onclick="choisirEmojiHobbie('☕')" style="font-size:1.25rem;padding:6px;border:1px solid transparent;background:#fff;border-radius:6px;cursor:pointer;line-height:1;" title="Café">☕</button>
+                        <button type="button" onclick="choisirEmojiHobbie('🎬')" style="font-size:1.25rem;padding:6px;border:1px solid transparent;background:#fff;border-radius:6px;cursor:pointer;line-height:1;" title="Cinéma">🎬</button>
+                        <button type="button" onclick="choisirEmojiHobbie('🎭')" style="font-size:1.25rem;padding:6px;border:1px solid transparent;background:#fff;border-radius:6px;cursor:pointer;line-height:1;" title="Théâtre">🎭</button>
+                        <button type="button" onclick="choisirEmojiHobbie('♟️')" style="font-size:1.25rem;padding:6px;border:1px solid transparent;background:#fff;border-radius:6px;cursor:pointer;line-height:1;" title="Échecs">♟️</button>
+                        <button type="button" onclick="choisirEmojiHobbie('🧩')" style="font-size:1.25rem;padding:6px;border:1px solid transparent;background:#fff;border-radius:6px;cursor:pointer;line-height:1;" title="Jeux de réflexion">🧩</button>
+                        <button type="button" onclick="choisirEmojiHobbie('🧘')" style="font-size:1.25rem;padding:6px;border:1px solid transparent;background:#fff;border-radius:6px;cursor:pointer;line-height:1;" title="Yoga / Méditation">🧘</button>
+                        <button type="button" onclick="choisirEmojiHobbie('🌱')" style="font-size:1.25rem;padding:6px;border:1px solid transparent;background:#fff;border-radius:6px;cursor:pointer;line-height:1;" title="Jardinage">🌱</button>
+                        <button type="button" onclick="choisirEmojiHobbie('🚀')" style="font-size:1.25rem;padding:6px;border:1px solid transparent;background:#fff;border-radius:6px;cursor:pointer;line-height:1;" title="Innovation">🚀</button>
+                        <button type="button" onclick="choisirEmojiHobbie('⭐')" style="font-size:1.25rem;padding:6px;border:1px solid transparent;background:#fff;border-radius:6px;cursor:pointer;line-height:1;" title="Favori">⭐</button>
+                        <button type="button" onclick="choisirEmojiHobbie('🤝')" style="font-size:1.25rem;padding:6px;border:1px solid transparent;background:#fff;border-radius:6px;cursor:pointer;line-height:1;" title="Bénévolat">🤝</button>
+                    </div>
+                </div>
             </div>
         </div>
         <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:20px;">
             <button onclick="document.getElementById('modale-hobbie').style.display='none'"
-                style="padding:10px 20px;border:1px solid #E5E8EE;border-radius:8px;background:#fff;cursor:pointer;font-size:.9rem;">Annuler</button>
+                style="padding:10px 20px;border:1px solid var(--btn-secondary-border);border-radius:8px;background:var(--btn-secondary-bg);color:var(--btn-secondary-text);cursor:pointer;font-size:.9rem;">Annuler</button>
             <button onclick="sauvegarderHobbie()"
-                style="padding:10px 20px;background:#4F46E5;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:.9rem;font-weight:700;">Enregistrer</button>
+                style="padding:10px 20px;background:var(--accent);color:var(--accent-text);border:none;border-radius:8px;cursor:pointer;font-size:.9rem;font-weight:700;">Enregistrer</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modale de confirmation de suppression -->
+<div id="modale-confirm-suppr"
+    style="display:none;position:fixed;inset:0;background:rgba(15,20,32,0.6);backdrop-filter:blur(4px);z-index:600;align-items:center;justify-content:center;">
+    <div style="background:var(--bg-surface);color:var(--text-primary);border:1px solid var(--border);border-radius:14px;padding:28px;width:380px;max-width:95vw;box-shadow:var(--shadow-lg);">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+            <span style="font-size:1.6rem;">🗑️</span>
+            <h3 id="confirm-suppr-titre" style="font-size:1rem;font-weight:700;color:var(--text-primary);">Confirmer la suppression</h3>
+        </div>
+        <p id="confirm-suppr-msg" style="font-size:.9rem;color:var(--text-secondary);margin-bottom:22px;line-height:1.5;">Voulez-vous vraiment supprimer cet élément ?</p>
+        <div style="display:flex;justify-content:flex-end;gap:10px;">
+            <button onclick="fermerConfirmSuppr()"
+                style="padding:10px 20px;border:1px solid var(--btn-secondary-border);border-radius:8px;background:var(--btn-secondary-bg);color:var(--btn-secondary-text);cursor:pointer;font-size:.9rem;font-weight:600;">Annuler</button>
+            <button id="confirm-suppr-btn"
+                style="padding:10px 20px;background:var(--error);color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:.9rem;font-weight:700;">Supprimer</button>
         </div>
     </div>
 </div>
@@ -2456,6 +3790,65 @@
     // ===== Fonctions Django-contextuelles =====
     function showSave() { if (typeof showToast === 'function') showToast('✓ Sauvegardé'); }
 
+    // ─── Modale de confirmation de suppression ─────────────────────────────
+    let _confirmCallback = null;
+    function confirmerSuppression(titre, message, callback) {
+        document.getElementById('confirm-suppr-titre').textContent = titre;
+        document.getElementById('confirm-suppr-msg').textContent = message;
+        _confirmCallback = callback;
+        const btn = document.getElementById('confirm-suppr-btn');
+        btn.onclick = () => { fermerConfirmSuppr(); if (_confirmCallback) _confirmCallback(); };
+        document.getElementById('modale-confirm-suppr').style.display = 'flex';
+    }
+    function fermerConfirmSuppr() {
+        document.getElementById('modale-confirm-suppr').style.display = 'none';
+        _confirmCallback = null;
+    }
+
+    // Gestion du Titre du CV éditable avec auto-save
+    let _titreTimer = null;
+    function adjustTitleInputWidth(input) {
+        if (!input) return;
+        const len = (input.value || input.placeholder || 'CV sans titre').length;
+        input.style.width = Math.min(320, Math.max(120, len * 9 + 20)) + 'px';
+    }
+
+    function majTitreCV(val) {
+        const cloudText = document.getElementById('cv-cloud-text');
+        const cloudStatus = document.getElementById('cv-cloud-status');
+        if (cloudText) cloudText.textContent = 'Enregistrement...';
+        if (cloudStatus) cloudStatus.style.opacity = '0.6';
+
+        const safeTitle = val.trim() || 'CV sans titre';
+        document.title = safeTitle + ' - CVPro';
+
+        clearTimeout(_titreTimer);
+        _titreTimer = setTimeout(() => {
+            const fd = new FormData();
+            fd.append('titre', safeTitle);
+            fetch('{% url "cv:api_maj_cv" cv.pk %}', {
+                method: 'POST',
+                body: fd,
+                headers: { 'X-CSRFToken': '{{ csrf_token }}' }
+            })
+            .then(res => {
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                if (cloudText) cloudText.textContent = 'Enregistré';
+                if (cloudStatus) cloudStatus.style.opacity = '1';
+                if (typeof showToast === 'function') showToast('✓ Titre enregistré');
+            })
+            .catch(err => {
+                console.error('Erreur sauvegarde titre:', err);
+                if (cloudText) cloudText.textContent = 'Erreur';
+            });
+        }, 400);
+    }
+
+    // Ajuster la largeur du titre dès le chargement
+    document.addEventListener('DOMContentLoaded', () => {
+        adjustTitleInputWidth(document.getElementById('cv-title-input'));
+    });
+
     const CHAMPS_CV = {
         prenom: ['[data-cv="prenom"]'],
         nom: ['[data-cv="nom"]'],
@@ -2467,6 +3860,7 @@
         code_postal: ['[data-cv="code_postal"]'],
         site_web: ['[data-cv="site_web"]'],
         linkedin: ['[data-cv="linkedin"]'],
+        date_naissance: ['[data-cv="date_naissance"]'],
         description: ['[data-cv="description"]'],
     };
     let _saveTimer = null;
@@ -2498,7 +3892,99 @@
             .then(r => r.json()).then(d => { if (d.success) location.reload(); else alert('Erreur : ' + (d.error || 'inconnue')); })
             .catch(() => alert('Erreur de connexion'));
     }
-    function telechargerPDF() { window.location.href = '{% url "export_pdf:exporter_pdf" cv.pk %}'; }
+    // ===== Fonctions Barre Supérieure (Top Bar) =====
+    function toggleTopDropdown(menuId) {
+        const target = document.getElementById(menuId);
+        if (!target) return;
+        const isShown = target.classList.contains('show');
+        closeTopDropdowns();
+        if (!isShown) {
+            target.classList.add('show');
+        }
+    }
+
+    function closeTopDropdowns() {
+        document.querySelectorAll('.top-menu-dropdown.show').forEach(menu => {
+            menu.classList.remove('show');
+        });
+    }
+
+    function changerLangueCV(code, label) {
+        const el = document.getElementById('current-lang-code');
+        if (el) el.textContent = label;
+
+        document.querySelectorAll('#lang-menu .tmd-item').forEach(item => {
+            item.classList.remove('active');
+        });
+        if (window.event && window.event.currentTarget) {
+            window.event.currentTarget.classList.add('active');
+        }
+        closeTopDropdowns();
+        majCV('langue', code);
+        if (typeof setSiteLanguage === 'function') {
+            setSiteLanguage(code);
+        }
+        if (typeof showToast === 'function') {
+            showToast(code === 'en' ? '✓ Language : English' : '✓ Langue : Français');
+        }
+    }
+
+    function imprimerCVDirection() {
+        closeTopDropdowns();
+        const printUrl = '{% url "export_pdf:exporter_pdf" cv.pk %}';
+        const win = window.open(printUrl, '_blank');
+        if (win) {
+            win.focus();
+        }
+    }
+
+    function copierLienPartage() {
+        closeTopDropdowns();
+        const url = window.location.origin + '{% url "cv:preview_cv" cv.pk %}';
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url).then(() => {
+                if (typeof showToast === 'function') showToast('✓ Lien public copié !');
+                else alert('Lien copié : ' + url);
+            }).catch(() => {
+                prompt('Copiez ce lien :', url);
+            });
+        } else {
+            prompt('Copiez ce lien :', url);
+        }
+    }
+
+    function telechargerPDF() {
+        window.location.href = '{% url "export_pdf:telecharger_pdf" cv.pk %}';
+    }
+
+    // Fermeture globale des dropdowns au clic extérieur
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('.top-dropdown-wrap')) {
+            closeTopDropdowns();
+        }
+    });
+
+    // Raccourcis clavier (Echap pour fermer les dropdowns, Ctrl+Z / Ctrl+Y pour Undo/Redo)
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            closeTopDropdowns();
+        }
+        const activeEl = document.activeElement;
+        const isTyping = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.isContentEditable);
+        if (!isTyping) {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+                e.preventDefault();
+                if (e.shiftKey) {
+                    if (typeof redo === 'function') redo();
+                } else {
+                    if (typeof undo === 'function') undo();
+                }
+            } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+                e.preventDefault();
+                if (typeof redo === 'function') redo();
+            }
+        }
+    });
 
     const SECTIONS_IDS = { {% for section in sections %}'{{ section.type_section }}': {{ section.pk }}, {% endfor %} };
 
@@ -2507,42 +3993,122 @@
         if (el) el.classList.toggle('open');
     }
 
+    function initAnneesSelects() {
+        const anneeCourante = new Date().getFullYear() + 1;
+        const anneeDebut = 1970;
+        ['el-annee-debut', 'el-annee-fin'].forEach(id => {
+            const select = document.getElementById(id);
+            if (select && select.options.length <= 1) {
+                for (let a = anneeCourante; a >= anneeDebut; a--) {
+                    const opt = document.createElement('option');
+                    opt.value = a;
+                    opt.textContent = a;
+                    select.appendChild(opt);
+                }
+            }
+        });
+    }
+
+    function toggleEnCours(estEnCours) {
+        const dateFin = document.getElementById('el-date-fin');
+        if (dateFin) {
+            dateFin.disabled = estEnCours;
+            if (estEnCours) {
+                dateFin.value = '';
+                dateFin.style.opacity = '0.5';
+                dateFin.style.cursor = 'not-allowed';
+            } else {
+                dateFin.style.opacity = '1';
+                dateFin.style.cursor = 'pointer';
+            }
+        }
+    }
+
     function ajouterElement(type) {
         const sectionId = SECTIONS_IDS[type];
         if (!sectionId) { alert('Section introuvable'); return; }
         document.getElementById('modale-titre').textContent = type === 'experience' ? 'Ajouter une expérience' : 'Ajouter une formation';
         document.getElementById('modale-section-id').value = sectionId;
         document.getElementById('modale-element-id').value = '';
-        ['el-titre', 'el-sous-titre', 'el-lieu', 'el-description'].forEach(id => document.getElementById(id).value = '');
-        document.getElementById('el-date-debut').value = '';
-        document.getElementById('el-date-fin').value = '';
-        document.getElementById('el-en-cours').checked = false;
-        document.getElementById('el-date-fin').disabled = false;
+        ['el-titre', 'el-sous-titre', 'el-lieu', 'el-description', 'el-date-debut', 'el-date-fin'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.value = '';
+        });
+        
+        const enCoursCheckbox = document.getElementById('el-en-cours');
+        if (enCoursCheckbox) {
+            enCoursCheckbox.checked = false;
+            toggleEnCours(false);
+        }
+
         document.getElementById('modale-element').style.display = 'flex';
     }
+
     function fermerModale() { document.getElementById('modale-element').style.display = 'none'; }
+
     function sauvegarderElement() {
         const sectionId = document.getElementById('modale-section-id').value;
         const elementId = document.getElementById('modale-element-id').value;
-        const titre = document.getElementById('el-titre').value.trim();
-        if (!titre) { alert('Le titre est obligatoire'); return; }
+        const elTitre = document.getElementById('el-titre');
+        const titre = elTitre ? elTitre.value.trim() : '';
+
+        if (!titre) {
+            if (elTitre) {
+                elTitre.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                elTitre.style.border = '2px solid #ef4444';
+                elTitre.focus();
+                setTimeout(() => { elTitre.style.border = '1px solid #E5E8EE'; }, 3000);
+            }
+            alert('Veuillez renseigner le Titre / Poste (situé tout en haut de la fenêtre).');
+            return;
+        }
+
         const fd = new FormData();
         fd.append('titre', titre);
         fd.append('sous_titre', document.getElementById('el-sous-titre').value);
         fd.append('description', document.getElementById('el-description').value);
         fd.append('lieu', document.getElementById('el-lieu').value);
+
         const dateDebut = document.getElementById('el-date-debut').value;
         const dateFin = document.getElementById('el-date-fin').value;
         const enCours = document.getElementById('el-en-cours').checked;
-        if (dateDebut) fd.append('date_debut', dateDebut + '-01');
-        if (dateFin && !enCours) fd.append('date_fin', dateFin + '-01');
+
+        if (dateDebut) {
+            fd.append('date_debut', dateDebut);
+        }
+        if (dateFin && !enCours) {
+            fd.append('date_fin', dateFin);
+        }
         fd.append('est_en_cours', enCours ? 'true' : 'false');
+
         const url = elementId
             ? '{% url "cv:api_modifier_element" 0 %}'.replace('/0/', '/' + elementId + '/')
             : '{% url "cv:api_ajouter_element" 0 %}'.replace('/0/', '/' + sectionId + '/');
-        fetch(url, { method: 'POST', body: fd, headers: { 'X-CSRFToken': '{{ csrf_token }}' } })
-            .then(r => r.json()).then(d => { if (d.success) { fermerModale(); location.reload(); } else alert('Erreur : ' + (d.error || 'inconnue')); });
+
+        const btnSave = event.target || document.querySelector('#modale-element button[onclick="sauvegarderElement()"]');
+        if (btnSave) { btnSave.disabled = true; btnSave.textContent = 'Enregistrement...'; }
+
+        fetch(url, {
+            method: 'POST',
+            body: fd,
+            headers: { 'X-CSRFToken': '{{ csrf_token }}' }
+        })
+        .then(r => r.json())
+        .then(d => {
+            if (d.success) {
+                fermerModale();
+                location.reload();
+            } else {
+                alert('Erreur : ' + (d.error || 'Impossible d\'enregistrer'));
+                if (btnSave) { btnSave.disabled = false; btnSave.textContent = 'Enregistrer'; }
+            }
+        })
+        .catch(err => {
+            alert('Erreur de connexion ou serveur : ' + err);
+            if (btnSave) { btnSave.disabled = false; btnSave.textContent = 'Enregistrer'; }
+        });
     }
+
     function editElement(id) {
         document.getElementById('modale-titre').textContent = 'Modifier';
         document.getElementById('modale-element-id').value = id;
@@ -2560,41 +4126,50 @@
                     document.getElementById('el-lieu').value = el.lieu || '';
                     document.getElementById('el-description').value = el.description || '';
 
-                    if (el.date_debut) {
-                        document.getElementById('el-date-debut').value = el.date_debut.substring(0, 7);
-                    } else {
-                        document.getElementById('el-date-debut').value = '';
-                    }
+                    // Formater date_debut pour input[type="date"] (YYYY-MM-DD)
+                    let dDeb = el.date_debut || '';
+                    if (dDeb && dDeb.length === 7) dDeb += '-01';
+                    document.getElementById('el-date-debut').value = dDeb;
 
-                    if (el.date_fin) {
-                        document.getElementById('el-date-fin').value = el.date_fin.substring(0, 7);
-                    } else {
-                        document.getElementById('el-date-fin').value = '';
-                    }
+                    // Formater date_fin pour input[type="date"] (YYYY-MM-DD)
+                    let dFin = el.date_fin || '';
+                    if (dFin && dFin.length === 7) dFin += '-01';
+                    document.getElementById('el-date-fin').value = dFin;
 
                     document.getElementById('el-en-cours').checked = el.est_en_cours;
-                    document.getElementById('el-date-fin').disabled = el.est_en_cours;
+                    toggleEnCours(el.est_en_cours);
 
                     document.getElementById('modale-element').style.display = 'flex';
                 } else {
                     alert('Erreur lors du chargement : ' + (d.error || 'inconnue'));
                 }
             })
-            .catch(() => alert('Erreur de connexion'));
+            .catch(err => alert('Erreur de connexion : ' + err));
     }
+
     function supprimerElement(id) {
-        if (!confirm('Voulez-vous vraiment supprimer cet élément ?')) return;
-        const url = '{% url "cv:api_supprimer_element" 0 %}'.replace('/0/', '/' + id + '/');
-        fetch(url, { method: 'POST', headers: { 'X-CSRFToken': '{{ csrf_token }}' } })
-            .then(r => r.json())
-            .then(d => { if (d.success) location.reload(); else alert('Erreur : ' + (d.error || 'inconnue')); });
+        confirmerSuppression(
+            'Supprimer cet élément',
+            'Voulez-vous vraiment supprimer cet élément ? Cette action est irréversible.',
+            () => {
+                const url = '{% url "cv:api_supprimer_element" 0 %}'.replace('/0/', '/' + id + '/');
+                fetch(url, { method: 'POST', headers: { 'X-CSRFToken': '{{ csrf_token }}' } })
+                    .then(r => r.json())
+                    .then(d => { if (d.success) location.reload(); else alert('Erreur : ' + (d.error || 'inconnue')); });
+            }
+        );
     }
     function supprimerCompetence(id) {
-        if (!confirm('Voulez-vous vraiment supprimer cette compétence ?')) return;
-        const url = '{% url "cv:api_supprimer_competence" 0 %}'.replace('/0/', '/' + id + '/');
-        fetch(url, { method: 'POST', headers: { 'X-CSRFToken': '{{ csrf_token }}' } })
-            .then(r => r.json())
-            .then(d => { if (d.success) location.reload(); else alert('Erreur : ' + (d.error || 'inconnue')); });
+        confirmerSuppression(
+            'Supprimer cette compétence',
+            'Voulez-vous vraiment supprimer cette compétence ?',
+            () => {
+                const url = '{% url "cv:api_supprimer_competence" 0 %}'.replace('/0/', '/' + id + '/');
+                fetch(url, { method: 'POST', headers: { 'X-CSRFToken': '{{ csrf_token }}' } })
+                    .then(r => r.json())
+                    .then(d => { if (d.success) location.reload(); else alert('Erreur : ' + (d.error || 'inconnue')); });
+            }
+        );
     }
     function ajouterCompetence() {
         document.getElementById('comp-nom').value = '';
@@ -2614,11 +4189,16 @@
         document.getElementById('modale-langue').style.display = 'flex';
     }
     function supprimerLangue(id) {
-        if (!confirm('Voulez-vous vraiment supprimer cette langue ?')) return;
-        const url = '{% url "cv:api_supprimer_langue" 0 %}'.replace('/0/', '/' + id + '/');
-        fetch(url, { method: 'POST', headers: { 'X-CSRFToken': '{{ csrf_token }}' } })
-            .then(r => r.json())
-            .then(d => { if (d.success) location.reload(); else alert('Erreur : ' + (d.error || 'inconnue')); });
+        confirmerSuppression(
+            'Supprimer cette langue',
+            'Voulez-vous vraiment supprimer cette langue ?',
+            () => {
+                const url = '{% url "cv:api_supprimer_langue" 0 %}'.replace('/0/', '/' + id + '/');
+                fetch(url, { method: 'POST', headers: { 'X-CSRFToken': '{{ csrf_token }}' } })
+                    .then(r => r.json())
+                    .then(d => { if (d.success) location.reload(); else alert('Erreur : ' + (d.error || 'inconnue')); });
+            }
+        );
     }
     function sauvegarderLangue() {
         const nom = document.getElementById('lang-nom').value.trim();
@@ -2627,22 +4207,66 @@
         fetch('{% url "cv:api_ajouter_langue" cv.pk %}', { method: 'POST', body: fd, headers: { 'X-CSRFToken': '{{ csrf_token }}' } })
             .then(r => r.json()).then(d => { if (d.success) { document.getElementById('modale-langue').style.display = 'none'; location.reload(); } });
     }
+    function choisirEmojiHobbie(emoji) {
+        const input = document.getElementById('hob-icone');
+        const preview = document.getElementById('hob-icone-preview');
+        if (input) input.value = emoji;
+        if (preview) preview.textContent = emoji;
+    }
+
+    function autoDetecterEmojiHobbie(texte) {
+        if (!texte) return;
+        const val = texte.toLowerCase().trim();
+        const map = {
+            'photo': '📸', 'photographie': '📸', 'camera': '📸',
+            'musique': '🎵', 'guitare': '🎸', 'piano': '🎹', 'chant': '🎤',
+            'code': '💻', 'informatique': '💻', 'programmation': '💻', 'dev': '💻',
+            'jeu': '🎮', 'gaming': '🎮', 'jeux': '🎮', 'esport': '🎮',
+            'sport': '⚽', 'football': '⚽', 'foot': '⚽',
+            'basket': '🏀', 'basketball': '🏀', 'tennis': '🎾',
+            'velo': '🚴', 'cyclisme': '🚴', 'course': '🏃', 'running': '🏃',
+            'fitness': '🏋️', 'musculation': '🏋️', 'natation': '🏊',
+            'voyage': '✈️', 'voyages': '✈️', 'tourisme': '🌍',
+            'lecture': '📚', 'livre': '📚', 'livres': '📚', 'roman': '📚',
+            'ecriture': '✍️', 'dessin': '🎨', 'art': '🎨', 'peinture': '🎨',
+            'cuisine': '🍳', 'gastronomie': '🍳', 'patisserie': '🧁',
+            'cafe': '☕', 'cinema': '🎬', 'film': '🎬', 'theatre': '🎭',
+            'echec': '♟️', 'echecs': '♟️', 'puzzle': '🧩',
+            'yoga': '🧘', 'meditation': '🧘', 'nature': '🏕️', 'randonnee': '🏕️',
+            'jardin': '🌱', 'jardinage': '🌱', 'animaux': '🐾', 'benevolat': '🤝'
+        };
+
+        for (const [cle, emoji] of Object.entries(map)) {
+            if (val.includes(cle)) {
+                choisirEmojiHobbie(emoji);
+                break;
+            }
+        }
+    }
+
     function ajouterHobbie() {
         document.getElementById('hob-nom').value = '';
-        document.getElementById('hob-icone').value = '';
+        choisirEmojiHobbie('⭐');
         document.getElementById('modale-hobbie').style.display = 'flex';
     }
     function supprimerHobbie(id) {
-        if (!confirm('Voulez-vous vraiment supprimer ce centre d\'intérêt ?')) return;
-        const url = '{% url "cv:api_supprimer_hobbie" 0 %}'.replace('/0/', '/' + id + '/');
-        fetch(url, { method: 'POST', headers: { 'X-CSRFToken': '{{ csrf_token }}' } })
-            .then(r => r.json())
-            .then(d => { if (d.success) location.reload(); else alert('Erreur : ' + (d.error || 'inconnue')); });
+        confirmerSuppression(
+            "Supprimer ce centre d'intérêt",
+            "Voulez-vous vraiment supprimer ce centre d'intérêt ?",
+            () => {
+                const url = '{% url "cv:api_supprimer_hobbie" 0 %}'.replace('/0/', '/' + id + '/');
+                fetch(url, { method: 'POST', headers: { 'X-CSRFToken': '{{ csrf_token }}' } })
+                    .then(r => r.json())
+                    .then(d => { if (d.success) location.reload(); else alert('Erreur : ' + (d.error || 'inconnue')); });
+            }
+        );
     }
     function sauvegarderHobbie() {
         const nom = document.getElementById('hob-nom').value.trim();
         if (!nom) { alert('Le nom est obligatoire'); return; }
-        const fd = new FormData(); fd.append('nom', nom); fd.append('icone', document.getElementById('hob-icone').value);
+        const fd = new FormData();
+        fd.append('nom', nom);
+        fd.append('icone', document.getElementById('hob-icone').value || '⭐');
         fetch('{% url "cv:api_ajouter_hobbie" cv.pk %}', { method: 'POST', body: fd, headers: { 'X-CSRFToken': '{{ csrf_token }}' } })
             .then(r => r.json()).then(d => { if (d.success) { document.getElementById('modale-hobbie').style.display = 'none'; location.reload(); } });
     }
@@ -3151,7 +4775,129 @@
             }
         });
     });
+
+    // ─── SYSTÈME DE ZOOM & AUTO-FIT UNIVERSEL (Desktop, Laptop, Tablette, Smartphone) ───
+    let cvCurrentZoom = 'auto'; // 'auto' ou valeur numérique (0.4, 0.75, 1.0, 1.25...)
+
+    function updateCVZoomUI(scale) {
+        const percentSpan = document.getElementById('fzb-zoom-percent');
+        if (percentSpan) {
+            const pct = Math.round(scale * 100);
+            percentSpan.textContent = cvCurrentZoom === 'auto' ? `Ajusté (${pct}%)` : `${pct}%`;
+        }
+    }
+
+    function applyOptimalCVZoom() {
+        const paper = document.getElementById('apercu-cv');
+        const area = document.querySelector('.preview-area');
+        if (!paper || !area) return;
+
+        let scale = 1.0;
+        const a4Width = 794; // Largeur exacte 210mm à 96dpi
+
+        if (cvCurrentZoom === 'auto') {
+            const isSmallScreen = window.innerWidth <= 1024;
+            const padding = isSmallScreen ? 14 : 36;
+            const availableWidth = Math.max(260, area.clientWidth - padding);
+            
+            // Calculer l'échelle exacte pour que le CV tienne parfaitement dans la largeur
+            scale = Math.min(1.0, Math.max(0.25, availableWidth / a4Width));
+        } else {
+            scale = parseFloat(cvCurrentZoom) || 1.0;
+        }
+
+        paper.style.transform = `scale(${scale})`;
+        paper.style.transformOrigin = 'top center';
+
+        // Compenser l'échelle du papier sans impacter la taille de la zone ni pousser la barre d'outils
+        const realHeight = paper.scrollHeight || 1123;
+        const diff = realHeight * (1 - scale);
+        paper.style.marginBottom = (-diff + 40) + 'px';
+        area.style.minHeight = ''; // Garantit que la barre d'outils reste TOUJOURS visible et ancrée en bas !
+
+        updateCVZoomUI(scale);
+    }
+
+    function zoomCVStep(delta) {
+        const paper = document.getElementById('apercu-cv');
+        const area = document.querySelector('.preview-area');
+        if (!paper || !area) return;
+
+        let currentScale = 1.0;
+        if (cvCurrentZoom === 'auto') {
+            const padding = window.innerWidth <= 1024 ? 14 : 36;
+            const availableWidth = Math.max(260, area.clientWidth - padding);
+            currentScale = Math.min(1.0, availableWidth / 794);
+        } else {
+            currentScale = parseFloat(cvCurrentZoom) || 1.0;
+        }
+
+        let newScale = Math.round((currentScale + delta) * 10) / 10;
+        newScale = Math.max(0.3, Math.min(2.0, newScale));
+        cvCurrentZoom = newScale;
+        applyOptimalCVZoom();
+    }
+
+    function setZoomCV(scale) {
+        cvCurrentZoom = scale;
+        applyOptimalCVZoom();
+    }
+
+    function resetZoomCV() {
+        cvCurrentZoom = 'auto';
+        applyOptimalCVZoom();
+    }
+
+    // Gestion du zoom molette avec touche Ctrl
+    document.addEventListener('DOMContentLoaded', () => {
+        const area = document.querySelector('.preview-area');
+        if (area) {
+            area.addEventListener('wheel', (e) => {
+                if (e.ctrlKey) {
+                    e.preventDefault();
+                    zoomCVStep(e.deltaY < 0 ? 0.08 : -0.08);
+                }
+            }, { passive: false });
+        }
+        setTimeout(applyOptimalCVZoom, 80);
+        setTimeout(applyOptimalCVZoom, 400);
+    });
+
+    function setMobileEditorMode(mode) {
+        if (mode === 'preview') {
+            document.body.classList.remove('mobile-mode-edit');
+            document.body.classList.add('mobile-mode-preview');
+            const tabEdit = document.getElementById('tab-mode-edit');
+            const tabPrev = document.getElementById('tab-mode-preview');
+            if (tabEdit) tabEdit.classList.remove('active');
+            if (tabPrev) tabPrev.classList.add('active');
+            setTimeout(applyOptimalCVZoom, 40);
+        } else {
+            document.body.classList.remove('mobile-mode-preview');
+            document.body.classList.add('mobile-mode-edit');
+            const tabEdit = document.getElementById('tab-mode-edit');
+            const tabPrev = document.getElementById('tab-mode-preview');
+            if (tabPrev) tabPrev.classList.remove('active');
+            if (tabEdit) tabEdit.classList.add('active');
+        }
+    }
+
+    // Initialisation automatique selon la largeur d'écran (téléphones & tablettes)
+    if (window.innerWidth <= 1024) {
+        document.body.classList.add('mobile-mode-edit');
+    }
+    window.addEventListener('resize', () => {
+        if (window.innerWidth > 1024) {
+            document.body.classList.remove('mobile-mode-edit', 'mobile-mode-preview');
+        } else if (!document.body.classList.contains('mobile-mode-preview')) {
+            document.body.classList.add('mobile-mode-edit');
+        }
+        applyOptimalCVZoom();
+    });
+    window.addEventListener('orientationchange', () => {
+        setTimeout(applyOptimalCVZoom, 150);
+    });
 </script>
 
-<script src="{% static 'cv/toolbar.js' %}"></script>
+<script src="{% static 'cv/toolbar.js' %}?v={% now 'U' %}"></script>
 {% endblock %}

@@ -21,6 +21,7 @@ from rest_framework.permissions import IsAuthenticated, AllowAny
 from django.shortcuts import get_object_or_404
 
 from core.responses import succes, erreur
+from services.certificat_service import supprimer_formation_avec_fichiers
 from .models import Formation, Diplome
 from .serializers import (
     FormationListSerializer,
@@ -60,7 +61,7 @@ def api_formation_detail(request, pk):
 
     if request.method == 'DELETE':
         nom = formation.nom
-        formation.delete()
+        supprimer_formation_avec_fichiers(formation)
         return succes(f'La formation "{nom}" a été supprimée.')
 
     partial = request.method == 'PATCH'
@@ -94,8 +95,10 @@ def api_generer_pdfs(request, pk):
 
     for diplome in diplomes_sans_pdf:
         try:
-            generer_pdf_certificat(diplome, formation, request)
-            generes += 1
+            if generer_pdf_certificat(diplome, formation, request):
+                generes += 1
+            else:
+                erreurs.append(f"{diplome.etudiant_prenom} {diplome.etudiant_nom}: conversion PDF en échec")
         except Exception as e:
             erreurs.append(f"{diplome.etudiant_prenom} {diplome.etudiant_nom}: {str(e)}")
 
@@ -110,27 +113,13 @@ def api_generer_pdfs(request, pk):
 def api_envoyer_emails(request, pk):
     """Envoie les diplômes par email aux étudiants qui ne les ont pas encore reçus."""
     formation = get_object_or_404(Formation, pk=pk, formateur=request.user)
-    from services.email_service import envoyer_email_diplome
+    from services.email_service import envoyer_tous_les_emails
 
-    diplomes_a_envoyer = formation.diplomes.filter(email_envoye=False, fichier_pdf__isnull=False).exclude(fichier_pdf='')
-    envoyes = 0
-    erreurs = []
-
-    for diplome in diplomes_a_envoyer:
-        try:
-            envoyer_email_diplome(diplome, formation)
-            diplome.email_envoye = True
-            diplome.email_erreur = ''
-            diplome.save(update_fields=['email_envoye', 'email_erreur'])
-            envoyes += 1
-        except Exception as e:
-            diplome.email_erreur = str(e)
-            diplome.save(update_fields=['email_erreur'])
-            erreurs.append(f"{diplome.etudiant_prenom} {diplome.etudiant_nom}: {str(e)}")
+    envoyes, nb_erreurs = envoyer_tous_les_emails(formation)
 
     return succes(
         f"{envoyes} email(s) envoyé(s).",
-        data={'envoyes': envoyes, 'erreurs': erreurs}
+        data={'envoyes': envoyes, 'erreurs': nb_erreurs}
     )
 
 
@@ -148,10 +137,16 @@ def api_import_excel(request, pk):
     from services.excel_service import traiter_excel_et_creer_diplomes
 
     try:
-        result = traiter_excel_et_creer_diplomes(fichier, formation, request)
+        count, erreurs_lignes = traiter_excel_et_creer_diplomes(fichier, formation, request)
+        if count == 0 and erreurs_lignes:
+            return erreur(
+                "Import bloqué : " + " ".join(erreurs_lignes),
+                errors=erreurs_lignes,
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         return succes(
-            f"{result.get('crees', 0)} diplôme(s) créé(s) depuis Excel.",
-            data=result
+            f"{count} diplôme(s) créé(s) depuis Excel.",
+            data={'crees': count, 'erreurs': erreurs_lignes}
         )
     except Exception as e:
         return erreur(f"Erreur lors de l'import Excel : {str(e)}", status=status.HTTP_400_BAD_REQUEST)

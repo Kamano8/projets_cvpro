@@ -9,8 +9,8 @@
 <style>
   :root {
     --coral: {{ cv.couleur_principale|default:'#f97316' }};
-    --coral-light: #fed7aa;
-    --coral-dark: #c2410c;
+    --coral-light: color-mix(in srgb, var(--coral) 25%, white);
+    --coral-dark: color-mix(in srgb, var(--coral) 80%, black);
     --dark: #1c1917;
     --text: #292524;
     --muted: #78716c;

@@ -1,38 +1,1072 @@
-<aside class="sidebar">
-    <a href="{% url 'cv:accueil' %}" class="sidebar-logo">
-        <span class="logo-icon">CV</span>
-        C.V.F.R
+<!-- ─── TOP APP BAR POUR SMARTPHONES & TABLETTES (<= 992px) ──────────── -->
+<header class="mobile-top-header" id="mobile-top-header">
+    <button type="button" class="mobile-menu-trigger" onclick="ouvrirSidebarMobile()" aria-label="Ouvrir le menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+        </svg>
+    </button>
+
+    <a href="{% url 'cv:tableau_de_bord' %}" class="mobile-top-logo">
+        <div class="mobile-logo-icon">CV</div>
+        <span class="mobile-logo-text">C.V.F.R</span>
+        <span class="mobile-logo-badge">PRO</span>
     </a>
-    
-    <a href="{% url 'cv:creer_cv' %}" class="btn-nouveau">
-        <span>+</span> Nouveau
-    </a>
-    
-    <nav class="sidebar-nav">
-        <!-- Dashboard global -->
-        <a href="{% url 'cv:tableau_de_bord' %}" class="{% if request.resolver_match.url_name == 'tableau_de_bord' %}active{% endif %}">
-            <span>🏠</span> Tableau de bord
+
+    <div class="mobile-top-actions">
+        <a href="{% url 'cv:creer_cv' %}" class="mobile-action-new-btn" title="Créer un CV">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
         </a>
-        <a href="{% url 'cv:liste_cv' %}" class="{% if request.resolver_match.app_name == 'cv' and request.resolver_match.url_name != 'tableau_de_bord' %}active{% endif %}">
-            <span>📄</span> Curriculum vitae
+        <button type="button" class="mobile-user-avatar-btn" onclick="ouvrirModalProfilUtilisateur()" title="Mon Profil" style="overflow: hidden; padding: 0;">
+            {% if user.photo_profil %}
+                <img src="{{ user.photo_profil.url }}" alt="{{ user.username }}" style="width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block;">
+            {% else %}
+                {{ user.username|slice:":2"|upper }}
+            {% endif %}
+        </button>
+    </div>
+</header>
+
+<!-- ─── BACKDROP FLOU POUR LE TIROIR MOBILE ───────────────────────────── -->
+<div class="sidebar-mobile-backdrop" id="sidebar-mobile-backdrop" onclick="fermerSidebarMobile()"></div>
+
+<!-- ─── SIDEBAR PRINCIPALE (DESKTOP STICKY + MOBILE DRAWER) ──────────── -->
+<aside class="sidebar" id="main-app-sidebar">
+    <!-- Header Drawer avec bouton fermer pour mobile -->
+    <div class="sidebar-header">
+        <a href="{% url 'cv:tableau_de_bord' %}" class="sidebar-logo">
+            <div class="logo-icon-wrapper">
+                <span class="logo-icon-text">CV</span>
+            </div>
+            <div class="logo-text-group">
+                <span class="logo-brand">C.V.F.R</span>
+                <span class="logo-badge">PRO</span>
+            </div>
         </a>
-        <a href="{% url 'certificats:liste_formations' %}" class="{% if request.resolver_match.app_name == 'certificats' and request.resolver_match.url_name != 'tableau_de_bord' %}active{% endif %}">
-            <span>🎓</span> Certificats
-        </a>
-        <a href="#">
-            <span>✉️</span> Lettres de motivation
-        </a>
-        <a href="#">
-            <span>💼</span> Offres d'emploi
-        </a>
-        <a href="#">
-            <span>📋</span> Candidatures
-        </a>
-    </nav>
-    
-    <div class="sidebar-footer">
-        <a href="{% url 'comptes:deconnexion' %}">
-            <span>👤</span> Se déconnecter ({{ user.username }})
+
+        <div style="display: flex; align-items: center; gap: 8px;">
+            <!-- Bouton fermer visible uniquement sur mobile/tablette dans le tiroir -->
+            <button type="button" class="sidebar-drawer-close-btn" onclick="fermerSidebarMobile()" aria-label="Fermer le menu">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- ─── BOUTON ACTION PRINCIPALE ───────────────────────────────── -->
+    <div class="sidebar-cta-wrapper">
+        <a href="{% url 'cv:creer_cv' %}" class="btn-nouveau">
+            <div class="btn-nouveau-icon-circle">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+            </div>
+            <span>Nouveau CV</span>
         </a>
     </div>
+
+    <!-- ─── NAVIGATION PRINCIPALE ──────────────────────────────────── -->
+    <div class="sidebar-nav-container">
+        <div class="sidebar-section-label">MENU PRINCIPAL</div>
+        <nav class="sidebar-nav">
+            <!-- 1. Tableau de bord -->
+            <a href="{% url 'cv:tableau_de_bord' %}" class="nav-item {% if request.resolver_match.url_name == 'tableau_de_bord' %}active{% endif %}">
+                <span class="nav-icon-box">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="7" height="9" rx="1.5"></rect>
+                        <rect x="14" y="3" width="7" height="5" rx="1.5"></rect>
+                        <rect x="14" y="12" width="7" height="9" rx="1.5"></rect>
+                        <rect x="3" y="16" width="7" height="5" rx="1.5"></rect>
+                    </svg>
+                </span>
+                <span class="nav-label">Tableau de bord</span>
+            </a>
+
+            <!-- 2. Curriculum vitae -->
+            <a href="{% url 'cv:liste_cv' %}" class="nav-item {% if request.resolver_match.app_name == 'cv' and request.resolver_match.url_name != 'tableau_de_bord' %}active{% endif %}">
+                <span class="nav-icon-box">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                        <polyline points="10 9 9 9 8 9"></polyline>
+                    </svg>
+                </span>
+                <span class="nav-label">Curriculum vitae</span>
+            </a>
+
+            <!-- 3. Formations & certificats -->
+            <a href="{% url 'certificats:liste_formations' %}" class="nav-item {% if request.resolver_match.app_name == 'certificats' and request.resolver_match.url_name != 'tableau_de_bord' %}active{% endif %}">
+                <span class="nav-icon-box">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                        <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+                    </svg>
+                </span>
+                <span class="nav-label">Formations & certificats</span>
+            </a>
+        </nav>
+    </div>
+
+    <!-- ─── FOOTER & PROFIL ────────────────────────────────────────── -->
+    <div class="sidebar-footer">
+        <!-- Sélecteur de langue -->
+        <div class="sidebar-lang-container">
+            <div class="sidebar-lang-box">
+                <button type="button" class="site-lang-btn active" data-lang="fr" onclick="changerLangueGlobale('fr')" id="sidebar-lang-fr">
+                    <span class="lang-flag">🇫🇷</span> <span>FR</span>
+                </button>
+                <button type="button" class="site-lang-btn" data-lang="en" onclick="changerLangueGlobale('en')" id="sidebar-lang-en">
+                    <span class="lang-flag">🇬🇧</span> <span>EN</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="sidebar-footer-divider"></div>
+
+        <!-- Carte Profil Utilisateur -->
+        <div class="sidebar-user-card" onclick="ouvrirModalProfilUtilisateur()" title="Voir mes informations personnelles">
+            <div class="user-avatar-circle" style="overflow: hidden;">
+                {% if user.photo_profil %}
+                    <img src="{{ user.photo_profil.url }}" alt="{{ user.username }}" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                {% else %}
+                    {{ user.username|slice:":2"|upper }}
+                {% endif %}
+            </div>
+            <div class="user-info-text">
+                <span class="user-username">{{ user.username }}</span>
+                <span class="user-status">
+                    <span class="status-indicator-dot"></span>
+                    <span>En ligne</span>
+                </span>
+            </div>
+            <div class="user-card-arrow">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Actions de bas de page -->
+        <div class="sidebar-footer-actions">
+            <!-- Paramètres -->
+            <a href="{% url 'comptes:profil' %}" class="footer-action-link {% if request.resolver_match.app_name == 'comptes' and request.resolver_match.url_name == 'profil' %}active{% endif %}" title="Paramètres du compte">
+                <span class="action-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                </span>
+                <span>Paramètres</span>
+            </a>
+
+            <!-- Déconnexion -->
+            <a href="{% url 'comptes:deconnexion' %}" class="footer-action-link link-logout" title="Se déconnecter de votre session">
+                <span class="action-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                        <polyline points="16 17 21 12 16 7"></polyline>
+                        <line x1="21" y1="12" x2="9" y2="12"></line>
+                    </svg>
+                </span>
+                <span>Se déconnecter</span>
+            </a>
+        </div>
+    </div>
 </aside>
+
+<!-- ─── BARRE DE NAVIGATION EN BAS POUR MOBILES (<= 768px) ───────────── -->
+<nav class="mobile-bottom-nav" id="mobile-bottom-nav">
+    <a href="{% url 'cv:tableau_de_bord' %}" class="bottom-nav-item {% if request.resolver_match.url_name == 'tableau_de_bord' %}active{% endif %}">
+        <span class="bottom-nav-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="9" rx="1.5"></rect>
+                <rect x="14" y="3" width="7" height="5" rx="1.5"></rect>
+                <rect x="14" y="12" width="7" height="9" rx="1.5"></rect>
+                <rect x="3" y="16" width="7" height="5" rx="1.5"></rect>
+            </svg>
+        </span>
+        <span class="bottom-nav-label">Accueil</span>
+    </a>
+
+    <a href="{% url 'cv:liste_cv' %}" class="bottom-nav-item {% if request.resolver_match.app_name == 'cv' and request.resolver_match.url_name != 'tableau_de_bord' %}active{% endif %}">
+        <span class="bottom-nav-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+            </svg>
+        </span>
+        <span class="bottom-nav-label">Mes CV</span>
+    </a>
+
+    <!-- Bouton central flottant Créer CV -->
+    <a href="{% url 'cv:creer_cv' %}" class="bottom-nav-center-action" title="Créer un nouveau CV">
+        <div class="bottom-center-circle">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+        </div>
+    </a>
+
+    <a href="{% url 'certificats:liste_formations' %}" class="bottom-nav-item {% if request.resolver_match.app_name == 'certificats' and request.resolver_match.url_name != 'tableau_de_bord' %}active{% endif %}">
+        <span class="bottom-nav-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+            </svg>
+        </span>
+        <span class="bottom-nav-label">Formations</span>
+    </a>
+
+    <button type="button" class="bottom-nav-item" onclick="ouvrirSidebarMobile()">
+        <span class="bottom-nav-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="4" y1="6" x2="20" y2="6"></line>
+                <line x1="4" y1="12" x2="20" y2="12"></line>
+                <line x1="4" y1="18" x2="20" y2="18"></line>
+            </svg>
+        </span>
+        <span class="bottom-nav-label">Menu</span>
+    </button>
+</nav>
+
+<!-- ─── MODALE PROFIL UTILISATEUR EN RICHE INTERACTION ────────────────── -->
+<div class="user-profile-modal-overlay" id="user-profile-modal-overlay" onclick="fermerModalProfilUtilisateur(event)" style="display: none; position: fixed; inset: 0; background: rgba(15, 20, 32, 0.6); backdrop-filter: blur(8px); z-index: 99999; align-items: center; justify-content: center; padding: 16px;">
+    <div class="user-profile-modal-card" style="background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-lg); width: 100%; max-width: 470px; box-shadow: var(--shadow-lg); overflow: hidden; animation: popProfileModal 0.22s cubic-bezier(0.16, 1, 0.3, 1);">
+        <!-- Entête modale -->
+        <div style="padding: 16px 20px; background: var(--bg-surface-2); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between;">
+            <div style="display: flex; align-items: center; gap: 10px; color: var(--text-primary); font-weight: 700; font-size: 1.05rem;">
+                <span style="display:flex; color: var(--accent);">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                </span>
+                <span>Mes Informations</span>
+            </div>
+            <button type="button" onclick="fermerModalProfilUtilisateur()" style="width: 32px; height: 32px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg-surface); color: var(--text-secondary); font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s;">
+                ✕
+            </button>
+        </div>
+
+        <!-- Corps de la modale avec carte de visite -->
+        <div style="padding: 20px; color: var(--text-primary);">
+            <!-- Avatar & Nom -->
+            <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 18px; padding-bottom: 16px; border-bottom: 1px solid var(--border);">
+                <div style="width: 54px; height: 54px; border-radius: var(--radius-md); background: var(--accent); color: var(--accent-text); font-size: 1.35rem; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden;">
+                    {% if user.photo_profil %}
+                        <img src="{{ user.photo_profil.url }}" alt="{{ user.username }}" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                    {% else %}
+                        {{ user.username|slice:":2"|upper }}
+                    {% endif %}
+                </div>
+                <div>
+                    <div style="font-size: 1.15rem; font-weight: 800; color: var(--text-primary); line-height: 1.2;">
+                        {{ user.get_full_name|default:user.username }}
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 8px; margin-top: 5px;">
+                        <span style="background: var(--accent-subtle); color: var(--accent); border: 1px solid var(--border); padding: 2px 8px; border-radius: var(--radius-sm); font-size: 0.75rem; font-weight: 700;">
+                            @{{ user.username }}
+                        </span>
+                        <span style="background: var(--success-subtle); color: var(--success); border: 1px solid var(--success); padding: 2px 8px; border-radius: var(--radius-sm); font-size: 0.75rem; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
+                            <span style="width: 6px; height: 6px; border-radius: 50%; background: var(--success);"></span>
+                            <span>Compte Actif</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Liste des informations clés -->
+            <div style="display: flex; flex-direction: column; gap: 10px; font-size: 0.86rem;">
+                <div style="background: var(--bg-surface-2); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 10px 14px; display: flex; justify-content: space-between; align-items: center;">
+                    <span style="color: var(--text-secondary); font-weight: 600;">Nom d'utilisateur</span>
+                    <strong style="color: var(--text-primary);">{{ user.username }}</strong>
+                </div>
+
+                <div style="background: var(--bg-surface-2); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 10px 14px; display: flex; justify-content: space-between; align-items: center;">
+                    <span style="color: var(--text-secondary); font-weight: 600;">Adresse Email</span>
+                    <strong style="color: var(--text-primary);">{{ user.email|default:"Non renseignée" }}</strong>
+                </div>
+
+                <div style="background: var(--bg-surface-2); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 10px 14px; display: flex; justify-content: space-between; align-items: center;">
+                    <span style="color: var(--text-secondary); font-weight: 600;">Membre depuis</span>
+                    <strong style="color: var(--text-primary);">{{ user.date_joined|date:"d F Y" }}</strong>
+                </div>
+
+                <div style="background: var(--bg-surface-2); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 10px 14px; display: flex; justify-content: space-between; align-items: center;">
+                    <span style="color: var(--text-secondary); font-weight: 600;">Dernière connexion</span>
+                    <strong style="color: var(--text-primary);">{{ user.last_login|date:"d F Y à H:i"|default:"Session en cours" }}</strong>
+                </div>
+            </div>
+
+            <!-- Boutons d'action -->
+            <div style="margin-top: 20px; display: flex; gap: 10px;">
+                <a href="{% url 'comptes:profil' %}" class="btn btn-primary" style="flex: 1.2;">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                    </svg>
+                    <span>Modifier mon profil</span>
+                </a>
+                <button type="button" onclick="fermerModalProfilUtilisateur()" class="btn btn-secondary" style="flex: 0.8;">
+                    Fermer
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ─── CSS GLOBAL RESPONSIVE : TOUS MOBILES, TABLETTES & DESKTOPS ───── -->
+<style>
+/* ══ SIDEBAR — DESIGN TOKENS THÈME-AWARE ══ */
+
+/* ── 1. STYLES DESKTOP PAR DÉFAUT ── */
+.sidebar,
+#main-app-sidebar {
+    width: 260px !important;
+    min-width: 260px !important;
+    max-width: 260px !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    background: var(--bg-surface) !important;
+    color: var(--text-primary) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    position: sticky !important;
+    top: 0 !important;
+    padding: 1.5rem 1.15rem 1.25rem !important;
+    flex-shrink: 0 !important;
+    z-index: 50 !important;
+    box-sizing: border-box !important;
+    overflow-y: auto !important;
+    border-right: 1px solid var(--border) !important;
+    font-family: 'Inter', 'Plus Jakarta Sans', -apple-system, sans-serif !important;
+    box-shadow: var(--shadow-sm) !important;
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease !important;
+}
+
+.sidebar::-webkit-scrollbar {
+    width: 4px;
+}
+.sidebar::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+    border-radius: 4px;
+}
+
+.sidebar-drawer-close-btn {
+    display: none;
+    background: var(--bg-surface-2);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+.sidebar-drawer-close-btn:hover {
+    background: var(--error-subtle);
+    color: var(--error);
+    border-color: var(--error);
+}
+
+.mobile-top-header {
+    display: none;
+}
+.mobile-bottom-nav {
+    display: none;
+}
+.sidebar-mobile-backdrop {
+    display: none;
+}
+
+/* ─── Sidebar Logo ─── */
+
+/* Header & Branding */
+.sidebar .sidebar-header {
+    margin-bottom: 1.5rem !important;
+    padding: 0.15rem 0.25rem !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+}
+
+.sidebar .sidebar-logo {
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.75rem !important;
+    text-decoration: none !important;
+    color: var(--text-primary) !important;
+    transition: transform 0.2s ease !important;
+}
+
+.sidebar .sidebar-logo:hover {
+    transform: translateX(2px) !important;
+}
+
+.sidebar .logo-icon-wrapper {
+    width: 36px !important;
+    height: 36px !important;
+    border-radius: 10px !important;
+    background: var(--accent) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+}
+
+.sidebar .logo-icon-text {
+    color: var(--accent-text) !important;
+    font-size: 0.88rem !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.03em !important;
+}
+
+.sidebar .logo-text-group {
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.5rem !important;
+}
+
+.sidebar .logo-brand {
+    font-family: 'Plus Jakarta Sans', sans-serif !important;
+    font-size: 1.15rem !important;
+    font-weight: 700 !important;
+    color: var(--text-primary) !important;
+    letter-spacing: -0.02em !important;
+}
+
+.sidebar .logo-badge {
+    font-size: 0.62rem !important;
+    font-weight: 700 !important;
+    background: var(--accent-subtle) !important;
+    color: var(--accent) !important;
+    border: 1px solid var(--border) !important;
+    padding: 1px 6px !important;
+    border-radius: 4px !important;
+    letter-spacing: 0.05em !important;
+}
+
+/* Bouton + Nouveau CV */
+.sidebar .sidebar-cta-wrapper {
+    margin-bottom: 1.75rem !important;
+}
+
+.sidebar .btn-nouveau {
+    background: var(--accent) !important;
+    color: var(--accent-text) !important;
+    text-decoration: none !important;
+    padding: 10px 16px !important;
+    border-radius: 10px !important;
+    font-weight: 600 !important;
+    font-family: 'Inter', sans-serif !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.65rem !important;
+    font-size: 14px !important;
+    border: 1px solid transparent !important;
+    cursor: pointer !important;
+    transition: background 0.15s, transform 0.15s, box-shadow 0.15s !important;
+}
+
+.sidebar .btn-nouveau:hover {
+    background: var(--accent-hover) !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 4px 12px rgba(47, 91, 234, 0.25) !important;
+    color: var(--accent-text) !important;
+}
+
+.sidebar .btn-nouveau-icon-circle {
+    width: 20px !important;
+    height: 20px !important;
+    border-radius: 50% !important;
+    background: rgba(255, 255, 255, 0.2) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    color: var(--accent-text) !important;
+}
+
+/* Navigation principale */
+.sidebar .sidebar-nav-container {
+    flex: 1 !important;
+    display: flex !important;
+    flex-direction: column !important;
+}
+
+.sidebar .sidebar-section-label {
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    color: var(--text-muted) !important;
+    letter-spacing: 0.08em !important;
+    margin-bottom: 0.65rem !important;
+    padding-left: 0.65rem !important;
+    text-transform: uppercase !important;
+}
+
+.sidebar .sidebar-nav {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 2px !important;
+}
+
+.sidebar .nav-item {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    padding: 9px 12px !important;
+    border-radius: 8px !important;
+    text-decoration: none !important;
+    color: var(--text-secondary) !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+    transition: background 0.15s, color 0.15s !important;
+    background: transparent !important;
+    border: 1px solid transparent !important;
+}
+
+.sidebar .nav-icon-box {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    color: var(--text-muted) !important;
+    transition: color 0.15s !important;
+    flex-shrink: 0 !important;
+}
+
+.sidebar .nav-item:hover {
+    background: var(--bg-surface-2) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--border) !important;
+}
+
+.sidebar .nav-item:hover .nav-icon-box {
+    color: var(--accent) !important;
+}
+
+.sidebar .nav-item.active {
+    background: var(--accent-subtle) !important;
+    color: var(--accent) !important;
+    font-weight: 600 !important;
+    border: 1px solid var(--border) !important;
+}
+
+.sidebar .nav-item.active .nav-icon-box {
+    color: var(--accent) !important;
+}
+
+/* Footer de la Sidebar */
+.sidebar .sidebar-footer {
+    margin-top: auto !important;
+    padding-top: 1rem !important;
+    border-top: 1px solid var(--border) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+}
+
+.sidebar .sidebar-lang-box {
+    padding: 3px !important;
+    background: var(--bg-body) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 8px !important;
+    display: flex !important;
+    gap: 3px !important;
+}
+
+.sidebar .site-lang-btn {
+    flex: 1 !important;
+    border: none !important;
+    background: transparent !important;
+    color: var(--text-secondary) !important;
+    padding: 6px 8px !important;
+    border-radius: 6px !important;
+    cursor: pointer !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    transition: background 0.15s, color 0.15s !important;
+    font-family: 'Inter', sans-serif !important;
+}
+
+.sidebar .site-lang-btn:hover { color: var(--text-primary) !important; background: var(--bg-surface-2) !important; }
+.sidebar .site-lang-btn.active {
+    background: var(--accent) !important;
+    color: var(--accent-text) !important;
+    font-weight: 700 !important;
+}
+
+.sidebar .sidebar-footer-divider {
+    height: 1px !important;
+    background: var(--border) !important;
+    margin: 2px 0 !important;
+}
+
+.sidebar .sidebar-user-card {
+    background: var(--bg-body) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 10px !important;
+    padding: 8px 10px !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    cursor: pointer !important;
+    transition: background 0.15s, border-color 0.15s !important;
+}
+
+.sidebar .sidebar-user-card:hover {
+    background: var(--bg-surface-2) !important;
+    border-color: var(--border-strong) !important;
+}
+
+.sidebar .user-avatar-circle {
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: 8px !important;
+    background: var(--accent) !important;
+    color: var(--accent-text) !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+}
+
+.sidebar .user-info-text {
+    display: flex !important;
+    flex-direction: column !important;
+    min-width: 0 !important;
+    flex: 1 !important;
+}
+
+.sidebar .user-username {
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    color: var(--text-primary) !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+
+.sidebar .user-status {
+    display: flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    font-size: 11px !important;
+    color: var(--text-muted) !important;
+    font-weight: 500 !important;
+}
+
+.sidebar .status-indicator-dot {
+    width: 6px !important;
+    height: 6px !important;
+    border-radius: 50% !important;
+    background: var(--success) !important;
+    flex-shrink: 0 !important;
+}
+
+.sidebar .sidebar-footer-actions {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 2px !important;
+}
+
+.sidebar .footer-action-link {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    padding: 8px 10px !important;
+    border-radius: 8px !important;
+    text-decoration: none !important;
+    color: var(--text-secondary) !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+    transition: background 0.15s, color 0.15s !important;
+    border: 1px solid transparent !important;
+}
+
+.sidebar .footer-action-link .action-icon {
+    display: flex !important;
+    align-items: center !important;
+    color: var(--text-muted) !important;
+}
+
+.sidebar .footer-action-link:hover {
+    background: var(--bg-surface-2) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--border) !important;
+}
+.sidebar .footer-action-link:hover .action-icon { color: var(--accent) !important; }
+
+.sidebar .footer-action-link.active {
+    background: var(--accent-subtle) !important;
+    color: var(--accent) !important;
+    font-weight: 600 !important;
+    border-color: var(--border) !important;
+}
+.sidebar .footer-action-link.active .action-icon { color: var(--accent) !important; }
+
+.sidebar .footer-action-link.link-logout:hover {
+    background: var(--error-subtle) !important;
+    color: var(--error) !important;
+    border-color: var(--error) !important;
+}
+.sidebar .footer-action-link.link-logout:hover .action-icon { color: var(--error) !important; }
+
+/* ── 2. ADAPTATION TABLETTES & MOBILES (<= 992px) ── */
+@media (max-width: 992px) {
+    /* Mobile Top App Bar */
+    .mobile-top-header {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        position: sticky !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        height: 60px !important;
+        background: var(--bg-surface) !important;
+        backdrop-filter: blur(14px) !important;
+        -webkit-backdrop-filter: blur(14px) !important;
+        border-bottom: 1px solid var(--border) !important;
+        padding: 0 1rem !important;
+        z-index: 999 !important;
+    }
+
+    .mobile-menu-trigger {
+        background: var(--bg-surface-2);
+        border: 1px solid var(--border);
+        color: var(--text-secondary);
+        width: 38px;
+        height: 38px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    .mobile-menu-trigger:active {
+        transform: scale(0.92);
+        background: var(--accent-subtle);
+    }
+
+    .mobile-top-logo {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+        color: var(--text-primary);
+    }
+    .mobile-logo-icon {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        background: var(--accent);
+        color: var(--accent-text);
+        font-weight: 800;
+        font-size: 11px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .mobile-logo-text {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        letter-spacing: -0.02em;
+    }
+    .mobile-logo-badge {
+        font-size: 10px;
+        font-weight: 700;
+        background: var(--accent-subtle);
+        color: var(--accent);
+        border: 1px solid var(--border);
+        padding: 1px 5px;
+        border-radius: 4px;
+    }
+
+    .mobile-top-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .mobile-action-new-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        background: var(--accent);
+        color: var(--accent-text);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+    }
+    .mobile-user-avatar-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        background: var(--accent);
+        color: var(--accent-text);
+        font-weight: 700;
+        font-size: 11px;
+        border: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* Le Sidebar se transforme en TIROIR LATÉRAL (Off-canvas Drawer) */
+    .sidebar,
+    #main-app-sidebar {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        width: 280px !important;
+        max-width: 86vw !important;
+        height: 100vh !important;
+        height: 100dvh !important;
+        transform: translateX(-105%) !important;
+        box-shadow: none !important;
+        z-index: 10000 !important;
+        border-right: 1px solid var(--border) !important;
+    }
+
+    .sidebar.mobile-open,
+    #main-app-sidebar.mobile-open {
+        transform: translateX(0) !important;
+        box-shadow: var(--shadow-md) !important;
+    }
+
+    .sidebar-drawer-close-btn {
+        display: flex !important;
+    }
+
+    /* Backdrop d'occultation */
+    .sidebar-mobile-backdrop {
+        display: block !important;
+        position: fixed !important;
+        inset: 0 !important;
+        background: rgba(15, 20, 32, 0.6) !important;
+        backdrop-filter: blur(4px) !important;
+        -webkit-backdrop-filter: blur(4px) !important;
+        z-index: 9998 !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
+        transition: opacity 0.25s ease !important;
+    }
+
+    .sidebar-mobile-backdrop.active {
+        opacity: 1 !important;
+        pointer-events: auto !important;
+    }
+
+    /* Redirection des layouts principaux pour pleine largeur */
+    .dashboard,
+    .dashboard-layout,
+    .detail-layout,
+    body {
+        display: flex !important;
+        flex-direction: column !important;
+        width: 100% !important;
+        min-width: 0 !important;
+    }
+}
+
+/* ── 3. BOTTOM BAR FLOTTANTE POUR SMARTPHONES (<= 768px) ── */
+@media (max-width: 768px) {
+    .mobile-bottom-nav {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-around !important;
+        position: fixed !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        height: 64px !important;
+        background: var(--bg-surface) !important;
+        backdrop-filter: blur(16px) !important;
+        -webkit-backdrop-filter: blur(16px) !important;
+        border-top: 1px solid var(--border) !important;
+        padding: 0 0.5rem !important;
+        padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+        z-index: 9997 !important;
+        box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08) !important;
+    }
+
+    .bottom-nav-item {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 3px !important;
+        text-decoration: none !important;
+        color: var(--text-secondary) !important;
+        background: transparent !important;
+        border: none !important;
+        cursor: pointer !important;
+        flex: 1 !important;
+        padding: 6px 0 !important;
+        font-family: 'Inter', sans-serif !important;
+        transition: color 0.15s ease !important;
+    }
+
+    .bottom-nav-item:active {
+        transform: scale(0.92) !important;
+    }
+
+    .bottom-nav-icon {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        color: inherit !important;
+    }
+
+    .bottom-nav-label {
+        font-size: 10px !important;
+        font-weight: 600 !important;
+        color: inherit !important;
+    }
+
+    .bottom-nav-item.active {
+        color: var(--accent) !important;
+    }
+
+    .bottom-nav-item.active .bottom-nav-icon {
+        color: var(--accent) !important;
+    }
+
+    /* Bouton central flottant + */
+    .bottom-nav-center-action {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        text-decoration: none !important;
+        margin-top: -24px !important;
+        flex: 0 0 54px !important;
+    }
+
+    .bottom-center-circle {
+        width: 46px !important;
+        height: 46px !important;
+        border-radius: 50% !important;
+        background: var(--accent) !important;
+        color: var(--accent-text) !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        box-shadow: 0 4px 16px rgba(47, 91, 234, 0.35) !important;
+        border: 3px solid var(--bg-body) !important;
+        transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+    }
+
+    .bottom-nav-center-action:active .bottom-center-circle {
+        transform: scale(0.9) !important;
+    }
+}
+</style>
+
+<script>
+// ─── Contrôle Tiroir Mobile (Ouverture / Fermeture fluide) ───────────
+function ouvrirSidebarMobile() {
+    const sidebar = document.getElementById('main-app-sidebar');
+    const backdrop = document.getElementById('sidebar-mobile-backdrop');
+    if (sidebar) sidebar.classList.add('mobile-open');
+    if (backdrop) backdrop.classList.add('active');
+    document.body.style.overflow = 'hidden';
+}
+
+function fermerSidebarMobile() {
+    const sidebar = document.getElementById('main-app-sidebar');
+    const backdrop = document.getElementById('sidebar-mobile-backdrop');
+    if (sidebar) sidebar.classList.remove('mobile-open');
+    if (backdrop) backdrop.classList.remove('active');
+    document.body.style.overflow = '';
+}
+
+// Fermeture avec la touche Échap
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        fermerSidebarMobile();
+        fermerModalProfilUtilisateur();
+    }
+});
+
+// Fermeture automatique au clic sur un lien dans le tiroir mobile
+document.addEventListener('DOMContentLoaded', function() {
+    const navLinks = document.querySelectorAll('#main-app-sidebar a');
+    navLinks.forEach(link => {
+        link.addEventListener('click', function() {
+            if (window.innerWidth <= 992) {
+                fermerSidebarMobile();
+            }
+        });
+    });
+});
+
+// ─── Modal Profil Utilisateur (Directe sur place) ─────────────────────
+function ouvrirModalProfilUtilisateur() {
+    fermerSidebarMobile();
+    const modal = document.getElementById('user-profile-modal-overlay');
+    if (modal) {
+        modal.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    }
+}
+
+function fermerModalProfilUtilisateur(event) {
+    if (event && event.target !== document.getElementById('user-profile-modal-overlay')) return;
+    const modal = document.getElementById('user-profile-modal-overlay');
+    if (modal) {
+        modal.style.display = 'none';
+        document.body.style.overflow = '';
+    }
+}
+
+// ─── Sélecteur de Langue Sidebar Dynamique ───────────────────────────
+function changerLangueGlobale(lang) {
+    if (typeof setSiteLanguage === 'function') {
+        setSiteLanguage(lang);
+    }
+    appliquerStyleBoutonsLangue(lang);
+}
+
+function appliquerStyleBoutonsLangue(lang) {
+    const btnFr = document.getElementById('sidebar-lang-fr');
+    const btnEn = document.getElementById('sidebar-lang-en');
+    if (!btnFr || !btnEn) return;
+
+    if (lang === 'en') {
+        btnEn.classList.add('active');
+        btnFr.classList.remove('active');
+    } else {
+        btnFr.classList.add('active');
+        btnEn.classList.remove('active');
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const currentLang = localStorage.getItem('valora_site_lang') || 'fr';
+    appliquerStyleBoutonsLangue(currentLang);
+});
+</script>

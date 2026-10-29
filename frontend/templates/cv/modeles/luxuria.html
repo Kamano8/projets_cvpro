@@ -11,10 +11,10 @@
 <style>
   :root {
     --primary: {{ cv.couleur_principale|default:'#d4af37' }};
-    --gold: #d4af37;
-    --gold-light: #fef08a;
-    --obsidian: #18181b;
-    --dark-surface: #27272a;
+    --gold: {{ cv.couleur_principale|default:'#d4af37' }};
+    --gold-light: color-mix(in srgb, var(--gold) 20%, #ffffff);
+    --obsidian: {{ cv.couleur_entete|default:'#18181b' }};
+    --dark-surface: color-mix(in srgb, var(--obsidian) 85%, #ffffff);
     --text-dark: #18181b;
     --muted: #71717a;
     --border: #e4e4e7;
@@ -65,15 +65,16 @@
   .photo-frame-lux {
     width: 120px;
     height: 120px;
-    border-radius: 50%;
+    border-radius: {% if cv.forme_photo == 'square' %}2px{% elif cv.forme_photo == 'rounded' %}22%{% else %}50%{% endif %};
     border: 3px solid var(--gold);
     object-fit: cover;
-    box-shadow: 0 8px 25px rgba(212,175,55,0.25);
+    box-shadow: 0 8px 25px color-mix(in srgb, var(--gold) 25%, transparent);
+    overflow: hidden;
   }
   .photo-placeholder-lux {
     width: 120px;
     height: 120px;
-    border-radius: 50%;
+    border-radius: {% if cv.forme_photo == 'square' %}2px{% elif cv.forme_photo == 'rounded' %}22%{% else %}50%{% endif %};
     border: 3px solid var(--gold);
     background: var(--dark-surface);
     color: var(--gold);
@@ -81,7 +82,8 @@
     align-items: center;
     justify-content: center;
     font-size: 50px;
-    box-shadow: 0 8px 25px rgba(212,175,55,0.25);
+    box-shadow: 0 8px 25px color-mix(in srgb, var(--gold) 25%, transparent);
+    overflow: hidden;
   }
   .contact-badge-lux {
     font-size: 9.5px;
@@ -131,7 +133,7 @@
     height: 10px;
     border-radius: 50%;
     background: var(--gold);
-    box-shadow: 0 0 0 3px rgba(212,175,55,0.2);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 20%, transparent);
   }
   .exp-role-lux {
     font-size: 12px;

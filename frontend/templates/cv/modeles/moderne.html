@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CV — {{ cv.prenom|default:'Jean' }} {{ cv.nom|default:'Dupont' }}</title>
+<title>CV — {{ cv.prenom|default:'Amadou' }} {{ cv.nom|default:'Kamano' }}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -27,7 +27,7 @@
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
   html, body {
-    background: #cbd5e1;
+    background: var(--bg-preview, #EDEBE6);
     font-family: var(--cv-font);
     color: var(--text-dark);
     -webkit-print-color-adjust: exact;
@@ -434,8 +434,8 @@
     <!-- Hero Header -->
     <div class="hero-header">
       <h1 class="hero-name">
-        <span class="first-name" data-cv="prenom">{{ cv.prenom|default:'Jean' }}</span>
-        <span class="last-name" data-cv="nom">{{ cv.nom|default:'Dupont' }}</span>
+        <span class="first-name" data-cv="prenom">{{ cv.prenom|default:'Amadou' }}</span>
+        <span class="last-name" data-cv="nom">{{ cv.nom|default:'Kamano' }}</span>
       </h1>
       <div class="hero-role" data-cv="poste">{{ cv.poste_recherche|default:'Expert / Spécialiste' }}</div>
     </div>

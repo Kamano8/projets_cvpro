@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CV — {{ cv.prenom|default:'Jean' }} {{ cv.nom|default:'Dupont' }}</title>
+<title>CV — {{ cv.prenom|default:'Amadou' }} {{ cv.nom|default:'Kamano' }}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -245,7 +245,7 @@
 
     <div class="head">
       <div>
-        <h1><span data-cv="prenom">{{ cv.prenom|default:'Jean' }}</span><br><span data-cv="nom" style="color:var(--accent-color)">{{ cv.nom|default:'Dupont' }}</span></h1>
+        <h1><span data-cv="prenom">{{ cv.prenom|default:'Amadou' }}</span><br><span data-cv="nom" style="color:var(--accent-color)">{{ cv.nom|default:'Kamano' }}</span></h1>
         <div class="role-strip" data-cv="poste">{{ cv.poste_recherche|default:'Poste recherché' }}</div>
       </div>
       <div class="head-meta">

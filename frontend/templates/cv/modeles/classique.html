@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CV — {{ cv.prenom|default:'Jean' }} {{ cv.nom|default:'Dupont' }}</title>
+<title>CV — {{ cv.prenom|default:'Amadou' }} {{ cv.nom|default:'Kamano' }}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -16,7 +16,6 @@
     --accent-glow: color-mix(in srgb, var(--accent-color) 25%, transparent);
     --text-main: #0f172a;
     --text-muted: #64748b;
-    --text-light: #94a3b8;
     --border-color: #e2e8f0;
     --bg-card: #f8fafc;
     --cv-font: '{{ cv.police|default:"Plus Jakarta Sans" }}', 'Inter', -apple-system, sans-serif;
@@ -25,7 +24,7 @@
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
   html, body {
-    background: #e2e8f0;
+    background: var(--bg-preview, #EDEBE6);
     font-family: var(--cv-font);
     color: var(--text-main);
     -webkit-print-color-adjust: exact;
@@ -162,7 +161,7 @@
   .profile-text {
     font-size: 11px;
     line-height: 1.65;
-    color: #334155;
+    color: var(--text-primary);
     text-align: justify;
   }
 
@@ -187,7 +186,7 @@
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: #ffffff;
+    background: var(--bg-surface);
     border: 2px solid var(--accent-color);
   }
 
@@ -224,7 +223,7 @@
   .timeline-desc {
     font-size: 10.5px;
     line-height: 1.55;
-    color: #475569;
+    color: var(--text-muted);
   }
 
   /* Sidebar Blocks */
@@ -306,7 +305,7 @@
     border: 1px solid var(--border-color);
     padding: 3px 8px;
     border-radius: 12px;
-    color: #334155;
+    color: var(--text-primary);
   }
 
   @media print {
@@ -325,8 +324,8 @@
   <header class="cv-header">
     <div class="header-left">
       <h1 class="header-name">
-        <span data-cv="prenom">{{ cv.prenom|default:'Jean' }}</span>
-        <span class="last-name" data-cv="nom">{{ cv.nom|default:'Dupont' }}</span>
+        <span data-cv="prenom">{{ cv.prenom|default:'Amadou' }}</span>
+        <span class="last-name" data-cv="nom">{{ cv.nom|default:'Kamano' }}</span>
       </h1>
       <div class="header-role" data-cv="poste">{{ cv.poste_recherche|default:'Cadre / Spécialiste' }}</div>
 

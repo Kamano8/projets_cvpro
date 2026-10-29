@@ -1,6 +1,16 @@
 from django import forms
-from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from .models import Utilisateur
+
+
+class ConnexionForm(AuthenticationForm):
+    """
+    Formulaire de connexion personnalisé avec message d'erreur court et soigné.
+    """
+    error_messages = {
+        'invalid_login': "Identifiant ou mot de passe incorrect.",
+        'inactive': "Ce compte est actuellement inactif.",
+    }
 
 
 class InscriptionForm(UserCreationForm):

@@ -6,178 +6,176 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <style>
     .dashboard {
-        display: grid;
-        grid-template-columns: 260px 1fr;
+        display: flex;
         min-height: 100vh;
-        background: #f5f5f5;
+        background: var(--bg-body);
     }
-    
-    /* ===== SIDEBAR ===== */
-    .sidebar {
-        background: #1a1a2e;
-        color: white;
-        padding: 1.5rem;
-        display: flex;
-        flex-direction: column;
-    }
-    .sidebar-logo {
-        font-size: 1.3rem;
-        font-weight: 800;
-        color: white;
-        text-decoration: none;
-        margin-bottom: 2rem;
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-    }
-    .logo-icon {
-        width: 32px;
-        height: 32px;
-        background: #4a5568;
-        border-radius: 6px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 0.9rem;
-    }
-    .sidebar-nav {
-        display: flex;
-        flex-direction: column;
-        gap: 0.3rem;
-        flex: 1;
-    }
-    .sidebar-nav a {
-        color: rgba(255,255,255,0.7);
-        text-decoration: none;
-        padding: 0.7rem 1rem;
-        border-radius: 6px;
-        font-size: 0.9rem;
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-        transition: all 0.2s;
-    }
-    .sidebar-nav a:hover, .sidebar-nav a.active {
-        background: rgba(255,255,255,0.15);
-        color: white;
-    }
-    .sidebar-nav a.active { background: rgba(255,255,255,0.2); }
-    .sidebar-footer {
-        margin-top: auto;
-        padding-top: 1rem;
-        border-top: 1px solid rgba(255,255,255,0.1);
-    }
-    .sidebar-footer a {
-        color: rgba(255,255,255,0.7);
-        text-decoration: none;
-        padding: 0.7rem 1rem;
-        border-radius: 6px;
-        font-size: 0.9rem;
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-    }
-    
+
     /* ===== MAIN ===== */
     .main-content {
-        padding: 2rem;
+        flex: 1;
+        min-width: 0;
+        padding: 2.2rem 3rem 4rem;
+        max-width: 1400px;
     }
-    .main-header h1 {
-        font-size: 1.8rem;
-        color: #2d3748;
-        margin-bottom: 0.5rem;
-    }
-    .main-header p {
-        color: #718096;
+
+    .main-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
         margin-bottom: 2rem;
+        flex-wrap: wrap;
+        gap: 1rem;
     }
-    
+
+    .main-header h1 {
+        font-size: 1.85rem;
+        font-weight: 800;
+        color: var(--text-primary);
+        letter-spacing: -0.02em;
+        margin-bottom: 0.35rem;
+    }
+
+    .main-header p {
+        color: var(--text-secondary);
+        font-size: 0.95rem;
+    }
+
     /* ===== STAT CARDS ===== */
     .stats-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-        gap: 1.2rem;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 1.25rem;
         margin-bottom: 2.5rem;
     }
+
     .stat-card {
-        background: white;
-        border-radius: 10px;
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
         padding: 1.5rem;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        box-shadow: var(--shadow-sm);
         display: flex;
         align-items: center;
-        gap: 1rem;
+        gap: 1.1rem;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
+
+    .stat-card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+    }
+
     .stat-icon {
         width: 48px;
         height: 48px;
-        border-radius: 10px;
+        border-radius: 12px;
         display: flex;
         align-items: center;
         justify-content: center;
         font-size: 1.3rem;
         flex-shrink: 0;
     }
-    .stat-icon.blue { background: #EBF5FF; color: #3B82F6; }
-    .stat-icon.green { background: #ECFDF5; color: #10B981; }
-    .stat-icon.purple { background: #F3E8FF; color: #8B5CF6; }
-    .stat-icon.orange { background: #FFF7ED; color: #F97316; }
+
+    .stat-icon.blue {
+        background: var(--accent-subtle);
+        color: var(--accent);
+    }
+
+    .stat-icon.green {
+        background: var(--success-subtle);
+        color: var(--success);
+    }
+
+    .stat-icon.purple {
+        background: rgba(139, 92, 246, 0.12);
+        color: #8B5CF6;
+    }
+
+    .stat-icon.orange {
+        background: var(--warning-subtle);
+        color: var(--warning);
+    }
+
     .stat-value {
-        font-size: 1.8rem;
-        font-weight: 700;
-        color: #1f2937;
+        font-size: 1.85rem;
+        font-weight: 800;
+        color: var(--text-primary);
         line-height: 1;
+        letter-spacing: -0.02em;
     }
+
     .stat-label {
-        font-size: 0.8rem;
-        color: #6b7280;
-        margin-top: 2px;
+        font-size: 0.82rem;
+        color: var(--text-secondary);
+        margin-top: 4px;
+        font-weight: 500;
     }
-    
+
     /* ===== TABLE ===== */
     .section-title {
-        font-size: 1.2rem;
-        color: #374151;
-        font-weight: 600;
-        margin-bottom: 1rem;
+        font-size: 1.25rem;
+        color: var(--text-primary);
+        font-weight: 700;
+        margin-bottom: 1.2rem;
+        letter-spacing: -0.01em;
     }
+
     .stats-table {
         width: 100%;
         border-collapse: collapse;
-        background: white;
-        border-radius: 8px;
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
         overflow: hidden;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        box-shadow: var(--shadow-sm);
     }
+
     .stats-table th {
-        background: #f9fafb;
-        padding: 12px 16px;
+        background: var(--bg-surface-2);
+        padding: 14px 18px;
         text-align: left;
-        font-size: 0.8rem;
-        color: #6b7280;
+        font-size: 0.78rem;
+        color: var(--text-secondary);
         text-transform: uppercase;
         letter-spacing: 0.5px;
-        font-weight: 600;
+        font-weight: 700;
+        border-bottom: 1px solid var(--border);
     }
+
     .stats-table td {
-        padding: 12px 16px;
-        border-top: 1px solid #f3f4f6;
+        padding: 14px 18px;
+        border-top: 1px solid var(--border);
         font-size: 0.9rem;
-        color: #374151;
+        color: var(--text-secondary);
     }
+
     .stats-table tr:hover td {
-        background: #f9fafb;
+        background: var(--bg-surface-2);
     }
+
     .badge {
         display: inline-block;
-        padding: 2px 8px;
+        padding: 3px 10px;
         border-radius: 12px;
         font-size: 0.75rem;
-        font-weight: 600;
+        font-weight: 700;
     }
-    .badge-blue { background: #EBF5FF; color: #3B82F6; }
-    .badge-green { background: #ECFDF5; color: #10B981; }
-    .badge-purple { background: #F3E8FF; color: #8B5CF6; }
+
+    .badge-blue {
+        background: var(--accent-subtle);
+        color: var(--accent);
+    }
+
+    .badge-green {
+        background: var(--success-subtle);
+        color: var(--success);
+    }
+
+    .badge-purple {
+        background: rgba(139, 92, 246, 0.12);
+        color: #8B5CF6;
+    }
 </style>
 {% endblock %}
 
@@ -185,13 +183,16 @@
 <div class="dashboard">
     <!-- Sidebar -->
     {% include 'partials/sidebar.html' %}
-    
+
     <main class="main-content">
         <div class="main-header">
-            <h1>Dashboard</h1>
-            <p>Vue d'ensemble de votre activité sur ValoraPro</p>
+            <div>
+                <h1>Dashboard</h1>
+                <p>Vue d'ensemble de votre activité sur ValoraPro</p>
+            </div>
+            {% include 'partials/theme_toggle.html' %}
         </div>
-        
+
         <!-- Stats Cards -->
         <div class="stats-grid">
             <div class="stat-card">
@@ -223,14 +224,14 @@
                 </div>
             </div>
         </div>
-        
+
         <!-- Table détaillée -->
         <h2 class="section-title">Détails par formation</h2>
         <table class="stats-table">
             <thead>
                 <tr>
                     <th>Formation</th>
-                    <th>Certificats</th>
+                    <th>Formation & Certificats</th>
                     <th>PDFs</th>
                     <th>Emails</th>
                     <th>Action</th>
@@ -244,7 +245,8 @@
                     <td><span class="badge badge-purple">{{ s.nb_pdfs }}</span></td>
                     <td><span class="badge badge-green">{{ s.nb_emails }}</span></td>
                     <td>
-                        <a href="{% url 'certificats:details_formation' s.formation.id %}" style="color: #3B82F6; text-decoration: none; font-size: 0.85rem;">
+                        <a href="{% url 'certificats:details_formation' s.formation.id %}"
+                            style="color: #3B82F6; text-decoration: none; font-size: 0.85rem;">
                             <i class="fa-solid fa-arrow-right"></i> Voir
                         </a>
                     </td>

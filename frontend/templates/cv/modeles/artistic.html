@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CV — {{ cv.prenom|default:'Jean' }} {{ cv.nom|default:'Dupont' }}</title>
+<title>CV — {{ cv.prenom|default:'Amadou' }} {{ cv.nom|default:'Kamano' }}</title>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
@@ -304,7 +304,7 @@
 <body>
 <div class="page">
   <div class="header-art">
-    <h1><span data-cv="prenom">{{ cv.prenom|default:'Jean' }}</span> <em data-cv="nom">{{ cv.nom|default:'Dupont' }}</em></h1>
+    <h1><span data-cv="prenom">{{ cv.prenom|default:'Amadou' }}</span> <em data-cv="nom">{{ cv.nom|default:'Kamano' }}</em></h1>
     <div class="role-art" data-cv="poste">{{ cv.poste_recherche|default:'Designer & Artiste' }}</div>
     <div class="contact-art">
       {% if cv.email %}<span>✉ <span data-cv="email">{{ cv.email }}</span></span>{% endif %}

@@ -14,11 +14,21 @@ from django.views.decorators.http import require_POST
 from django.db.models import Count, Q
 
 from .models import Formation, DiplomeTemplate, Diplome
+from .champs import MENTIONS_SUGGEREES, colonnes_excel_actives, contexte_rendu, diplome_apercu
 
 # Imports des services
 from services.pdf_service import generer_pdf_certificat, fusionner_pdfs
-from services.excel_service import traiter_excel_et_creer_diplomes, exporter_diplomes_excel
-from services.email_service import envoyer_tous_les_emails, _FormatSafe
+from services.excel_service import (
+    traiter_excel_et_creer_diplomes,
+    exporter_diplomes_excel,
+    generer_modele_excel_vierge,
+)
+from services.email_service import envoyer_tous_les_emails, envoyer_email_diplome
+from services.certificat_service import (
+    supprimer_diplome_avec_fichiers,
+    supprimer_formation_avec_fichiers,
+    supprimer_fichier_champ,
+)
 
 
 
@@ -40,21 +50,65 @@ def liste_formations(request):
 def creer_formation(request):
     if request.method == 'POST':
         nom = request.POST.get('nom', '').strip()
-        date_session = request.POST.get('date_session') or None
 
         if nom:
+            organisme = request.POST.get('organisme', '').strip() or request.user.get_full_name() or request.user.username or 'ValoraPro'
+            duree = request.POST.get('duree', '').strip()
+            date_debut = request.POST.get('date_debut') or None
+            date_fin = request.POST.get('date_fin') or None
+            date_session = request.POST.get('date_session') or date_fin or None
+            date_delivrance = request.POST.get('date_delivrance') or date_fin or date_session or None
+            programme = request.POST.get('programme', '').strip()
+            mention_defaut = request.POST.get('mention_defaut', '').strip()
+            prefixe_numero = request.POST.get('prefixe_numero', 'VP').strip().upper() or 'VP'
+
             formation = Formation.objects.create(
                 formateur=request.user,
                 nom=nom,
-                date_session=date_session
+                organisme=organisme,
+                duree=duree,
+                date_debut=date_debut,
+                date_fin=date_fin,
+                date_session=date_session,
+                date_delivrance=date_delivrance,
+                programme=programme,
+                mention_defaut=mention_defaut,
+                prefixe_numero=prefixe_numero,
             )
-            DiplomeTemplate.objects.create(formation=formation)
-            messages.success(request, "Formation créée avec succès.")
+
+            # Configuration du DiplomeTemplate associé
+            modele_html = request.POST.get('nom_modele_html', 'moderne')
+            if modele_html not in ['moderne', 'classique', 'prestige', 'elegant']:
+                modele_html = 'moderne'
+
+            template = DiplomeTemplate.objects.create(
+                formation=formation,
+                nom_modele_html=modele_html,
+                afficher_note=('afficher_note' in request.POST or request.POST.get('afficher_note') in ('1', 'on', 'true')),
+                afficher_mention=('afficher_mention' in request.POST or request.POST.get('afficher_mention') in ('1', 'on', 'true')),
+                afficher_date_naissance=('afficher_date_naissance' in request.POST or request.POST.get('afficher_date_naissance') in ('1', 'on', 'true')),
+                afficher_programme=('afficher_programme' in request.POST or request.POST.get('afficher_programme') in ('1', 'on', 'true')),
+            )
+
+            # Fichiers uploadés (signature, logo, cachet)
+            if request.FILES.get('signature_formateur'):
+                template.signature_formateur = request.FILES.get('signature_formateur')
+            if request.FILES.get('logo_organisation'):
+                template.logo_organisation = request.FILES.get('logo_organisation')
+            if request.FILES.get('cachet_organisme'):
+                template.cachet_organisme = request.FILES.get('cachet_organisme')
+            template.save()
+
+            messages.success(request, f"Formation « {nom} » créée avec succès !")
             return redirect('certificats:details_formation', formation_id=formation.id)
         else:
             messages.error(request, "Le nom de la formation est obligatoire.")
 
-    return render(request, 'certificats/creer_formation.html', {'titre': 'Nouvelle Formation'})
+    context = {
+        'titre': 'Nouvelle Formation',
+        'organisme_defaut': request.user.get_full_name() or request.user.username or 'ValoraPro'
+    }
+    return render(request, 'certificats/creer_formation.html', context)
 
 
 @login_required
@@ -64,20 +118,25 @@ def editeur_certificat(request, formation_id):
 
     if request.headers.get('X-Requested-With') == 'XMLHttpRequest' and request.GET.get('update_preview'):
         template_path = f"certificats/modeles/{template.nom_modele_html}.html"
-        html = render_to_string(template_path, {
-            'formation': formation,
-            'template': template,
-            'diplome': {
-                'etudiant_prenom': 'Prénom',
-                'etudiant_nom': 'Nom',
-            }
-        }, request=request)
+        html = render_to_string(
+            template_path,
+            contexte_rendu(diplome_apercu(), formation, template, request=request, is_preview=True),
+            request=request,
+        )
         return HttpResponse(html)
+
+    if not formation.organisme:
+        formateur = request.user
+        formation.organisme = (formateur.get_full_name() or formateur.username or '').strip()
+        if formation.organisme:
+            formation.save(update_fields=['organisme'])
 
     context = {
         'formation': formation,
         'template': template,
-        'titre': f"Éditeur - {formation.nom}"
+        'titre': f"Éditeur - {formation.nom}",
+        'colonnes_excel': colonnes_excel_actives(template),
+        'mentions_suggerees': MENTIONS_SUGGEREES,
     }
     return render(request, 'certificats/editeur.html', context)
 
@@ -88,7 +147,8 @@ def galerie_templates(request, formation_id):
     modeles = [
         {'id': 'classique', 'nom': 'Classique', 'description': 'Un design traditionnel, épuré et professionnel.'},
         {'id': 'elegant', 'nom': 'Élégant', 'description': 'Idéal pour des remises de prix ou diplômes de distinction.'},
-        {'id': 'moderne', 'nom': 'Moderne', 'description': 'Look contemporain avec une barre latérale colorée.'}
+        {'id': 'moderne', 'nom': 'Moderne', 'description': 'Look contemporain avec une barre latérale colorée.'},
+        {'id': 'prestige', 'nom': 'Prestige', 'description': 'Double encadrement d\'or, sceau et typographie royale haute distinction.'},
     ]
 
     context = {
@@ -100,11 +160,12 @@ def galerie_templates(request, formation_id):
 
 
 @login_required
+@require_POST
 def choisir_modele(request, formation_id, modele_nom):
     formation = get_object_or_404(Formation, id=formation_id, formateur=request.user)
     template = formation.template_diplome
 
-    modeles_valides = ['classique', 'elegant', 'moderne']
+    modeles_valides = ['classique', 'elegant', 'moderne', 'prestige']
     if modele_nom == 'personnalise':
         template.mode = 'personnalise'
     elif modele_nom in modeles_valides:
@@ -125,18 +186,17 @@ def preview_certificat_template(request, formation_id, modele_nom):
     formation = get_object_or_404(Formation, id=formation_id, formateur=request.user)
     template = formation.template_diplome
 
-    modeles_valides = ['classique', 'elegant', 'moderne']
+    modeles_valides = ['classique', 'elegant', 'moderne', 'prestige']
     if modele_nom not in modeles_valides:
         from django.http import HttpResponseNotFound
         return HttpResponseNotFound(f'Modèle "{modele_nom}" inconnu.')
 
     template_path = f"certificats/modeles/{modele_nom}.html"
-    return render(request, template_path, {
-        'formation': formation,
-        'template': template,
-        'diplome': {'etudiant_prenom': 'Prénom', 'etudiant_nom': 'Nom'},
-        'is_preview': True
-    })
+    return render(
+        request,
+        template_path,
+        contexte_rendu(diplome_apercu(), formation, template, request=request, is_preview=True),
+    )
 
 
 # ============================================================
@@ -149,13 +209,19 @@ def api_mettre_a_jour_certificat(request, formation_id):
     formation = get_object_or_404(Formation, id=formation_id, formateur=request.user)
     template = formation.template_diplome
 
+    champs_booleens = [
+        'afficher_duree', 'afficher_dates_session', 'afficher_cachet',
+        'afficher_logo', 'afficher_numero_certificat',
+        'afficher_note', 'afficher_mention', 'afficher_date_naissance',
+        'afficher_programme', 'afficher_qrcode',
+    ]
     champs_autorises = [
         'nom_modele_html', 'titre_principal', 'texte_intro',
         'texte_felicitations', 'mention_formateur', 'mention_bas_de_page',
         'couleur_principale', 'couleur_secondaire', 'couleur_entete', 'couleur_fond',
         'police', 'taille_police', 'espacement_ligne', 'marges',
         'sujet_email', 'corps_email', 'filigrane_texte',
-        'afficher_duree', 'afficher_note', 'afficher_qrcode',
+        *champs_booleens,
     ]
 
     for champ in champs_autorises:
@@ -168,19 +234,37 @@ def api_mettre_a_jour_certificat(request, formation_id):
                     continue
             elif champ == 'espacement_ligne':
                 try:
-                    valeur = float(valeur)
-                except (ValueError, TypeError):
+                    from decimal import Decimal, InvalidOperation
+                    valeur = Decimal(str(valeur)).quantize(Decimal('0.01'))
+                except (ValueError, TypeError, InvalidOperation):
                     continue
-            elif champ in ['afficher_duree', 'afficher_note', 'afficher_qrcode']:
+            elif champ in champs_booleens:
                 valeur = valeur in ('true', '1', 'on')
 
             setattr(template, champ, valeur)
+
+    champs_formation_texte = ['nom', 'organisme', 'duree', 'programme', 'mention_defaut', 'prefixe_numero']
+    champs_formation_date = ['date_delivrance', 'date_debut', 'date_fin', 'date_session']
+    for champ in champs_formation_texte:
+        post_name = f'formation_{champ}' if champ == 'nom' else champ
+        if post_name in request.POST:
+            valeur = request.POST[post_name].strip()
+            if champ == 'nom' and not valeur:
+                continue
+            setattr(formation, champ, valeur)
+    for champ in champs_formation_date:
+        if champ in request.POST:
+            valeur = request.POST[champ].strip() or None
+            setattr(formation, champ, valeur)
+    formation.save()
 
     # Gestion des images
     if 'logo_organisation' in request.FILES:
         template.logo_organisation = request.FILES['logo_organisation']
     if 'signature_formateur' in request.FILES:
         template.signature_formateur = request.FILES['signature_formateur']
+    if 'cachet_organisme' in request.FILES:
+        template.cachet_organisme = request.FILES['cachet_organisme']
     if 'filigrane_image' in request.FILES:
         template.filigrane_image = request.FILES['filigrane_image']
     if 'fichier_fond' in request.FILES:
@@ -222,6 +306,12 @@ def api_generer_masse(request, formation_id):
 
     try:
         count, erreurs = traiter_excel_et_creer_diplomes(excel_file, formation, request)
+        if count == 0 and erreurs:
+            return JsonResponse({
+                'success': False,
+                'error': "Import bloqué :\n" + "\n".join(erreurs),
+                'warnings': erreurs,
+            })
         reponse = {'success': True, 'count': count}
         if erreurs:
             reponse['warnings'] = erreurs
@@ -245,11 +335,16 @@ def details_formation(request, formation_id):
         if excel_file.name.endswith('.xlsx'):
             try:
                 count, erreurs = traiter_excel_et_creer_diplomes(excel_file, formation, request)
-                if count > 0:
-                    messages.success(request, f"{count} certificat(s) générés avec succès !")
-                if erreurs:
+                if count == 0 and erreurs:
+                    messages.error(request, "Import bloqué. Aucun certificat n'a été créé.")
                     for err in erreurs:
-                        messages.warning(request, err)
+                        messages.error(request, err)
+                else:
+                    if count > 0:
+                        messages.success(request, f"{count} certificat(s) générés avec succès !")
+                    if erreurs:
+                        for err in erreurs:
+                            messages.warning(request, err)
             except Exception as e:
                 messages.error(request, f"Erreur lors de la lecture du fichier Excel : {str(e)}")
         else:
@@ -267,16 +362,27 @@ def details_formation(request, formation_id):
 
 
 # ============================================================
+# ============================================================
 #  TÉLÉCHARGEMENT — ZIP des PDFs
 # ============================================================
 
 @login_required
 def telecharger_zip(request, formation_id):
     formation = get_object_or_404(Formation, id=formation_id, formateur=request.user)
-    diplomes = formation.diplomes.exclude(fichier_pdf='')
+    diplomes = formation.diplomes.all()
 
     if not diplomes.exists():
         messages.warning(request, "Aucun certificat n'est disponible pour le téléchargement.")
+        return redirect('certificats:details_formation', formation_id=formation.id)
+
+    # Auto-génération des PDFs manquants
+    for diplome in diplomes:
+        if not diplome.fichier_pdf or not os.path.exists(diplome.fichier_pdf.path):
+            generer_pdf_certificat(diplome, formation, request)
+
+    diplomes_valides = formation.diplomes.exclude(fichier_pdf='')
+    if not diplomes_valides.exists():
+        messages.warning(request, "Impossible de générer les certificats pour le téléchargement.")
         return redirect('certificats:details_formation', formation_id=formation.id)
 
     response = HttpResponse(content_type='application/zip')
@@ -284,7 +390,7 @@ def telecharger_zip(request, formation_id):
     response['Content-Disposition'] = f'attachment; filename="{zip_filename}"'
 
     with zipfile.ZipFile(response, 'w') as zipf:
-        for diplome in diplomes:
+        for diplome in diplomes_valides:
             if diplome.fichier_pdf and os.path.exists(diplome.fichier_pdf.path):
                 filename = os.path.basename(diplome.fichier_pdf.name)
                 zipf.write(diplome.fichier_pdf.path, filename)
@@ -294,26 +400,41 @@ def telecharger_zip(request, formation_id):
 
 # ============================================================
 #  TÉLÉCHARGEMENT — PDF fusionné
-#  BUG 3 FIX : écriture dans BytesIO avant de retourner la réponse HTTP
 # ============================================================
 
 @login_required
 def telecharger_pdf_fusionne(request, formation_id):
     formation = get_object_or_404(Formation, id=formation_id, formateur=request.user)
-    diplomes = formation.diplomes.exclude(fichier_pdf='')
+    diplomes = formation.diplomes.all()
 
     if not diplomes.exists():
         messages.warning(request, "Aucun certificat n'est disponible pour le téléchargement.")
         return redirect('certificats:details_formation', formation_id=formation.id)
 
-    output_buffer = fusionner_pdfs(diplomes)
+    output_buffer = fusionner_pdfs(diplomes, formation=formation, request=request)
     if not output_buffer:
         messages.warning(request, "Les fichiers PDF sont introuvables sur le disque.")
         return redirect('certificats:details_formation', formation_id=formation.id)
 
-    response = HttpResponse(output_buffer.read(), content_type='application/pdf')
+    response = HttpResponse(output_buffer.getvalue(), content_type='application/pdf')
     pdf_filename = f"tous_certificats_{formation.nom.replace(' ', '_').lower()}.pdf"
     response['Content-Disposition'] = f'attachment; filename="{pdf_filename}"'
+    return response
+
+
+# ============================================================
+#  TÉLÉCHARGEMENT — Modèle Excel Vierge
+# ============================================================
+
+@login_required
+def telecharger_modele_excel(request, formation_id):
+    formation = get_object_or_404(Formation, id=formation_id, formateur=request.user)
+    wb = generer_modele_excel_vierge(formation.template_diplome)
+    response = HttpResponse(
+        content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    )
+    response['Content-Disposition'] = 'attachment; filename="modele_participants.xlsx"'
+    wb.save(response)
     return response
 
 
@@ -323,6 +444,7 @@ def telecharger_pdf_fusionne(request, formation_id):
 # ============================================================
 
 @login_required
+@require_POST
 def regenerer_pdfs(request, formation_id):
     """Régénère tous les PDFs d'une formation avec le template actuel."""
     formation = get_object_or_404(Formation, id=formation_id, formateur=request.user)
@@ -351,6 +473,7 @@ def regenerer_pdfs(request, formation_id):
 # ============================================================
 
 @login_required
+@require_POST
 def envoyer_certificats_email(request, formation_id):
     formation = get_object_or_404(Formation, id=formation_id, formateur=request.user)
     count, erreurs = envoyer_tous_les_emails(formation)
@@ -374,53 +497,35 @@ def verifier_certificat(request, numero_serie):
     return render(request, 'certificats/verification.html', {'diplome': diplome})
 
 
+def verifier_certificat_uuid(request, uuid_certificat):
+    diplome = get_object_or_404(Diplome, uuid_certificat=uuid_certificat)
+    return render(request, 'certificats/verification.html', {'diplome': diplome})
+
+
 # ============================================================
 #  SUPPRESSION
-#  BUG 10 FIX : utiliser .delete() du FieldFile pour nettoyer proprement
 # ============================================================
 
-def _supprimer_fichier_champ(champ_fichier):
-    """Supprime proprement un fichier d'un FieldFile Django."""
-    if champ_fichier and champ_fichier.name:
-        try:
-            champ_fichier.delete(save=False)
-        except Exception:
-            # Si le fichier n'est plus sur le disque, on continue proprement
-            pass
-
-
 @login_required
+@require_POST
 def supprimer_formation(request, formation_id):
     formation = get_object_or_404(Formation, id=formation_id, formateur=request.user)
     nom = formation.nom
 
-    # BUG 10 FIX : utiliser .delete() du FieldFile au lieu de os.remove direct
-    for diplome in formation.diplomes.all():
-        _supprimer_fichier_champ(diplome.fichier_pdf)
-        _supprimer_fichier_champ(diplome.qr_code)
-
-    template = formation.template_diplome
-    _supprimer_fichier_champ(template.logo_organisation)
-    _supprimer_fichier_champ(template.signature_formateur)
-    _supprimer_fichier_champ(template.filigrane_image)
-
-    formation.delete()
+    supprimer_formation_avec_fichiers(formation)
     messages.success(request, f"Formation \"{nom}\" supprimée avec succès.")
     return redirect('certificats:liste_formations')
 
 
 @login_required
+@require_POST
 def supprimer_diplome(request, formation_id, diplome_id):
     formation = get_object_or_404(Formation, id=formation_id, formateur=request.user)
     diplome = get_object_or_404(Diplome, id=diplome_id, formation=formation)
 
     nom_complet = f"{diplome.etudiant_prenom} {diplome.etudiant_nom}"
 
-    # BUG 10 FIX : utiliser .delete() du FieldFile
-    _supprimer_fichier_champ(diplome.fichier_pdf)
-    _supprimer_fichier_champ(diplome.qr_code)
-
-    diplome.delete()
+    supprimer_diplome_avec_fichiers(diplome)
     messages.success(request, f"Certificat de {nom_complet} supprimé.")
     return redirect('certificats:details_formation', formation_id=formation.id)
 
@@ -430,8 +535,7 @@ def regenerer_un_pdf(request, formation_id, diplome_id):
     formation = get_object_or_404(Formation, id=formation_id, formateur=request.user)
     diplome = get_object_or_404(Diplome, id=diplome_id, formation=formation)
 
-    # Supprimer l'ancien fichier proprement
-    _supprimer_fichier_champ(diplome.fichier_pdf)
+    supprimer_fichier_champ(diplome.fichier_pdf)
 
     if generer_pdf_certificat(diplome, formation, request):
         messages.success(
@@ -453,47 +557,197 @@ def exporter_excel_diplomes(request, formation_id):
     formation = get_object_or_404(Formation, id=formation_id, formateur=request.user)
     diplomes = formation.diplomes.all()
 
-    wb = openpyxl.Workbook()
-    ws = wb.active
-    ws.title = "Diplômés"
-
-    headers = ["Prénom", "Nom", "Email", "Date de génération", "Numéro de série", "Email envoyé", "Statut Erreur"]
-
-    # Collecter les clés dynamiques de toutes les lignes
-    donnees_keys = []
-    seen = set()
-    for d in diplomes:
-        if isinstance(d.donnees, dict):
-            for k in d.donnees.keys():
-                if k not in seen:
-                    donnees_keys.append(k)
-                    seen.add(k)
-
-    headers.extend(donnees_keys)
-    ws.append(headers)
-
-    for d in diplomes:
-        row = [
-            d.etudiant_prenom,
-            d.etudiant_nom,
-            d.etudiant_email,
-            d.date_generation.strftime("%d/%m/%Y %H:%M") if d.date_generation else "",
-            d.numero_serie,
-            "Oui" if d.email_envoye else "Non",
-            d.email_erreur
-        ]
-        for k in donnees_keys:
-            row.append(d.donnees.get(k, '') if isinstance(d.donnees, dict) else '')
-        ws.append(row)
+    wb = exporter_diplomes_excel(diplomes)
 
     response = HttpResponse(
         content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
     )
-    response['Content-Disposition'] = (
-        f'attachment; filename="diplomes_{formation.nom.replace(" ", "_")}.xlsx"'
-    )
+    nom_fichier = f"diplomes_{formation.nom.replace(' ', '_')}.xlsx"
+    response['Content-Disposition'] = f'attachment; filename="{nom_fichier}"'
     wb.save(response)
     return response
+
+
+# ============================================================
+#  AJOUT MANUEL d'un participant
+# ============================================================
+
+@login_required
+@require_POST
+def ajouter_diplome(request, formation_id):
+    formation = get_object_or_404(Formation, id=formation_id, formateur=request.user)
+    prenom = request.POST.get('prenom', '').strip()
+    nom = request.POST.get('nom', '').strip()
+    email = request.POST.get('email', '').strip().lower()
+
+    if not (prenom and nom and email):
+        messages.error(request, "Veuillez renseigner le prénom, le nom et l'adresse email.")
+        return redirect('certificats:details_formation', formation_id=formation.id)
+
+    try:
+        from django.core.validators import validate_email
+        validate_email(email)
+    except Exception:
+        messages.error(request, f"L'adresse email '{email}' est invalide.")
+        return redirect('certificats:details_formation', formation_id=formation.id)
+
+    # Vérification anti-doublon d'email au sein de la même formation
+    if Diplome.objects.filter(formation=formation, etudiant_email=email).exists():
+        messages.warning(
+            request,
+            f"Un participant avec l'adresse email '{email}' est déjà inscrit dans cette formation. Les doublons ne sont pas autorisés."
+        )
+        return redirect('certificats:details_formation', formation_id=formation.id)
+
+    donnees = {}
+    if request.POST.get('note'):
+        donnees['Note'] = request.POST.get('note').strip()
+    if request.POST.get('mention'):
+        donnees['Mention'] = request.POST.get('mention').strip()
+    if request.POST.get('date_naissance'):
+        donnees['Date de naissance'] = request.POST.get('date_naissance').strip()
+
+    diplome = Diplome.objects.create(
+        formation=formation,
+        etudiant_email=email,
+        etudiant_prenom=prenom,
+        etudiant_nom=nom,
+        donnees=donnees
+    )
+
+    if generer_pdf_certificat(diplome, formation, request):
+        messages.success(request, f"Participant {prenom} {nom} ajouté et certificat généré avec succès !")
+    else:
+        messages.warning(request, f"Participant {prenom} {nom} enregistré, mais le PDF n'a pas pu être généré.")
+
+    return redirect('certificats:details_formation', formation_id=formation.id)
+
+
+# ============================================================
+#  MODIFICATION de la formation (Tous les champs)
+# ============================================================
+
+@login_required
+@require_POST
+def modifier_formation(request, formation_id):
+    formation = get_object_or_404(Formation, id=formation_id, formateur=request.user)
+    nom = request.POST.get('nom', '').strip()
+
+    if nom:
+        formation.nom = nom
+        if 'organisme' in request.POST:
+            formation.organisme = request.POST.get('organisme', '').strip()
+        if 'duree' in request.POST:
+            formation.duree = request.POST.get('duree', '').strip()
+        formation.date_debut = request.POST.get('date_debut') or None
+        formation.date_fin = request.POST.get('date_fin') or None
+        formation.date_session = request.POST.get('date_session') or None
+        formation.date_delivrance = request.POST.get('date_delivrance') or None
+        if 'programme' in request.POST:
+            formation.programme = request.POST.get('programme', '').strip()
+        if 'mention_defaut' in request.POST:
+            formation.mention_defaut = request.POST.get('mention_defaut', '').strip()
+        if 'prefixe_numero' in request.POST:
+            formation.prefixe_numero = request.POST.get('prefixe_numero', 'VP').strip().upper() or 'VP'
+
+        formation.save()
+        messages.success(request, f"Formation « {nom} » mise à jour avec succès.")
+    else:
+        messages.error(request, "Le nom de la formation ne peut pas être vide.")
+
+    return redirect('certificats:details_formation', formation_id=formation.id)
+
+
+# ============================================================
+#  ENVOI D'UN EMAIL INDIVIDUEL
+# ============================================================
+
+@login_required
+@require_POST
+def envoyer_un_email(request, formation_id, diplome_id):
+    formation = get_object_or_404(Formation, id=formation_id, formateur=request.user)
+    diplome = get_object_or_404(Diplome, id=diplome_id, formation=formation)
+
+    # Auto-génération PDF si absent ou fichier manquant sur disque
+    if not diplome.fichier_pdf or not diplome.fichier_pdf.name:
+        generer_pdf_certificat(diplome, formation, request)
+    elif not os.path.exists(diplome.fichier_pdf.path):
+        generer_pdf_certificat(diplome, formation, request)
+
+    is_ajax = (
+        request.headers.get('x-requested-with') == 'XMLHttpRequest' or
+        'application/json' in request.headers.get('accept', '') or
+        request.POST.get('format') == 'json'
+    )
+
+    try:
+        envoyer_email_diplome(diplome, formation)
+        diplome.email_envoye = True
+        diplome.email_erreur = ''
+        diplome.save(update_fields=['email_envoye', 'email_erreur'])
+
+        if is_ajax:
+            return JsonResponse({
+                'success': True,
+                'message': f"Certificat envoyé avec succès à {diplome.etudiant_prenom} {diplome.etudiant_nom}.",
+                'diplome_id': diplome.id,
+                'etudiant_nom': f"{diplome.etudiant_prenom} {diplome.etudiant_nom}",
+                'etudiant_email': diplome.etudiant_email,
+            })
+
+        messages.success(
+            request,
+            f"✅ Certificat envoyé avec succès à {diplome.etudiant_prenom} {diplome.etudiant_nom} ({diplome.etudiant_email})."
+        )
+    except ValueError as e:
+        # Erreur de configuration (PDF manquant, email non configuré, etc.)
+        diplome.email_erreur = str(e)[:499]
+        diplome.save(update_fields=['email_erreur'])
+        if is_ajax:
+            return JsonResponse({
+                'success': False,
+                'error': str(e),
+                'diplome_id': diplome.id,
+                'etudiant_nom': f"{diplome.etudiant_prenom} {diplome.etudiant_nom}",
+                'etudiant_email': diplome.etudiant_email,
+            }, status=400)
+        messages.error(request, f"⚠️ Impossible d'envoyer l'email : {str(e)}")
+    except Exception as e:
+        diplome.email_erreur = str(e)[:499]
+        diplome.save(update_fields=['email_erreur'])
+        if is_ajax:
+            return JsonResponse({
+                'success': False,
+                'error': str(e),
+                'diplome_id': diplome.id,
+                'etudiant_nom': f"{diplome.etudiant_prenom} {diplome.etudiant_nom}",
+                'etudiant_email': diplome.etudiant_email,
+            }, status=400)
+        messages.error(request, f"❌ Échec de l'envoi à {diplome.etudiant_email} : {str(e)}")
+
+    return redirect('certificats:details_formation', formation_id=formation.id)
+
+
+
+# ============================================================
+#  SUPPRESSION DE TOUS LES DIPLÔMES D'UNE FORMATION
+# ============================================================
+
+@login_required
+@require_POST
+def supprimer_tous_diplomes(request, formation_id):
+    formation = get_object_or_404(Formation, id=formation_id, formateur=request.user)
+    diplomes = formation.diplomes.all()
+    count = diplomes.count()
+    if count == 0:
+        messages.info(request, "Aucun participant à supprimer.")
+        return redirect('certificats:details_formation', formation_id=formation.id)
+
+    for diplome in diplomes:
+        supprimer_diplome_avec_fichiers(diplome)
+
+    messages.success(request, f"Tous les participants ({count}) et leurs certificats ont été supprimés.")
+    return redirect('certificats:details_formation', formation_id=formation.id)
 
 
 # ============================================================
@@ -501,22 +755,135 @@ def exporter_excel_diplomes(request, formation_id):
 # ============================================================
 
 @login_required
+@require_POST
 def modifier_diplome(request, formation_id, diplome_id):
     formation = get_object_or_404(Formation, id=formation_id, formateur=request.user)
     diplome = get_object_or_404(Diplome, id=diplome_id, formation=formation)
 
-    if request.method == 'POST':
-        diplome.etudiant_prenom = request.POST.get('prenom', diplome.etudiant_prenom).strip()
-        diplome.etudiant_nom = request.POST.get('nom', diplome.etudiant_nom).strip()
-        diplome.etudiant_email = request.POST.get('email', diplome.etudiant_email).strip()
-        diplome.save()
+    prenom_av = diplome.etudiant_prenom
+    nom_av = diplome.etudiant_nom
 
+    nouvel_email = request.POST.get('email', diplome.etudiant_email).strip().lower()
+
+    # Vérification anti-doublon si l'email change
+    if nouvel_email != diplome.etudiant_email:
+        if Diplome.objects.filter(formation=formation, etudiant_email=nouvel_email).exclude(pk=diplome.pk).exists():
+            messages.error(
+                request,
+                f"L'adresse email '{nouvel_email}' est déjà attribuée à un autre participant dans cette formation."
+            )
+            return redirect('certificats:details_formation', formation_id=formation.id)
+
+    diplome.etudiant_prenom = request.POST.get('prenom', diplome.etudiant_prenom).strip()
+    diplome.etudiant_nom = request.POST.get('nom', diplome.etudiant_nom).strip()
+    diplome.etudiant_email = nouvel_email
+
+    donnees = dict(diplome.donnees or {})
+    if 'note' in request.POST:
+        donnees['Note'] = request.POST.get('note', '').strip()
+    if 'mention' in request.POST:
+        donnees['Mention'] = request.POST.get('mention', '').strip()
+    if 'date_naissance' in request.POST:
+        donnees['Date de naissance'] = request.POST.get('date_naissance', '').strip()
+    diplome.donnees = donnees
+
+    diplome.save()
+
+    do_regen = request.POST.get('regenerer') in ('on', '1', 'true') or (diplome.etudiant_prenom != prenom_av or diplome.etudiant_nom != nom_av)
+    if do_regen:
+        supprimer_fichier_champ(diplome.fichier_pdf)
+        generer_pdf_certificat(diplome, formation, request)
+        messages.success(
+            request,
+            f"Informations de {diplome.etudiant_prenom} {diplome.etudiant_nom} mises à jour et certificat régénéré !"
+        )
+    else:
         messages.success(
             request,
             f"Informations de {diplome.etudiant_prenom} {diplome.etudiant_nom} mises à jour."
         )
-        if request.POST.get('regenerer') == 'on':
-            return redirect('certificats:regenerer_un_pdf', formation_id=formation.id, diplome_id=diplome.id)
+
+    return redirect('certificats:details_formation', formation_id=formation.id)
+
+
+# ============================================================
+#  ACTIONS GROUPÉES (Sélection partielle ou totale de participants)
+# ============================================================
+
+@login_required
+@require_POST
+def action_groupee_diplomes(request, formation_id):
+    formation = get_object_or_404(Formation, id=formation_id, formateur=request.user)
+    action = request.POST.get('action')
+    diplome_ids = request.POST.getlist('diplome_ids')
+
+    if not diplome_ids:
+        messages.warning(request, "Veuillez cocher au moins un participant pour exécuter cette action.")
+        return redirect('certificats:details_formation', formation_id=formation.id)
+
+    qs = formation.diplomes.filter(id__in=diplome_ids)
+    nb_selectionnes = qs.count()
+
+    if nb_selectionnes == 0:
+        messages.warning(request, "Aucun participant correspondant trouvé.")
+        return redirect('certificats:details_formation', formation_id=formation.id)
+
+    if action == 'envoyer_emails':
+        count_ok = 0
+        erreurs = 0
+        for d in qs:
+            try:
+                envoyer_email_diplome(d, formation)
+                d.email_envoye = True
+                d.email_erreur = ''
+                d.save(update_fields=['email_envoye', 'email_erreur'])
+                count_ok += 1
+            except Exception as e:
+                d.email_erreur = str(e)[:499]
+                d.save(update_fields=['email_erreur'])
+                erreurs += 1
+
+        if count_ok > 0:
+            messages.success(request, f"✅ {count_ok} certificat(s) envoyé(s) par email avec succès aux participants sélectionnés.")
+        if erreurs > 0:
+            messages.error(request, f"❌ {erreurs} échec(s) d'envoi d'email parmi les participants sélectionnés.")
+
+    elif action == 'regenerer':
+        succes = 0
+        for d in qs:
+            supprimer_fichier_champ(d.fichier_pdf)
+            if generer_pdf_certificat(d, formation, request):
+                succes += 1
+        messages.success(request, f"🔄 {succes} certificat(s) PDF régénéré(s) avec succès pour les participants sélectionnés.")
+
+    elif action == 'telecharger_zip':
+        for d in qs:
+            if not d.fichier_pdf or not os.path.exists(d.fichier_pdf.path):
+                generer_pdf_certificat(d, formation, request)
+
+        diplomes_valides = qs.exclude(fichier_pdf='')
+        if not diplomes_valides.exists():
+            messages.warning(request, "Aucun PDF disponible pour les participants sélectionnés.")
+            return redirect('certificats:details_formation', formation_id=formation.id)
+
+        response = HttpResponse(content_type='application/zip')
+        zip_filename = f"certificats_selection_{formation.nom.replace(' ', '_').lower()}.zip"
+        response['Content-Disposition'] = f'attachment; filename="{zip_filename}"'
+
+        with zipfile.ZipFile(response, 'w') as zipf:
+            for d in diplomes_valides:
+                if d.fichier_pdf and os.path.exists(d.fichier_pdf.path):
+                    filename = os.path.basename(d.fichier_pdf.name)
+                    zipf.write(d.fichier_pdf.path, filename)
+        return response
+
+    elif action == 'supprimer':
+        for d in qs:
+            supprimer_diplome_avec_fichiers(d)
+        messages.success(request, f"🗑️ {nb_selectionnes} participant(s) sélectionné(s) et leur(s) certificat(s) ont été supprimés.")
+
+    else:
+        messages.error(request, f"Action non reconnue : {action}")
 
     return redirect('certificats:details_formation', formation_id=formation.id)
 
@@ -527,6 +894,7 @@ def modifier_diplome(request, formation_id, diplome_id):
 # ============================================================
 
 @login_required
+@require_POST
 def dupliquer_formation(request, formation_id):
     formation_originale = get_object_or_404(Formation, id=formation_id, formateur=request.user)
     template_original = formation_originale.template_diplome
@@ -534,7 +902,15 @@ def dupliquer_formation(request, formation_id):
     nouvelle_formation = Formation.objects.create(
         formateur=request.user,
         nom=f"{formation_originale.nom} (copie)",
+        organisme=formation_originale.organisme,
         date_session=formation_originale.date_session,
+        date_delivrance=formation_originale.date_delivrance,
+        duree=formation_originale.duree,
+        date_debut=formation_originale.date_debut,
+        date_fin=formation_originale.date_fin,
+        programme=formation_originale.programme,
+        mention_defaut=formation_originale.mention_defaut,
+        prefixe_numero=formation_originale.prefixe_numero,
     )
 
     nouveau_template = DiplomeTemplate.objects.create(
@@ -556,7 +932,14 @@ def dupliquer_formation(request, formation_id):
         sujet_email=template_original.sujet_email,
         corps_email=template_original.corps_email,
         afficher_duree=template_original.afficher_duree,
+        afficher_dates_session=template_original.afficher_dates_session,
+        afficher_cachet=template_original.afficher_cachet,
+        afficher_logo=template_original.afficher_logo,
+        afficher_numero_certificat=template_original.afficher_numero_certificat,
         afficher_note=template_original.afficher_note,
+        afficher_mention=template_original.afficher_mention,
+        afficher_date_naissance=template_original.afficher_date_naissance,
+        afficher_programme=template_original.afficher_programme,
         afficher_qrcode=template_original.afficher_qrcode,
     )
 
@@ -578,6 +961,11 @@ def dupliquer_formation(request, formation_id):
         template_original.signature_formateur,
         nouveau_template.signature_formateur,
         os.path.basename(template_original.signature_formateur.name) if template_original.signature_formateur else 'signature.png'
+    )
+    _copier_image(
+        template_original.cachet_organisme,
+        nouveau_template.cachet_organisme,
+        os.path.basename(template_original.cachet_organisme.name) if template_original.cachet_organisme else 'cachet.png'
     )
     nouveau_template.save()
 
