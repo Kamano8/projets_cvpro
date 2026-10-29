@@ -276,3 +276,46 @@ class JournalAudit(models.Model):
     def delete(self, *args, **kwargs):
         """Interdiction formelle de supprimer des traces d'audit."""
         raise ValidationError("Le journal d'audit est protégé contre toute suppression.")
+
+
+# ==============================================================================
+# GESTION DES MODULES DE LA PLATEFORME (FEATURE FLAGS)
+# ==============================================================================
+
+class ModulePlateforme(models.Model):
+    """
+    Gestion dynamique des modules de la plateforme (Feature Flags).
+    Permet d'activer ou de désactiver globalement une fonctionnalité.
+    """
+    code = models.CharField(max_length=50, unique=True, verbose_name="Code identifiant")
+    nom = models.CharField(max_length=100, verbose_name="Nom du module")
+    description = models.TextField(blank=True, verbose_name="Description")
+    icone = models.CharField(max_length=50, default="box", verbose_name="Icône")
+    est_actif = models.BooleanField(default=True, verbose_name="Module activé")
+    ordre = models.PositiveIntegerField(default=0, verbose_name="Ordre d'affichage")
+    date_modification = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Module de la Plateforme"
+        verbose_name_plural = "Modules de la Plateforme"
+        ordering = ['ordre', 'nom']
+
+    def __str__(self):
+        statut = "Actif" if self.est_actif else "Désactivé"
+        return f"{self.nom} ({statut})"
+
+    @classmethod
+    def est_actif_pour(cls, code):
+        """Vérifie en cache si un module est globalement activé."""
+        cache_key = f"module_actif_{code}"
+        statut = cache.get(cache_key)
+        if statut is None:
+            module = cls.objects.filter(code=code).first()
+            statut = module.est_actif if module else True
+            cache.set(cache_key, statut, timeout=3600)
+        return statut
+
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        cache.delete(f"module_actif_{self.code}")
+

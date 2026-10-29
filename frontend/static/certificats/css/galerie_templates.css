@@ -1,0 +1,118 @@
+body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg-body); margin: 0; padding: 0; color: var(--text-primary); }
+    
+    .top-bar {
+        background: var(--bg-surface);
+        color: var(--text-primary);
+        border-bottom: 1px solid var(--border);
+        padding: 0 24px;
+        height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .top-bar a {
+        color: var(--text-secondary);
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        transition: color 0.2s;
+    }
+    .top-bar a:hover { color: var(--accent); }
+    
+    .gallery-container { max-width: 1200px; margin: 40px auto; padding: 0 24px; }
+    .gallery-header { text-align: center; margin-bottom: 40px; }
+    .gallery-header h1 { font-size: 2rem; font-weight: 800; color: var(--text-primary); margin-bottom: 10px; letter-spacing: -0.02em; }
+    .gallery-header p { color: var(--text-secondary); font-size: 1.05rem; }
+    
+    .templates-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 30px;
+    }
+    
+    .template-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: var(--shadow-sm);
+        transition: all 0.25s ease;
+        position: relative;
+    }
+    
+    .template-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-md);
+        border-color: var(--accent);
+    }
+    
+    .card-preview {
+        height: 220px;
+        background: var(--bg-preview);
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px;
+    }
+    
+    /* Using scale to fit A4 landscape into thumbnail */
+    .preview-iframe {
+        width: 1123px;
+        height: 794px;
+        transform: scale(0.25);
+        transform-origin: top left;
+        pointer-events: none;
+        border: none;
+        background: white;
+        box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    
+    .card-info { padding: 22px; text-align: center; }
+    .card-info h3 { margin: 0 0 8px 0; color: var(--text-primary); font-size: 1.15rem; font-weight: 700; }
+    .card-info p { color: var(--text-secondary); font-size: 0.88rem; margin-bottom: 20px; line-height: 1.45; }
+    
+    .btn-select {
+        display: inline-block;
+        background: var(--accent);
+        color: var(--accent-text);
+        text-decoration: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 0.9rem;
+        font-family: inherit;
+        transition: all 0.2s;
+        width: 100%;
+        box-sizing: border-box;
+        border: none;
+        cursor: pointer;
+    }
+    .btn-select:hover { background: var(--accent-hover); transform: translateY(-1px); }
+
+    .select-template-form {
+        margin: 0;
+    }
+    
+    /* Custom Design Card */
+    .custom-card {
+        border: 2px dashed var(--border);
+        background: transparent;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        min-height: 350px;
+        text-align: center;
+        padding: 24px;
+    }
+    .custom-card:hover {
+        border-color: var(--accent);
+        background: var(--accent-subtle);
+    }
+    .custom-card i { font-size: 3rem; color: var(--accent); margin-bottom: 15px; }

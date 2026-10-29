@@ -1,0 +1,7 @@
+{% if lignes_complementaires %}
+<div style="margin: 4px 0 8px 0; font-size: 11px; color: #555555;">
+    {% for ligne in lignes_complementaires %}
+    <span{% if not forloop.first %} style="margin-left: 12px;"{% endif %}><strong>{{ ligne.label }} :</strong> {{ ligne.valeur }}</span>
+    {% endfor %}
+</div>
+{% endif %}

@@ -1,0 +1,217 @@
+{% extends "gestion/base_gestion.html" %}
+{% block content %}
+<!-- Hero -->
+<div class="page-hero-header">
+    <div class="hero-titles">
+        <h1 style="display:flex;align-items:center;gap:0.75rem;">
+            <div style="width:48px;height:48px;border-radius:50%;
+                background:{% if cible.est_super_admin %}#7C3AED{% elif cible.est_support %}#2563EB{% elif cible.est_analyste %}#047857{% else %}var(--accent){% endif %};
+                display:flex;align-items:center;justify-content:center;font-weight:700;color:white;font-size:1.2rem;">
+                {{ cible.first_name|default:cible.username|slice:":1"|upper }}
+            </div>
+            {{ cible.username }}
+        </h1>
+        <p>{{ cible.get_full_name|default:"Nom non renseign&eacute;" }} &bull; {{ cible.get_role_admin_display }} &bull; Inscrit le {{ cible.date_joined|date:"d/m/Y" }}</p>
+    </div>
+    <div style="display:flex;gap:0.75rem;align-items:center;flex-wrap:wrap;">
+        <a href="{% url 'gestion:liste_utilisateurs' %}" class="btn-admin-secondary">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+            Retour annuaire
+        </a>
+        <a href="{% url 'gestion:dashboard' %}" class="btn-admin-secondary">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            Tableau de bord
+        </a>
+    </div>
+</div>
+
+{% if cible.est_suspendu %}
+<div style="background:#FEF2F2;border:1px solid #FECACA;border-radius:10px;padding:1rem 1.5rem;margin-bottom:1.25rem;display:flex;align-items:center;gap:0.75rem;">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B91C1C" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+    <div><strong style="color:#B91C1C;">Compte suspendu</strong> {% if cible.motif_suspension %} &mdash; Motif&nbsp;: {{ cible.motif_suspension }}{% endif %}</div>
+</div>
+{% endif %}
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:1.25rem;">
+
+<!-- Carte Informations -->
+<div class="admin-card">
+    <div class="admin-card-header"><h2 class="admin-card-title">Informations du compte</h2></div>
+    <div style="padding:1.25rem;">
+        <table style="width:100%;border-collapse:collapse;">
+            <tr style="border-bottom:1px solid var(--border);"><td style="padding:0.6rem 0;font-size:0.82rem;color:var(--text-secondary);width:40%;">Identifiant</td><td style="padding:0.6rem 0;font-weight:600;">{{ cible.username }}</td></tr>
+            <tr style="border-bottom:1px solid var(--border);"><td style="padding:0.6rem 0;font-size:0.82rem;color:var(--text-secondary);">Email</td><td style="padding:0.6rem 0;">{{ cible.email|default:"&mdash;" }}</td></tr>
+            <tr style="border-bottom:1px solid var(--border);"><td style="padding:0.6rem 0;font-size:0.82rem;color:var(--text-secondary);">T&eacute;l&eacute;phone</td><td style="padding:0.6rem 0;">{{ cible.telephone|default:"&mdash;" }}</td></tr>
+            <tr style="border-bottom:1px solid var(--border);"><td style="padding:0.6rem 0;font-size:0.82rem;color:var(--text-secondary);">Ville</td><td style="padding:0.6rem 0;">{{ cible.ville|default:"&mdash;" }}</td></tr>
+            <tr style="border-bottom:1px solid var(--border);"><td style="padding:0.6rem 0;font-size:0.82rem;color:var(--text-secondary);">R&ocirc;le</td><td style="padding:0.6rem 0;">
+                <span style="font-weight:600;font-size:0.84rem;padding:2px 10px;border-radius:12px;
+                    {% if cible.est_super_admin %}background:#EDE9FE;color:#7C3AED;
+                    {% elif cible.est_support %}background:#DBEAFE;color:#1E40AF;
+                    {% elif cible.est_analyste %}background:#D1FAE5;color:#065F46;
+                    {% else %}background:var(--bg-surface-hover);color:var(--text-secondary);{% endif %}">{{ cible.get_role_admin_display }}</span>
+            </td></tr>
+            <tr style="border-bottom:1px solid var(--border);"><td style="padding:0.6rem 0;font-size:0.82rem;color:var(--text-secondary);">Inscription</td><td style="padding:0.6rem 0;">{{ cible.date_joined|date:"d/m/Y \u00e0 H:i" }}</td></tr>
+            <tr style="border-bottom:1px solid var(--border);"><td style="padding:0.6rem 0;font-size:0.82rem;color:var(--text-secondary);">Derni&egrave;re connexion</td><td style="padding:0.6rem 0;">{% if cible.last_login %}{{ cible.last_login|date:"d/m/Y \u00e0 H:i" }}{% else %}<em style="color:var(--text-muted);">Jamais</em>{% endif %}</td></tr>
+            <tr><td style="padding:0.6rem 0;font-size:0.82rem;color:var(--text-secondary);">Derni&egrave;re IP</td><td style="padding:0.6rem 0;font-family:monospace;font-size:0.84rem;">{{ cible.derniere_ip|default:"&mdash;" }}</td></tr>
+        </table>
+    </div>
+</div>
+
+<!-- Carte Volumes -->
+<div class="admin-card">
+    <div class="admin-card-header"><h2 class="admin-card-title">Volumes de cr&eacute;ation</h2></div>
+    <div style="padding:1.25rem;display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+        <div style="background:linear-gradient(135deg,#EDE9FE,#DDD6FE);border-radius:12px;padding:1.25rem;text-align:center;">
+            <div style="font-size:2.5rem;font-weight:800;color:#7C3AED;">{{ cvs|length }}</div>
+            <div style="font-size:0.82rem;font-weight:600;color:#6D28D9;margin-top:0.25rem;">CV cr&eacute;&eacute;s</div>
+        </div>
+        <div style="background:linear-gradient(135deg,#FEF3C7,#FDE68A);border-radius:12px;padding:1.25rem;text-align:center;">
+            <div style="font-size:2.5rem;font-weight:800;color:#D97706;">{{ formations|length }}</div>
+            <div style="font-size:0.82rem;font-weight:600;color:#B45309;margin-top:0.25rem;">Formations cr&eacute;&eacute;es</div>
+        </div>
+        <div style="background:linear-gradient(135deg,#D1FAE5,#A7F3D0);border-radius:12px;padding:1.25rem;text-align:center;">
+            <div style="font-size:2.5rem;font-weight:800;color:#047857;">{{ total_diplomes }}</div>
+            <div style="font-size:0.82rem;font-weight:600;color:#065F46;margin-top:0.25rem;">Certificats &eacute;mis</div>
+        </div>
+        <div style="background:linear-gradient(135deg,#DBEAFE,#BFDBFE);border-radius:12px;padding:1.25rem;text-align:center;">
+            <div style="font-size:2.5rem;font-weight:800;color:#1D4ED8;">{{ audits_concernes|length }}</div>
+            <div style="font-size:0.82rem;font-weight:600;color:#1E40AF;margin-top:0.25rem;">Actions audit&eacute;es</div>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- CVs & Formations -->
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:1.25rem;">
+<div class="admin-card">
+    <div class="admin-card-header"><h2 class="admin-card-title">CVs cr&eacute;&eacute;s ({{ cvs|length }})</h2></div>
+    <div style="padding:1rem;max-height:280px;overflow-y:auto;">
+    {% for cv in cvs %}
+    <div style="padding:0.7rem;border:1px solid var(--border);border-radius:8px;margin-bottom:0.5rem;background:var(--bg-surface-hover);display:flex;justify-content:space-between;align-items:center;">
+        <div>
+            <div style="font-weight:600;font-size:0.88rem;">{{ cv.titre|default:"CV sans titre" }}</div>
+            <div style="font-size:0.75rem;color:var(--text-secondary);">{{ cv.poste_recherche|default:"" }} &bull; Modif. {{ cv.date_modification|date:"d/m/Y" }}</div>
+        </div>
+        {% if not request.user.est_analyste %}
+        <button onclick="ouvrirModalRGPD('cv',{{ cv.id }})" class="btn-admin-secondary" style="padding:0.25rem 0.6rem;font-size:0.75rem;">Inspecter</button>
+        {% endif %}
+    </div>
+    {% empty %}<p style="text-align:center;color:var(--text-muted);padding:1.5rem;">Aucun CV cr&eacute;&eacute;.</p>
+    {% endfor %}
+    </div>
+</div>
+<div class="admin-card">
+    <div class="admin-card-header"><h2 class="admin-card-title">Formations &amp; Certificats ({{ formations|length }})</h2></div>
+    <div style="padding:1rem;max-height:280px;overflow-y:auto;">
+    {% for f in formations %}
+    <div style="padding:0.7rem;border:1px solid var(--border);border-radius:8px;margin-bottom:0.5rem;background:var(--bg-surface-hover);display:flex;justify-content:space-between;align-items:center;">
+        <div>
+            <div style="font-weight:600;font-size:0.88rem;">{{ f.nom }}</div>
+            <div style="font-size:0.75rem;color:var(--text-secondary);">{{ f.organisme|default:"" }} &bull; {{ f.nb_diplomes }} certificat(s)</div>
+        </div>
+        {% if not request.user.est_analyste %}
+        <button onclick="ouvrirModalRGPD('formation',{{ f.id }})" class="btn-admin-secondary" style="padding:0.25rem 0.6rem;font-size:0.75rem;">Inspecter</button>
+        {% endif %}
+    </div>
+    {% empty %}<p style="text-align:center;color:var(--text-muted);padding:1.5rem;">Aucune formation.</p>
+    {% endfor %}
+    </div>
+</div>
+</div>
+
+<!-- Actions & Audit -->
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:1.25rem;">
+
+{% if not request.user.est_analyste %}
+<div class="admin-card">
+    <div class="admin-card-header"><h2 class="admin-card-title">Actions administratives</h2></div>
+    <div style="padding:1.25rem;display:flex;flex-direction:column;gap:1rem;">
+        <!-- Suspension -->
+        <form method="POST" action="{% url 'gestion:action_utilisateur' user_id=cible.id %}" onsubmit="return confirm('Confirmer cette action ?');">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="toggle_suspension">
+            <label style="font-size:0.8rem;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:0.3rem;">Motif (requis si suspension)</label>
+            <input type="text" name="motif" placeholder="Raison de la suspension..." style="width:100%;padding:0.5rem 0.75rem;border:1px solid var(--border);border-radius:7px;background:var(--bg-surface);color:var(--text-primary);font-size:0.85rem;margin-bottom:0.5rem;">
+            <button type="submit" class="{% if cible.est_suspendu %}btn-admin-primary{% else %}btn-admin-secondary{% endif %}" style="width:100%;padding:0.6rem;">
+                {% if cible.est_suspendu %}R&eacute;activer le compte{% else %}Suspendre le compte{% endif %}
+            </button>
+        </form>
+        <!-- Changement de r&ocirc;le -->
+        {% if request.user.est_super_admin %}
+        <form method="POST" action="{% url 'gestion:action_utilisateur' user_id=cible.id %}" onsubmit="return confirm('Changer le role ?');">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="changer_role">
+            <label style="font-size:0.8rem;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:0.3rem;">Changer le r&ocirc;le</label>
+            <div style="display:flex;gap:0.5rem;">
+                <select name="role_admin" style="flex:1;padding:0.5rem 0.75rem;border:1px solid var(--border);border-radius:7px;background:var(--bg-surface);color:var(--text-primary);font-size:0.85rem;">
+                    {% for val, label in roles_choices %}<option value="{{ val }}" {% if cible.role_admin == val %}selected{% endif %}>{{ label }}</option>{% endfor %}
+                </select>
+                <button type="submit" class="btn-admin-primary" style="padding:0.5rem 1rem;">Appliquer</button>
+            </div>
+        </form>
+        {% endif %}
+        <!-- Lien reset MDP -->
+        <form method="POST" action="{% url 'gestion:action_utilisateur' user_id=cible.id %}">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="generer_reset_mdp">
+            <button type="submit" class="btn-admin-secondary" style="width:100%;padding:0.6rem;">G&eacute;n&eacute;rer lien r&eacute;initialisation MDP</button>
+        </form>
+        <!-- Suppression / Anonymisation -->
+        {% if request.user.est_super_admin %}{% if cible != request.user %}
+        <form method="POST" action="{% url 'gestion:action_utilisateur' user_id=cible.id %}" onsubmit="return confirm('ATTENTION : action irréversible. Anonymiser ce compte ?');">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="supprimer">
+            <input type="text" name="motif" required placeholder="Motif l&eacute;gal RGPD obligatoire" style="width:100%;padding:0.5rem 0.75rem;border:1px solid #FECACA;border-radius:7px;background:#FEF2F2;color:#991B1B;font-size:0.85rem;margin-bottom:0.5rem;">
+            <button type="submit" style="width:100%;padding:0.6rem;background:#B91C1C;color:white;border:none;border-radius:8px;font-weight:600;cursor:pointer;font-size:0.85rem;">Anonymiser / Supprimer ce compte</button>
+        </form>
+        {% endif %}{% endif %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Journal audit -->
+<div class="admin-card">
+    <div class="admin-card-header"><h2 class="admin-card-title">Journal d'audit (15 derni&egrave;res)</h2></div>
+    <div style="padding:1rem;max-height:420px;overflow-y:auto;">
+    {% for a in audits_concernes %}
+    <div style="padding:0.6rem;border-left:3px solid {% if a.statut == 'echec' %}#B91C1C{% elif a.statut == 'alerte' %}#D97706{% else %}#047857{% endif %};background:var(--bg-surface-hover);border-radius:0 6px 6px 0;margin-bottom:0.5rem;">
+        <div style="display:flex;justify-content:space-between;">
+            <span style="font-size:0.82rem;font-weight:600;">{{ a.get_action_display }}</span>
+            <span class="badge-status badge-{{ a.statut }}" style="font-size:0.7rem;">{{ a.get_statut_display }}</span>
+        </div>
+        <div style="font-size:0.75rem;color:var(--text-secondary);">{{ a.description|truncatechars:80 }}</div>
+        <div style="font-size:0.72rem;color:var(--text-muted);margin-top:0.25rem;">{{ a.date_creation|date:"d/m/Y H:i:s" }} &bull; par {% if a.utilisateur %}{{ a.utilisateur.username }}{% else %}Syst&egrave;me{% endif %}</div>
+    </div>
+    {% empty %}<p style="color:var(--text-muted);text-align:center;padding:1.5rem;">Aucune entr&eacute;e.</p>
+    {% endfor %}
+    </div>
+</div>
+</div>
+
+<!-- Modal RGPD -->
+<div id="modal-rgpd" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:9999;align-items:center;justify-content:center;">
+<div style="background:var(--bg-surface);border-radius:16px;padding:2rem;max-width:520px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,0.3);">
+    <h3 style="margin:0 0 0.5rem;font-size:1.1rem;">Inspection de contenu priv&eacute; (RGPD)</h3>
+    <p style="font-size:0.85rem;color:var(--text-secondary);margin-bottom:1.25rem;">Cette action est journalis&eacute;e. Un motif explicite est obligatoire.</p>
+    <form id="form-rgpd" method="POST">
+        {% csrf_token %}
+        <input type="hidden" name="type_contenu" id="rgpd-type">
+        <input type="hidden" name="item_id" id="rgpd-item-id">
+        <label style="display:block;font-size:0.82rem;font-weight:600;margin-bottom:0.4rem;">Motif l&eacute;gitime (min. 8 caract&egrave;res)</label>
+        <input type="text" name="motif" id="rgpd-motif" required minlength="8" placeholder="Ex: V&eacute;rification suite &agrave; r&eacute;clamation..." style="width:100%;padding:0.7rem 0.9rem;border:1px solid var(--border);border-radius:8px;background:var(--bg-main);color:var(--text-primary);font-size:0.88rem;margin-bottom:1rem;">
+        <div style="display:flex;gap:0.75rem;justify-content:flex-end;">
+            <button type="button" onclick="fermerModalRGPD()" class="btn-admin-secondary">Annuler</button>
+            <button type="submit" class="btn-admin-primary">Confirmer</button>
+        </div>
+    </form>
+    <div id="rgpd-result" style="display:none;margin-top:1rem;padding:1rem;background:var(--bg-surface-hover);border-radius:8px;font-size:0.84rem;max-height:300px;overflow-y:auto;"></div>
+</div>
+</div>
+<script>
+var CONSULTER_URL = "{% url 'gestion:consulter_contenu_prive' user_id=cible.id %}";
+function ouvrirModalRGPD(type,id){document.getElementById('rgpd-type').value=type;document.getElementById('rgpd-item-id').value=id;document.getElementById('rgpd-motif').value='';document.getElementById('rgpd-result').style.display='none';document.getElementById('modal-rgpd').style.display='flex';}
+function fermerModalRGPD(){document.getElementById('modal-rgpd').style.display='none';}
+document.getElementById('form-rgpd').addEventListener('submit',function(e){e.preventDefault();var m=document.getElementById('rgpd-motif').value;if(m.length<8){alert('Motif trop court.');return;}var d=new FormData(this);fetch(CONSULTER_URL,{method:'POST',body:d}).then(r=>r.json()).then(j=>{var el=document.getElementById('rgpd-result');el.style.display='block';if(j.status==='success'){if(j.type==='cv'){el.innerHTML='<strong>CV: '+j.titre+'</strong><br>'+j.prenom+' '+j.nom+'<br>Email: '+j.email;}else{var h='<strong>'+j.nom+'</strong><br>'+j.nb_diplomes+' certificat(s)';el.innerHTML=h;}}else{el.innerHTML='<span style=color:#B91C1C>'+j.message+'</span>';}});})
+document.getElementById('modal-rgpd').addEventListener('click',function(e){if(e.target===this)fermerModalRGPD();});
+</script>
+{% endblock %}

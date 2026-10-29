@@ -1,0 +1,127 @@
+{% extends "gestion/base_gestion.html" %}
+{% block content %}
+<div class="page-hero-header">
+    <div class="hero-titles">
+        <h1>Utilisateurs &amp; Activit&eacute;s</h1>
+        <p>{{ stats.total }} comptes &bull; {{ stats.actifs_7j }} actifs (7j) &bull; {{ stats.suspendus }} suspendu(s)</p>
+    </div>
+    <div style="display:flex;gap:0.75rem;align-items:center;flex-wrap:wrap;">
+        <a href="{% url 'gestion:dashboard' %}" class="btn-admin-secondary">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+            Tableau de bord
+        </a>
+        <a href="?export=csv&q={{ filtres.q }}&role={{ filtres.role }}&statut={{ filtres.statut }}" class="btn-admin-secondary">Exporter CSV</a>
+    </div>
+</div>
+
+<div class="kpi-grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-bottom:1.5rem;">
+    <div class="kpi-card" style="padding:1rem;"><div style="font-size:0.78rem;font-weight:600;color:var(--text-secondary);margin-bottom:0.3rem;">Total inscrits</div><div class="kpi-value" style="font-size:2rem;">{{ stats.total }}</div></div>
+    <div class="kpi-card" style="padding:1rem;"><div style="font-size:0.78rem;font-weight:600;color:var(--text-secondary);margin-bottom:0.3rem;">Actifs (7j)</div><div class="kpi-value" style="font-size:2rem;color:#047857;">{{ stats.actifs_7j }}</div></div>
+    <div class="kpi-card" style="padding:1rem;"><div style="font-size:0.78rem;font-weight:600;color:var(--text-secondary);margin-bottom:0.3rem;">Suspendus</div><div class="kpi-value" style="font-size:2rem;color:#B91C1C;">{{ stats.suspendus }}</div></div>
+    <div class="kpi-card" style="padding:1rem;"><div style="font-size:0.78rem;font-weight:600;color:var(--text-secondary);margin-bottom:0.3rem;">Admins</div><div class="kpi-value" style="font-size:2rem;color:#7C3AED;">{{ stats.admins }}</div></div>
+</div>
+
+<div class="admin-card" style="margin-bottom:1.5rem;">
+<div style="padding:1.25rem;">
+<form method="GET" action="">
+<div style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:flex-end;">
+<div style="flex:1;min-width:200px;">
+    <label style="display:block;font-size:0.78rem;font-weight:600;color:var(--text-secondary);margin-bottom:0.35rem;">Rechercher</label>
+    <input type="text" name="q" value="{{ filtres.q }}" placeholder="Nom, email, ville..." style="width:100%;padding:0.6rem 0.9rem;border:1px solid var(--border);border-radius:8px;background:var(--bg-surface);color:var(--text-primary);font-size:0.88rem;">
+</div>
+<div style="min-width:140px;">
+    <label style="display:block;font-size:0.78rem;font-weight:600;color:var(--text-secondary);margin-bottom:0.35rem;">R&ocirc;le</label>
+    <select name="role" style="width:100%;padding:0.6rem 0.9rem;border:1px solid var(--border);border-radius:8px;background:var(--bg-surface);color:var(--text-primary);font-size:0.88rem;">
+        <option value="">Tous</option>
+        {% for val, label in roles_choices %}<option value="{{ val }}" {% if filtres.role == val %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+</div>
+<div style="min-width:130px;">
+    <label style="display:block;font-size:0.78rem;font-weight:600;color:var(--text-secondary);margin-bottom:0.35rem;">Statut</label>
+    <select name="statut" style="width:100%;padding:0.6rem 0.9rem;border:1px solid var(--border);border-radius:8px;background:var(--bg-surface);color:var(--text-primary);font-size:0.88rem;">
+        <option value="">Tous</option>
+        <option value="actif" {% if filtres.statut == 'actif' %}selected{% endif %}>Actifs</option>
+        <option value="suspendu" {% if filtres.statut == 'suspendu' %}selected{% endif %}>Suspendus</option>
+        <option value="inactif" {% if filtres.statut == 'inactif' %}selected{% endif %}>Inactifs</option>
+    </select>
+</div>
+<div style="min-width:155px;">
+    <label style="display:block;font-size:0.78rem;font-weight:600;color:var(--text-secondary);margin-bottom:0.35rem;">Trier par</label>
+    <select name="tri" style="width:100%;padding:0.6rem 0.9rem;border:1px solid var(--border);border-radius:8px;background:var(--bg-surface);color:var(--text-primary);font-size:0.88rem;">
+        <option value="">Inscription r&eacute;cente</option>
+        <option value="cvs_desc" {% if filtres.tri == 'cvs_desc' %}selected{% endif %}>+ de CVs</option>
+        <option value="formations_desc" {% if filtres.tri == 'formations_desc' %}selected{% endif %}>+ de Formations</option>
+        <option value="derniere_connexion" {% if filtres.tri == 'derniere_connexion' %}selected{% endif %}>Derni&egrave;re connexion</option>
+    </select>
+</div>
+<div style="display:flex;gap:0.5rem;">
+    <button type="submit" class="btn-admin-primary" style="padding:0.6rem 1.2rem;">Filtrer</button>
+    <a href="{% url 'gestion:liste_utilisateurs' %}" class="btn-admin-secondary" style="padding:0.6rem 1rem;">R&eacute;initialiser</a>
+</div>
+</div>
+</form>
+</div>
+</div>
+
+<div class="admin-card">
+<div class="admin-card-header">
+    <h2 class="admin-card-title">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>{{ page_obj.paginator.count }} utilisateur(s)</span>
+    </h2>
+</div>
+<div style="overflow-x:auto;">
+<table class="admin-table">
+<thead><tr>
+    <th>Utilisateur</th><th>Email</th><th>R&ocirc;le</th><th>Statut</th>
+    <th style="text-align:center;">CVs cr&eacute;&eacute;s</th>
+    <th style="text-align:center;">Formations</th>
+    <th>Inscription</th><th>Derni&egrave;re connexion</th><th>Fiche</th>
+</tr></thead>
+<tbody>
+{% for u in page_obj %}
+<tr style="{% if u.est_suspendu %}background:rgba(239,68,68,0.05);{% endif %}">
+    <td>
+        <div style="display:flex;align-items:center;gap:0.6rem;">
+            <div style="width:34px;height:34px;border-radius:50%;
+                background:{% if u.est_super_admin %}#7C3AED{% elif u.est_support %}#2563EB{% elif u.est_analyste %}#047857{% else %}var(--accent){% endif %};
+                display:flex;align-items:center;justify-content:center;font-weight:700;color:white;font-size:0.82rem;flex-shrink:0;">
+                {{ u.first_name|default:u.username|slice:":1"|upper }}
+            </div>
+            <div>
+                <div style="font-weight:700;font-size:0.88rem;">{{ u.username }}</div>
+                {% if u.get_full_name %}<div style="font-size:0.75rem;color:var(--text-secondary);">{{ u.get_full_name }}</div>{% endif %}
+            </div>
+        </div>
+    </td>
+    <td style="font-size:0.84rem;">{{ u.email|default:"&mdash;" }}</td>
+    <td><span style="font-size:0.78rem;padding:2px 8px;border-radius:12px;font-weight:600;
+        {% if u.est_super_admin %}background:#EDE9FE;color:#7C3AED;
+        {% elif u.est_support %}background:#DBEAFE;color:#1E40AF;
+        {% elif u.est_analyste %}background:#D1FAE5;color:#065F46;
+        {% else %}background:var(--bg-surface-hover);color:var(--text-secondary);{% endif %}">
+        {{ u.get_role_admin_display }}</span></td>
+    <td>{% if u.est_suspendu %}<span class="badge-status badge-echec">Suspendu</span>
+        {% elif u.is_active %}<span class="badge-status badge-succes">Actif</span>
+        {% else %}<span class="badge-status" style="background:#F1F5F9;color:#64748B;">Inactif</span>{% endif %}</td>
+    <td style="text-align:center;"><strong style="font-size:1.1rem;color:#4F46E5;">{{ u.nb_cvs }}</strong></td>
+    <td style="text-align:center;"><strong style="font-size:1.1rem;color:#D97706;">{{ u.nb_formations }}</strong></td>
+    <td style="font-size:0.82rem;white-space:nowrap;">{{ u.date_joined|date:"d/m/Y"|default:"&mdash;" }}</td>
+    <td style="font-size:0.82rem;white-space:nowrap;">{% if u.last_login %}{{ u.last_login|date:"d/m/Y H:i" }}{% else %}<em style="color:var(--text-muted);">Jamais</em>{% endif %}</td>
+    <td><a href="{% url 'gestion:fiche_utilisateur' user_id=u.id %}" class="btn-admin-primary" style="padding:0.35rem 0.75rem;font-size:0.78rem;">Voir &rarr;</a></td>
+</tr>
+{% empty %}
+<tr><td colspan="9" style="text-align:center;padding:3rem;color:var(--text-muted);">Aucun r&eacute;sultat.</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% if page_obj.has_other_pages %}
+<div style="padding:1.25rem;display:flex;align-items:center;justify-content:center;gap:0.5rem;border-top:1px solid var(--border);">
+{% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}&q={{ filtres.q }}&role={{ filtres.role }}&statut={{ filtres.statut }}&tri={{ filtres.tri }}" class="btn-admin-secondary" style="padding:0.4rem 0.8rem;font-size:0.82rem;">&larr; Pr&eacute;c&eacute;dent</a>{% endif %}
+<span style="font-size:0.85rem;color:var(--text-secondary);">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+{% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}&q={{ filtres.q }}&role={{ filtres.role }}&statut={{ filtres.statut }}&tri={{ filtres.tri }}" class="btn-admin-primary" style="padding:0.4rem 0.8rem;font-size:0.82rem;">Suivant &rarr;</a>{% endif %}
+</div>
+{% endif %}
+</div>
+{% endblock %}

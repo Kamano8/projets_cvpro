@@ -1,0 +1,89 @@
+{% extends "gestion/base_gestion.html" %}
+{% block content %}
+<div class="page-hero-header">
+    <div class="hero-titles"><h1>Modules &amp; Feature Flags</h1><p>Activez ou d&eacute;sactivez les fonctionnalit&eacute;s en temps r&eacute;el.</p></div>
+    <a href="{% url 'gestion:dashboard' %}" class="btn-admin-secondary"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg> Tableau de bord</a>
+</div>
+
+<div class="admin-card" style="margin-bottom:1.5rem;">
+<div class="admin-card-header">
+    <h2 class="admin-card-title">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+        Feature Flags &mdash; {{ modules|length }} modules
+    </h2>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem;padding:1.25rem;">
+{% for module in modules %}
+<div style="border:1px solid var(--border);border-radius:12px;padding:1.25rem;background:var(--bg-surface-hover);position:relative;">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:0.75rem;">
+        <div>
+            <div style="font-weight:700;font-size:0.95rem;">{{ module.nom }}</div>
+            <div style="font-size:0.78rem;color:var(--text-secondary);margin-top:0.2rem;">Code&nbsp;: <code>{{ module.code }}</code></div>
+        </div>
+        {% if request.user.est_super_admin %}
+        <form method="POST" action="{% url 'gestion:toggle_module' module_id=module.id %}">
+            {% csrf_token %}
+            <button type="submit" style="position:relative;width:44px;height:24px;border:none;border-radius:12px;cursor:pointer;background:{% if module.est_actif %}#4F46E5{% else %}#CBD5E1{% endif %;" title="Toggle module">
+                <span style="position:absolute;top:2px;width:20px;height:20px;background:white;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,0.3);left:{% if module.est_actif %}22px{% else %}2px{% endif %};"></span>
+            </button>
+        </form>
+        {% endif %}
+    </div>
+    {% if module.description %}<p style="font-size:0.82rem;color:var(--text-secondary);margin:0 0 0.75rem;">{{ module.description }}</p>{% endif %}
+    <div style="position:absolute;top:1.25rem;right:{% if request.user.est_super_admin %}4.5rem{% else %}1.25rem{% endif %};">
+        <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:10px;{% if module.est_actif %}background:#D1FAE5;color:#047857;{% else %}background:#F1F5F9;color:#94A3B8;{% endif %}">
+            {% if module.est_actif %}ACTIF{% else %}INACTIF{% endif %}
+        </span>
+    </div>
+</div>
+{% empty %}<p style="color:var(--text-muted);">Aucun module. Lancez <code>python manage.py seed_modules</code>.</p>
+{% endfor %}
+</div>
+</div>
+
+<!-- Modeles Certificats -->
+<div class="admin-card" style="margin-bottom:1.5rem;">
+<div class="admin-card-header">
+    <h2 class="admin-card-title">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
+        Mod&egrave;les de Certificats ({{ modeles_certificats|length }})
+    </h2>
+    <a href="{% url 'certificats:assistant_ia' %}" class="btn-admin-primary" style="font-size:0.82rem;padding:0.4rem 0.8rem;">+ G&eacute;n&eacute;rer</a>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1rem;padding:1.25rem;">
+{% for m in modeles_certificats %}
+<div style="border:1px solid var(--border);border-radius:12px;padding:1.1rem;background:var(--bg-surface-hover);">
+    <div style="font-weight:700;font-size:0.92rem;margin-bottom:0.2rem;">{{ m.nom }}</div>
+    <div style="font-size:0.78rem;color:var(--text-secondary);margin-bottom:0.7rem;">{{ m.description }}</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+        <span style="font-size:0.75rem;font-weight:600;padding:2px 8px;border-radius:10px;background:#D1FAE5;color:#047857;">Disponible</span>
+        <a href="{% url 'certificats:assistant_ia' %}" class="btn-admin-secondary" style="padding:0.25rem 0.6rem;font-size:0.75rem;">Utiliser</a>
+    </div>
+</div>
+{% endfor %}
+</div>
+</div>
+
+<!-- Modeles CV -->
+<div class="admin-card">
+<div class="admin-card-header">
+    <h2 class="admin-card-title">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Mod&egrave;les de CV phares ({{ modeles_cv_phares|length }} sur 24)
+    </h2>
+    <a href="{% url 'cv:creer_cv' %}" class="btn-admin-primary" style="font-size:0.82rem;padding:0.4rem 0.8rem;">+ Cr&eacute;er un CV</a>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1rem;padding:1.25rem;">
+{% for m in modeles_cv_phares %}
+<div style="border:1px solid var(--border);border-radius:12px;padding:1.1rem;background:var(--bg-surface-hover);">
+    <div style="font-weight:700;font-size:0.92rem;">{{ m.nom }}</div>
+    <div style="font-size:0.78rem;color:var(--text-secondary);margin-bottom:0.7rem;">{{ m.categorie }}</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+        <span style="font-size:0.75rem;font-weight:600;padding:2px 8px;border-radius:10px;background:#DBEAFE;color:#1E40AF;">Actif</span>
+        <a href="{% url 'cv:creer_cv' %}" class="btn-admin-secondary" style="padding:0.25rem 0.6rem;font-size:0.75rem;">Utiliser</a>
+    </div>
+</div>
+{% endfor %}
+</div>
+</div>
+{% endblock %}

@@ -1,0 +1,38 @@
+/* ═══════════════════════════════════════════════════════════════
+   VALORAPRO — THEME TOKENS SYSTEM BRIDGE
+   Intègre design-tokens.css pour garantir l'unicité des tokens
+   ═══════════════════════════════════════════════════════════════ */
+
+@import url('./design-tokens.css');
+
+/* ── Transition globale fluide lors du basculement (0.3s) ── */
+body,
+header,
+nav,
+footer,
+aside,
+main,
+section,
+div,
+article,
+card,
+.card,
+input,
+select,
+textarea,
+button,
+.btn,
+.sidebar,
+.nav-bar {
+    transition: background-color 300ms var(--ease-standard),
+                color 300ms var(--ease-standard),
+                border-color 300ms var(--ease-standard),
+                box-shadow 300ms var(--ease-standard);
+}
+
+/* Désactivation des transitions pour les impressions ou si l'utilisateur préfère réduire les animations */
+@media (prefers-reduced-motion: reduce), print {
+    *, *::before, *::after {
+        transition: none !important;
+    }
+}

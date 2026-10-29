@@ -1,0 +1,1386 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titre %}Mon Profil — CVPro{% endblock %}
+
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+    :root {
+        --bg-main: var(--bg-body);
+        --sidebar-bg: var(--bg-surface);
+        --sidebar-text: var(--text-primary);
+        --primary: var(--accent);
+        --primary-hover: var(--accent-hover);
+        --card-bg: var(--bg-surface);
+        --text-dark: var(--text-primary);
+        --text-muted: var(--text-secondary);
+        --border-color: var(--border);
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+        background-color: var(--bg-main);
+        color: var(--text-dark);
+        min-height: 100vh;
+        display: flex;
+    }
+
+    /* Contenu principal */
+    .profile-layout {
+        flex: 1;
+        padding: 2.5rem 3rem;
+        max-width: 1100px;
+        overflow-y: auto;
+    }
+
+    /* ─── Bannière & En-tête de profil dynamique ─── */
+    .profile-banner-header {
+        position: relative;
+        border-radius: 20px;
+        overflow: hidden;
+        margin-bottom: 2rem;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+        color: #ffffff;
+        transition: all 0.3s ease;
+    }
+
+    /* ─── 12 Thèmes de Prestige pour la Bannière (Gradients Spécifiés) ─── */
+    .theme-ocean, .theme-gradient-ocean {
+        background: linear-gradient(135deg, #0F2A4A 0%, #1E5A8E 55%, #2B8AC4 100%) !important;
+        color: #FFFFFF !important;
+    }
+    .theme-aurore, .theme-aurora, .theme-gradient-aurora {
+        background: linear-gradient(135deg, #2A1B4D 0%, #5B2A9E 55%, #8B3FD9 100%) !important;
+        color: #FFFFFF !important;
+    }
+    .theme-emeraude, .theme-emerald, .theme-gradient-emerald {
+        background: linear-gradient(135deg, #064E3B 0%, #047857 55%, #10B981 100%) !important;
+        color: #FFFFFF !important;
+    }
+    .theme-coucher-de-soleil, .theme-sunset, .theme-gradient-sunset {
+        background: linear-gradient(135deg, #7C2D12 0%, #C2410C 55%, #F59E0B 100%) !important;
+        color: #FFFFFF !important;
+    }
+    .theme-cyber, .theme-neon, .theme-gradient-neon {
+        background: linear-gradient(135deg, #0B1220 0%, #0E3A4F 55%, #06B6D4 100%) !important;
+        color: #FFFFFF !important;
+    }
+    .theme-ardoise, .theme-slate, .theme-gradient-slate {
+        background: linear-gradient(135deg, #1E293B 0%, #334155 55%, #475569 100%) !important;
+        color: #FFFFFF !important;
+    }
+    .theme-maille, .theme-mesh, .theme-gradient-mesh {
+        background: linear-gradient(135deg, #4338CA 0%, #BE185D 55%, #F97316 100%) !important;
+        color: #FFFFFF !important;
+    }
+    .theme-royal, .theme-gradient-royal {
+        background: linear-gradient(135deg, #111114 0%, #2A2118 55%, #B45309 100%) !important;
+        color: #FFFFFF !important;
+    }
+    .theme-aube {
+        background: linear-gradient(135deg, #FDE68A 0%, #FDBA74 100%) !important;
+        color: #1F2937 !important;
+    }
+    .theme-menthe {
+        background: linear-gradient(135deg, #A7F3D0 0%, #6EE7B7 100%) !important;
+        color: #064E3B !important;
+    }
+    .theme-lavande {
+        background: linear-gradient(135deg, #DDD6FE 0%, #C4B5FD 100%) !important;
+        color: #3B0764 !important;
+    }
+    .theme-ciel {
+        background: linear-gradient(135deg, #BAE6FD 0%, #7DD3FC 100%) !important;
+        color: #0C4A6E !important;
+    }
+
+    /* Adaptations de contraste pour les thèmes clairs (Aube, Menthe, Lavande, Ciel) et couleur sur-mesure claire */
+    .theme-aube .profile-user-info h1,
+    .theme-menthe .profile-user-info h1,
+    .theme-lavande .profile-user-info h1,
+    .theme-ciel .profile-user-info h1,
+    .banner-text-dark .profile-user-info h1 {
+        color: inherit !important;
+        text-shadow: none !important;
+    }
+    .theme-aube .profile-user-info p,
+    .theme-menthe .profile-user-info p,
+    .theme-lavande .profile-user-info p,
+    .theme-ciel .profile-user-info p,
+    .banner-text-dark .profile-user-info p {
+        color: inherit !important;
+        opacity: 0.88;
+        text-shadow: none !important;
+    }
+    .theme-aube .profile-banner-inner,
+    .theme-menthe .profile-banner-inner,
+    .theme-lavande .profile-banner-inner,
+    .theme-ciel .profile-banner-inner,
+    .banner-text-dark .profile-banner-inner {
+        background: rgba(255, 255, 255, 0.45) !important;
+        backdrop-filter: blur(6px);
+    }
+    .theme-aube .stat-glass-card,
+    .theme-menthe .stat-glass-card,
+    .theme-lavande .stat-glass-card,
+    .theme-ciel .stat-glass-card,
+    .banner-text-dark .stat-glass-card {
+        background: rgba(255, 255, 255, 0.65) !important;
+        border-color: rgba(0, 0, 0, 0.12) !important;
+        color: inherit !important;
+    }
+    .theme-aube .stat-value,
+    .theme-menthe .stat-value,
+    .theme-lavande .stat-value,
+    .theme-ciel .stat-value,
+    .banner-text-dark .stat-value,
+    .theme-aube .stat-label,
+    .theme-menthe .stat-label,
+    .theme-lavande .stat-label,
+    .theme-ciel .stat-label,
+    .banner-text-dark .stat-label {
+        color: inherit !important;
+    }
+    .theme-aube .btn-edit-banner-quick,
+    .theme-menthe .btn-edit-banner-quick,
+    .theme-lavande .btn-edit-banner-quick,
+    .theme-ciel .btn-edit-banner-quick,
+    .banner-text-dark .btn-edit-banner-quick {
+        background: rgba(0, 0, 0, 0.08) !important;
+        border-color: rgba(0, 0, 0, 0.2) !important;
+        color: inherit !important;
+    }
+
+    .profile-banner-inner {
+        position: relative;
+        z-index: 2;
+        padding: 2.2rem 2.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: rgba(15, 23, 42, 0.25);
+        backdrop-filter: blur(4px);
+    }
+
+    .profile-user-summary {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+    }
+
+    .profile-avatar {
+        width: 82px;
+        height: 82px;
+        border-radius: var(--radius-full);
+        background: var(--accent);
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.85rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+        border: 3.5px solid rgba(255, 255, 255, 0.9);
+        flex-shrink: 0;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .profile-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
+    .profile-user-info h1 {
+        font-size: 1.55rem;
+        font-weight: 800;
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .profile-badge {
+        font-size: 0.75rem;
+        padding: 0.25rem 0.65rem;
+        border-radius: 20px;
+        font-weight: 700;
+        background: rgba(255, 255, 255, 0.2);
+        color: #ffffff;
+        backdrop-filter: blur(6px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .profile-badge.premium {
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+        color: #ffffff;
+        border: none;
+    }
+
+    .profile-user-info p {
+        color: rgba(255, 255, 255, 0.85);
+        font-size: 0.92rem;
+        margin-top: 0.35rem;
+        text-shadow: 0 1px 2px rgba(0,0,0,0.25);
+    }
+
+    .profile-stats {
+        display: flex;
+        gap: 1.25rem;
+    }
+
+    .stat-glass-card {
+        background: rgba(255, 255, 255, 0.15);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        backdrop-filter: blur(8px);
+        padding: 0.75rem 1.4rem;
+        border-radius: 14px;
+        text-align: center;
+        min-width: 100px;
+    }
+
+    .stat-value {
+        font-size: 1.6rem;
+        font-weight: 800;
+        color: #ffffff;
+        line-height: 1.1;
+    }
+
+    .stat-label {
+        font-size: 0.78rem;
+        color: rgba(255, 255, 255, 0.8);
+        font-weight: 600;
+        margin-top: 3px;
+    }
+
+    .btn-edit-banner-quick {
+        background: rgba(255, 255, 255, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        color: #ffffff;
+        font-size: 0.82rem;
+        font-weight: 700;
+        padding: 0.45rem 0.9rem;
+        border-radius: 9999px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.2s;
+        text-decoration: none;
+        backdrop-filter: blur(6px);
+        margin-top: 0.6rem;
+    }
+    .btn-edit-banner-quick:hover {
+        background: rgba(255, 255, 255, 0.35);
+        color: #ffffff;
+        transform: translateY(-1px);
+    }
+
+    /* Grille de formulaires */
+    .profile-grid {
+        display: grid;
+        grid-template-columns: 2fr 1.3fr;
+        gap: 2rem;
+    }
+
+    .profile-card {
+        background: var(--bg-surface);
+        border-radius: var(--radius-lg);
+        padding: 2rem;
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow-sm);
+    }
+
+    .card-title {
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .card-subtitle {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group {
+        margin-bottom: 1.25rem;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+
+    label {
+        display: block;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 0.4rem;
+    }
+
+    input, textarea, select {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        font-family: inherit;
+        font-size: 0.9rem;
+        color: var(--text-primary);
+        background-color: var(--bg-surface-hover);
+        transition: all var(--duration-fast);
+    }
+
+    input:focus, textarea:focus, select:focus {
+        outline: none;
+        border-color: var(--accent);
+        background-color: var(--bg-surface);
+        box-shadow: 0 0 0 3px var(--accent-subtle);
+    }
+
+    .btn-submit {
+        background: var(--accent);
+        color: var(--accent-text, #ffffff);
+        border: none;
+        padding: 0.85rem 1.5rem;
+        border-radius: var(--radius-md);
+        font-weight: 600;
+        cursor: pointer;
+        font-size: 0.925rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all var(--duration-fast);
+    }
+
+    .btn-submit:hover {
+        background: var(--accent-hover);
+        transform: translateY(-1px);
+    }
+
+    .btn-submit-danger {
+        background: var(--danger, #dc2626);
+    }
+
+    .btn-submit-danger:hover {
+        background: #b91c1c;
+    }
+
+    @media (max-width: 900px) {
+        body {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+        }
+        .profile-layout {
+            padding: 1.5rem 1.25rem 5.5rem;
+            max-width: 100%;
+        }
+        .profile-grid {
+            grid-template-columns: 1fr;
+        }
+        .profile-banner-inner {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1.5rem;
+            padding: 1.5rem 1.25rem;
+        }
+        .profile-stats {
+            width: 100%;
+            justify-content: flex-start;
+            gap: 0.75rem;
+        }
+        .stat-glass-card {
+            flex: 1;
+            padding: 0.65rem 0.8rem;
+        }
+    }
+    @media (max-width: 600px) {
+        .profile-layout {
+            padding: 1rem 0.85rem 6.5rem;
+        }
+        .form-row {
+            grid-template-columns: 1fr;
+            gap: 0;
+        }
+    }
+
+    /* Sélecteur visuel des 12 Thèmes de Prestige */
+    .theme-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        margin-bottom: 1.5rem;
+    }
+    @media (max-width: 900px) {
+        .theme-grid {
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+    }
+    @media (max-width: 540px) {
+        .theme-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+    }
+    .theme-item {
+        position: relative;
+        border-radius: var(--radius-md);
+        min-height: 82px;
+        cursor: pointer;
+        border: 2px solid transparent;
+        transition: transform var(--duration-fast) var(--ease-standard),
+                    box-shadow var(--duration-fast) var(--ease-standard),
+                    border-color var(--duration-fast) var(--ease-standard);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        padding: 10px 10px 8px 10px;
+        box-shadow: var(--shadow-sm);
+    }
+    .theme-item:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+    }
+    .theme-item.active {
+        border-color: #FFFFFF;
+        box-shadow: 0 0 0 3px var(--accent), 0 8px 20px rgba(37, 99, 235, 0.35);
+        transform: translateY(-2px);
+    }
+    .theme-item-name {
+        font-size: 0.80rem;
+        font-weight: 700;
+        line-height: 1.25;
+        letter-spacing: -0.01em;
+        white-space: normal;
+        word-break: break-word;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+    }
+    .theme-item.theme-aube .theme-item-name,
+    .theme-item.theme-menthe .theme-item-name,
+    .theme-item.theme-lavande .theme-item-name,
+    .theme-item.theme-ciel .theme-item-name {
+        text-shadow: none !important;
+    }
+    .theme-item .theme-check {
+        position: absolute;
+        top: 6px;
+        right: 6px;
+        width: 22px;
+        height: 22px;
+        border-radius: var(--radius-full);
+        background: #FFFFFF;
+        color: var(--accent);
+        font-size: 0.72rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.25);
+        opacity: 0;
+        transform: scale(0.6);
+        transition: opacity var(--duration-fast) var(--ease-standard),
+                    transform var(--duration-fast) var(--ease-standard);
+    }
+    .theme-item.active .theme-check {
+        opacity: 1;
+        transform: scale(1);
+    }
+    .theme-item.theme-aube .theme-check,
+    .theme-item.theme-menthe .theme-check,
+    .theme-item.theme-lavande .theme-check,
+    .theme-item.theme-ciel .theme-check {
+        background: #111827;
+        color: #FFFFFF;
+    }
+
+    /* ─── Zone d'Upload de la Photo de Profil ─── */
+    .photo-upload-box {
+        border: 2px dashed var(--border);
+        border-radius: var(--radius-md);
+        padding: 1.4rem;
+        text-align: center;
+        background: var(--bg-surface-hover);
+        cursor: pointer;
+        transition: border-color var(--duration-fast), background-color var(--duration-fast), transform var(--duration-fast);
+        position: relative;
+    }
+    .photo-upload-box:hover {
+        border-color: var(--accent);
+        background: var(--accent-subtle);
+        transform: translateY(-1px);
+    }
+    .photo-upload-icon-circle {
+        width: 48px;
+        height: 48px;
+        border-radius: var(--radius-full);
+        background: var(--accent-subtle);
+        color: var(--accent);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.3rem;
+        margin: 0 auto 10px;
+        transition: transform var(--duration-fast);
+    }
+    .photo-upload-box:hover .photo-upload-icon-circle {
+        transform: scale(1.08);
+    }
+    .photo-upload-title {
+        font-size: 0.88rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 4px;
+    }
+    .photo-upload-sub {
+        font-size: 0.76rem;
+        color: var(--text-secondary);
+    }
+
+    /* Aperçu Recadrage Carré & Rond */
+    .photo-preview-layout {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+        flex-wrap: wrap;
+        padding: 8px 0;
+    }
+    .photo-preview-square-box {
+        position: relative;
+        width: 100px;
+        height: 100px;
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        border: 2px solid var(--border);
+        box-shadow: var(--shadow-sm);
+        background: var(--bg-surface);
+    }
+    .photo-preview-square-box img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+    .photo-preview-circle-overlay {
+        position: absolute;
+        inset: 0;
+        border-radius: var(--radius-full);
+        box-shadow: 0 0 0 100px rgba(15, 23, 42, 0.45);
+        pointer-events: none;
+    }
+    .photo-preview-meta {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+    }
+    .photo-preview-badge {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--success);
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    .photo-preview-round-thumb {
+        width: 52px;
+        height: 52px;
+        border-radius: var(--radius-full);
+        overflow: hidden;
+        border: 2.5px solid var(--accent);
+        box-shadow: var(--shadow-sm);
+    }
+    .photo-preview-round-thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+    .btn-change-photo {
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        color: var(--text-primary);
+        border-radius: var(--radius-sm);
+        padding: 4px 10px;
+        font-size: 0.74rem;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        transition: all var(--duration-fast);
+    }
+    .btn-change-photo:hover {
+        background: var(--bg-surface-hover);
+        border-color: var(--accent);
+        color: var(--accent);
+    }
+
+    /* Carte de couleur sur-mesure */
+    .custom-color-card {
+        background: var(--bg-surface-hover);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 14px 16px;
+        margin-bottom: 1.5rem;
+    }
+    .custom-color-input {
+        width: 38px;
+        height: 32px;
+        padding: 0;
+        border: 1.5px solid var(--border);
+        cursor: pointer;
+        border-radius: var(--radius-sm);
+        background: transparent;
+    }
+    .custom-gradient-preview-bar {
+        height: 12px;
+        border-radius: var(--radius-full);
+        margin-top: 10px;
+        box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+        border: 1px solid var(--border);
+        transition: background 0.25s ease;
+    }
+
+    /* ─── Styles des 2 Thèmes d'Application (Clair & Sombre) ─── */
+    .app-theme-card {
+        border: 2px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 12px;
+        cursor: pointer;
+        transition: all var(--duration-fast) ease;
+        background: var(--bg-surface);
+        position: relative;
+    }
+    .app-theme-card:hover {
+        border-color: var(--accent);
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+    }
+    .app-theme-card.active {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--accent-subtle), 0 8px 20px rgba(37, 99, 235, 0.18);
+        background: var(--accent-subtle);
+    }
+    .theme-card-preview {
+        height: 72px;
+        border-radius: 8px;
+        overflow: hidden;
+        display: flex;
+        border: 1px solid rgba(0,0,0,0.08);
+        margin-bottom: 10px;
+    }
+    .theme-preview-light {
+        background: #F8FAFC;
+    }
+    .theme-preview-light .mock-sidebar {
+        width: 25%;
+        background: #1E293B;
+    }
+    .theme-preview-light .mock-content {
+        flex: 1;
+        padding: 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+    .theme-preview-dark {
+        background: #0B0F19;
+    }
+    .theme-preview-dark .mock-sidebar {
+        width: 25%;
+        background: #050811;
+        border-right: 1px solid #1E293B;
+    }
+    .theme-preview-dark .mock-content {
+        flex: 1;
+        padding: 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+    .mock-line {
+        height: 6px;
+        border-radius: 3px;
+    }
+    .mock-box {
+        flex: 1;
+        border-radius: 4px;
+    }
+    .theme-card-title {
+        font-size: 0.9rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 3px;
+    }
+    .theme-active-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #CBD5E1;
+        display: inline-block;
+    }
+    .app-theme-card.active .theme-active-dot {
+        background: #10B981;
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
+    }
+    .theme-card-desc {
+        font-size: 0.74rem;
+        color: var(--text-muted);
+        line-height: 1.3;
+    }
+</style>
+{% endblock %}
+
+{% block contenu %}
+{% include 'partials/sidebar.html' %}
+
+<main class="profile-layout">
+    <!-- En-tête profil dynamique avec bannière / fond personnalisable -->
+    <div id="live-profile-banner" 
+         class="profile-banner-header theme-{{ user.fond_profil|default:'ocean' }}"
+         data-fond="{{ user.fond_profil|default:'ocean' }}"
+         data-color="{{ user.couleur_fond_profil|default:'#2563EB' }}"
+         style="{% if user.fond_profil == 'custom-color' %}background: linear-gradient(135deg, #0e275e 0%, {{ user.couleur_fond_profil|default:'#2563EB' }} 50%, #60a5fa 100%);{% endif %}">
+        
+        <div class="profile-banner-inner">
+            <div class="profile-user-summary">
+                <div class="profile-avatar" id="header-profile-avatar">
+                    {% if user.photo_profil %}
+                        <img id="header-avatar-img" src="{{ user.photo_profil.url }}" alt="{{ user.get_full_name|default:user.username }}">
+                    {% else %}
+                        <span id="header-avatar-initials">{{ user.first_name|first|default:user.username|first }}</span>
+                    {% endif %}
+                </div>
+                <div class="profile-user-info">
+                    <h1>
+                        {{ user.get_full_name|default:user.username }}
+                        <span class="profile-badge {% if user.est_premium %}premium{% endif %}">
+                            {% if user.est_premium %}⭐ Premium{% else %}Standard{% endif %}
+                        </span>
+                    </h1>
+                    <p>
+                        <i class="fa-regular fa-envelope"></i> {{ user.email }} &bull; 
+                        Membre depuis le {{ user.date_joined|date:"d F Y" }}
+                    </p>
+                    <a href="#section-fond-profil" class="btn-edit-banner-quick">
+                        <i class="fa-solid fa-paintbrush"></i> Changer le fond du profil
+                    </a>
+                </div>
+            </div>
+
+            <div class="profile-stats">
+                <div class="stat-glass-card">
+                    <div class="stat-value">{{ nb_cvs }}</div>
+                    <div class="stat-label">CV créés</div>
+                </div>
+                <div class="stat-glass-card">
+                    <div class="stat-value">{% if user.is_staff %}Staff{% else %}Actif{% endif %}</div>
+                    <div class="stat-label">Statut compte</div>
+                </div>
+                <div class="stat-glass-card" style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 70px; padding: 0.5rem 0.8rem;">
+                    {% include 'partials/theme_toggle.html' %}
+                    <div class="stat-label" style="margin-top: 4px;">Thème</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Grille de formulaires -->
+    <div class="profile-grid">
+        <!-- Informations personnelles -->
+        <section class="profile-card">
+            <h2 class="card-title">
+                <i class="fa-regular fa-id-card" style="color: var(--primary);"></i>
+                Informations Personnelles
+            </h2>
+            <p class="card-subtitle">Mettez à jour vos coordonnées utilisées automatiquement dans vos CV.</p>
+
+            <form method="POST" action="{% url 'comptes:profil' %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="infos">
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="first_name">Prénom</label>
+                        <input type="text" id="first_name" name="first_name" value="{{ user.first_name }}" placeholder="Votre prénom">
+                    </div>
+                    <div class="form-group">
+                        <label for="last_name">Nom</label>
+                        <input type="text" id="last_name" name="last_name" value="{{ user.last_name }}" placeholder="Votre nom">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="email">Adresse email *</label>
+                        <input type="email" id="email" name="email" value="{{ user.email }}" required placeholder="nom@exemple.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="telephone">Téléphone</label>
+                        <input type="text" id="telephone" name="telephone" value="{{ user.telephone }}" placeholder="+33 6 12 34 56 78">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="adresse">Adresse postale</label>
+                    <input type="text" id="adresse" name="adresse" value="{{ user.adresse }}" placeholder="Numéro et nom de voie">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="code_postal">Code postal</label>
+                        <input type="text" id="code_postal" name="code_postal" value="{{ user.code_postal }}" placeholder="75001">
+                    </div>
+                    <div class="form-group">
+                        <label for="ville">Ville</label>
+                        <input type="text" id="ville" name="ville" value="{{ user.ville }}" placeholder="Paris">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="pays">Pays</label>
+                        <input type="text" id="pays" name="pays" value="{{ user.pays|default:'France' }}" placeholder="France">
+                    </div>
+                    <div class="form-group">
+                        <label for="date_naissance">Date de naissance</label>
+                        <input type="date" id="date_naissance" name="date_naissance" value="{{ user.date_naissance|date:'Y-m-d' }}">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit">
+                    <i class="fa-solid fa-floppy-disk"></i> Enregistrer les modifications
+                </button>
+            </form>
+        </section>
+
+        <!-- Colonne droite : Thème d'interface, Fond du profil & Sécurité -->
+        <div style="display: flex; flex-direction: column; gap: 2rem;">
+            <!-- 1. Choix des 2 Thèmes de l'Application (Clair & Sombre) -->
+            <section class="profile-card" id="section-theme-app">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <h2 class="card-title" style="margin-bottom: 0;">
+                        <i class="fa-solid fa-circle-half-stroke" style="color: #6366F1;"></i>
+                        Thème de l'Interface
+                    </h2>
+                    {% include 'partials/theme_toggle.html' %}
+                </div>
+                <p class="card-subtitle">Choisissez entre les 2 thèmes pour personnaliser l'affichage de toute l'application.</p>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 1.25rem;">
+                    <!-- Option 1 : Thème Clair -->
+                    <div class="app-theme-card {% if user.theme_mode != 'dark' %}active{% endif %}" 
+                         id="theme-card-light"
+                         onclick="selectionnerThemeApp('light')">
+                        <div class="theme-card-preview theme-preview-light">
+                            <div class="mock-sidebar"></div>
+                            <div class="mock-content">
+                                <div class="mock-line" style="width: 60%; background: #CBD5E1;"></div>
+                                <div class="mock-box" style="background: #E2E8F0;"></div>
+                            </div>
+                        </div>
+                        <div class="theme-card-info">
+                            <div class="theme-card-title">
+                                <span>☀️ Thème Clair</span>
+                                <span class="theme-active-dot"></span>
+                            </div>
+                            <p class="theme-card-desc">Luminosité maximale, lisibilité idéale de jour.</p>
+                        </div>
+                    </div>
+
+                    <!-- Option 2 : Thème Sombre -->
+                    <div class="app-theme-card {% if user.theme_mode == 'dark' %}active{% endif %}" 
+                         id="theme-card-dark"
+                         onclick="selectionnerThemeApp('dark')">
+                        <div class="theme-card-preview theme-preview-dark">
+                            <div class="mock-sidebar" style="background: #0B0F19;"></div>
+                            <div class="mock-content" style="background: #111827;">
+                                <div class="mock-line" style="width: 60%; background: #334155;"></div>
+                                <div class="mock-box" style="background: #1E293B;"></div>
+                            </div>
+                        </div>
+                        <div class="theme-card-info">
+                            <div class="theme-card-title">
+                                <span>🌙 Thème Sombre</span>
+                                <span class="theme-active-dot"></span>
+                            </div>
+                            <p class="theme-card-desc">Confort visuel nocturne, design sombre chic.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <form method="POST" action="{% url 'comptes:profil' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="theme_mode">
+                    <input type="hidden" name="theme_mode" id="input-theme-mode-form" value="{{ user.theme_mode|default:'light' }}">
+                    <button type="submit" class="btn-submit" style="width: 100%; justify-content: center;">
+                        <i class="fa-solid fa-check"></i> Enregistrer comme thème par défaut
+                    </button>
+                </form>
+            </section>
+
+            <!-- 2. Personnalisation du Fond & Bannière du Profil -->
+            <section class="profile-card" id="section-fond-profil">
+                <h2 class="card-title">
+                    <i class="fa-solid fa-paintbrush" style="color: var(--accent);"></i>
+                    Fond & Bannière du Profil
+                </h2>
+                <p class="card-subtitle">Personnalisez l'ambiance visuelle de votre profil et votre photo de compte.</p>
+
+                <form method="POST" action="{% url 'comptes:profil' %}" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="fond_profil">
+                    <input type="hidden" name="fond_profil" id="selected-fond-input" value="{{ user.fond_profil|default:'ocean' }}">
+
+                    <label style="margin-bottom: 0.6rem; font-weight: 700; color: var(--text-primary);">Choisissez un thème de prestige :</label>
+                    <div class="theme-grid">
+                        <div class="theme-item theme-ocean {% if user.fond_profil == 'ocean' or user.fond_profil == 'gradient-ocean' or not user.fond_profil %}active{% endif %}" onclick="selectProfileTheme('ocean', this)">
+                            <div class="theme-check"><i class="fa-solid fa-check"></i></div>
+                            <span class="theme-item-name">Océan</span>
+                        </div>
+                        <div class="theme-item theme-aurore {% if user.fond_profil == 'aurore' or user.fond_profil == 'gradient-aurora' or user.fond_profil == 'aurora' %}active{% endif %}" onclick="selectProfileTheme('aurore', this)">
+                            <div class="theme-check"><i class="fa-solid fa-check"></i></div>
+                            <span class="theme-item-name">Aurore</span>
+                        </div>
+                        <div class="theme-item theme-emeraude {% if user.fond_profil == 'emeraude' or user.fond_profil == 'gradient-emerald' or user.fond_profil == 'emerald' %}active{% endif %}" onclick="selectProfileTheme('emeraude', this)">
+                            <div class="theme-check"><i class="fa-solid fa-check"></i></div>
+                            <span class="theme-item-name">Émeraude</span>
+                        </div>
+                        <div class="theme-item theme-coucher-de-soleil {% if user.fond_profil == 'coucher-de-soleil' or user.fond_profil == 'sunset' or user.fond_profil == 'gradient-sunset' %}active{% endif %}" onclick="selectProfileTheme('coucher-de-soleil', this)">
+                            <div class="theme-check"><i class="fa-solid fa-check"></i></div>
+                            <span class="theme-item-name">Coucher de soleil</span>
+                        </div>
+                        <div class="theme-item theme-cyber {% if user.fond_profil == 'cyber' or user.fond_profil == 'neon' or user.fond_profil == 'gradient-neon' %}active{% endif %}" onclick="selectProfileTheme('cyber', this)">
+                            <div class="theme-check"><i class="fa-solid fa-check"></i></div>
+                            <span class="theme-item-name">Cyber</span>
+                        </div>
+                        <div class="theme-item theme-ardoise {% if user.fond_profil == 'ardoise' or user.fond_profil == 'slate' or user.fond_profil == 'gradient-slate' %}active{% endif %}" onclick="selectProfileTheme('ardoise', this)">
+                            <div class="theme-check"><i class="fa-solid fa-check"></i></div>
+                            <span class="theme-item-name">Ardoise</span>
+                        </div>
+                        <div class="theme-item theme-maille {% if user.fond_profil == 'maille' or user.fond_profil == 'mesh' or user.fond_profil == 'gradient-mesh' %}active{% endif %}" onclick="selectProfileTheme('maille', this)">
+                            <div class="theme-check"><i class="fa-solid fa-check"></i></div>
+                            <span class="theme-item-name">Maille</span>
+                        </div>
+                        <div class="theme-item theme-royal {% if user.fond_profil == 'royal' or user.fond_profil == 'gradient-royal' %}active{% endif %}" onclick="selectProfileTheme('royal', this)">
+                            <div class="theme-check"><i class="fa-solid fa-check"></i></div>
+                            <span class="theme-item-name">Royal</span>
+                        </div>
+                        <div class="theme-item theme-aube {% if user.fond_profil == 'aube' %}active{% endif %}" onclick="selectProfileTheme('aube', this)">
+                            <div class="theme-check"><i class="fa-solid fa-check"></i></div>
+                            <span class="theme-item-name">Aube</span>
+                        </div>
+                        <div class="theme-item theme-menthe {% if user.fond_profil == 'menthe' %}active{% endif %}" onclick="selectProfileTheme('menthe', this)">
+                            <div class="theme-check"><i class="fa-solid fa-check"></i></div>
+                            <span class="theme-item-name">Menthe</span>
+                        </div>
+                        <div class="theme-item theme-lavande {% if user.fond_profil == 'lavande' %}active{% endif %}" onclick="selectProfileTheme('lavande', this)">
+                            <div class="theme-check"><i class="fa-solid fa-check"></i></div>
+                            <span class="theme-item-name">Lavande</span>
+                        </div>
+                        <div class="theme-item theme-ciel {% if user.fond_profil == 'ciel' %}active{% endif %}" onclick="selectProfileTheme('ciel', this)">
+                            <div class="theme-check"><i class="fa-solid fa-check"></i></div>
+                            <span class="theme-item-name">Ciel</span>
+                        </div>
+                    </div>
+
+                    <!-- Couleur sur-mesure -->
+                    <div class="custom-color-card">
+                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+                            <label style="font-size: 0.88rem; font-weight: 700; margin-bottom: 0; display: flex; align-items: center; gap: 8px; color: var(--text-primary);">
+                                <i class="fa-solid fa-palette" style="color: var(--accent);"></i>
+                                Couleur sur-mesure
+                            </label>
+                            <input type="color" id="couleur-picker" name="couleur_fond_profil" 
+                                   value="{{ user.couleur_fond_profil|default:'#2563EB' }}" 
+                                   class="custom-color-input"
+                                   oninput="applyCustomColor(this.value)"
+                                   onchange="applyCustomColor(this.value)">
+                        </div>
+                        <span style="font-size: 0.78rem; color: var(--text-secondary); display: block;">
+                            Génère automatiquement un dégradé élégant (assombri &rarr; couleur &rarr; éclairci) avec texte contrasté conforme WCAG AA.
+                        </span>
+                        <div id="custom-gradient-preview" class="custom-gradient-preview-bar"></div>
+                    </div>
+
+                    <!-- Zone de Photo de Profil -->
+                    <div class="form-group" style="margin-top: 1.25rem; margin-bottom: 1.5rem;">
+                        <label for="photo_profil_input" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                            <span style="font-size: 0.88rem; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 8px;">
+                                <i class="fa-regular fa-circle-user" style="color: var(--accent);"></i>
+                                Photo de profil
+                            </span>
+                            {% if user.photo_profil %}
+                            <label id="btn-supprimer-photo-label" style="font-size: 0.76rem; color: var(--danger); font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 5px; margin: 0;">
+                                <input type="checkbox" name="supprimer_photo" id="supprimer_photo_checkbox" value="1" onchange="toggleSupprimerPhoto(this.checked)">
+                                <span><i class="fa-regular fa-trash-can"></i> Supprimer la photo</span>
+                            </label>
+                            {% endif %}
+                        </label>
+
+                        <!-- Zone d'importation cliquable -->
+                        <div class="photo-upload-box" id="photo-upload-dropzone" onclick="document.getElementById('photo_profil_input').click()">
+                            <input type="file" id="photo_profil_input" name="photo_profil" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" style="display: none;" onchange="gererSelectionPhoto(this)">
+                            
+                            <!-- État 1 : Vide ou invitation d'upload -->
+                            <div id="photo-upload-empty-state" style="{% if user.photo_profil %}display: none;{% endif %}">
+                                <div class="photo-upload-icon-circle">
+                                    <i class="fa-solid fa-camera"></i>
+                                </div>
+                                <div class="photo-upload-title">Cliquez pour importer votre photo</div>
+                                <div class="photo-upload-sub">Formats JPG, PNG ou WebP &bull; Max 5 Mo</div>
+                            </div>
+
+                            <!-- État 2 : Aperçu recadrage carré avec guide rond et aperçu avatar -->
+                            <div id="photo-upload-preview-state" style="{% if not user.photo_profil %}display: none;{% endif %}">
+                                <div class="photo-preview-layout">
+                                    <div style="display: flex; flex-direction: column; align-items: center; gap: 4px;">
+                                        <div class="photo-preview-square-box">
+                                            <img id="preview-square-img" src="{% if user.photo_profil %}{{ user.photo_profil.url }}{% endif %}" alt="Aperçu carré">
+                                            <div class="photo-preview-circle-overlay" title="Guide de cadrage circulaire"></div>
+                                        </div>
+                                        <span style="font-size: 0.72rem; color: var(--text-secondary); font-weight: 600;">Cadrage carré</span>
+                                    </div>
+
+                                    <div style="font-size: 1.1rem; color: var(--text-tertiary);">
+                                        <i class="fa-solid fa-arrow-right"></i>
+                                    </div>
+
+                                    <div style="display: flex; flex-direction: column; align-items: center; gap: 4px;">
+                                        <div class="photo-preview-round-thumb">
+                                            <img id="preview-round-img" src="{% if user.photo_profil %}{{ user.photo_profil.url }}{% endif %}" alt="Aperçu avatar">
+                                        </div>
+                                        <span style="font-size: 0.72rem; color: var(--text-secondary); font-weight: 600;">Rendu rond</span>
+                                    </div>
+
+                                    <div class="photo-preview-meta">
+                                        <span class="photo-preview-badge">
+                                            <i class="fa-solid fa-circle-check"></i> Prêt pour l'avatar
+                                        </span>
+                                        <button type="button" class="btn-change-photo" onclick="event.stopPropagation(); document.getElementById('photo_profil_input').click();">
+                                            <i class="fa-solid fa-arrows-rotate"></i> Remplacer
+                                        </button>
+                                        <button type="button" class="btn-change-photo" id="btn-annuler-nouvelle-photo" style="display: none; color: var(--danger); border-color: rgba(220, 38, 38, 0.3);" onclick="event.stopPropagation(); annulerNouvellePhoto();">
+                                            <i class="fa-solid fa-xmark"></i> Annuler
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="photo-upload-error" style="display: none; margin-top: 6px; font-size: 0.78rem; color: var(--danger); font-weight: 600;"></div>
+                    </div>
+
+                    <button type="submit" class="btn-submit" style="width: 100%; justify-content: center;">
+                        <i class="fa-solid fa-check"></i> Enregistrer le profil & bannière
+                    </button>
+                </form>
+            </section>
+
+            <!-- Sécurité & Mot de passe -->
+            <section class="profile-card">
+                <h2 class="card-title">
+                    <i class="fa-solid fa-lock" style="color: #f59e0b;"></i>
+                    Sécurité & Mot de passe
+                </h2>
+                <p class="card-subtitle">Changez votre mot de passe pour sécuriser votre compte.</p>
+
+                <form method="POST" action="{% url 'comptes:profil' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="password">
+
+                    <div class="form-group">
+                        <label for="ancien_password">Ancien mot de passe *</label>
+                        <input type="password" id="ancien_password" name="ancien_password" required placeholder="••••••••">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Nouveau mot de passe *</label>
+                        <input type="password" id="password" name="password" required placeholder="Au moins 8 caractères">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password_confirm">Confirmer le mot de passe *</label>
+                        <input type="password" id="password_confirm" name="password_confirm" required placeholder="••••••••">
+                    </div>
+
+                    <button type="submit" class="btn-submit btn-submit-danger" style="width: 100%; justify-content: center;">
+                        <i class="fa-solid fa-key"></i> Modifier le mot de passe
+                    </button>
+                </form>
+            </section>
+        </div>
+    </div>
+</main>
+
+<script>
+    // ─── Calculateur de Dégradé Premium & Luminance WCAG AA ─────────────
+    function hexToRgb(hex) {
+        hex = hex.replace(/^#/, '');
+        if (hex.length === 3) {
+            hex = hex.split('').map(c => c + c).join('');
+        }
+        const num = parseInt(hex, 16);
+        return {
+            r: (num >> 16) & 255,
+            g: (num >> 8) & 255,
+            b: num & 255
+        };
+    }
+
+    function rgbToHex(r, g, b) {
+        return '#' + [r, g, b].map(x => Math.max(0, Math.min(255, Math.round(x))).toString(16).padStart(2, '0')).join('');
+    }
+
+    function computeGradientAndLuminance(hex) {
+        if (!hex) hex = '#2563EB';
+        const { r, g, b } = hexToRgb(hex);
+
+        // Version assombrie (42% d'intensité pour la profondeur)
+        const darkHex = rgbToHex(r * 0.42, g * 0.42, b * 0.42);
+        // Version éclaircie (interpolation 35% vers blanc pour le relief)
+        const lightHex = rgbToHex(r + (255 - r) * 0.35, g + (255 - g) * 0.35, b + (255 - b) * 0.35);
+
+        // Calcul de luminance relative selon la norme WCAG 2.1
+        const [rs, gs, bs] = [r, g, b].map(v => {
+            const c = v / 255;
+            return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+        });
+        const luminance = 0.2126 * rs + 0.7152 * gs + 0.0722 * bs;
+        const isLight = luminance > 0.45;
+
+        return {
+            gradient: `linear-gradient(135deg, ${darkHex} 0%, ${hex} 50%, ${lightHex} 100%)`,
+            textColor: isLight ? '#1F2937' : '#FFFFFF',
+            isLight: isLight
+        };
+    }
+
+    // ─── Gestion des 12 Thèmes de Prestige ──────────────────────────────
+    function selectProfileTheme(themeKey, el) {
+        document.querySelectorAll('.theme-item').forEach(item => item.classList.remove('active'));
+        if (el) el.classList.add('active');
+
+        document.getElementById('selected-fond-input').value = themeKey;
+
+        const banner = document.getElementById('live-profile-banner');
+        if (banner) {
+            banner.className = 'profile-banner-header theme-' + themeKey;
+            banner.style.backgroundImage = 'none';
+            banner.style.background = '';
+            banner.style.color = '';
+        }
+    }
+
+    // ─── Couleur Sur-Mesure avec Dégradé Automatique & Contraste WCAG ────
+    function applyCustomColor(hex) {
+        document.querySelectorAll('.theme-item').forEach(item => item.classList.remove('active'));
+        document.getElementById('selected-fond-input').value = 'custom-color';
+
+        const res = computeGradientAndLuminance(hex);
+        const previewBar = document.getElementById('custom-gradient-preview');
+        if (previewBar) {
+            previewBar.style.background = res.gradient;
+        }
+
+        const banner = document.getElementById('live-profile-banner');
+        if (banner) {
+            banner.className = 'profile-banner-header theme-custom-color' + (res.isLight ? ' banner-text-dark' : '');
+            banner.style.backgroundImage = 'none';
+            banner.style.background = res.gradient;
+            banner.style.color = res.textColor;
+        }
+    }
+
+    // ─── Gestion de la Photo de Profil (Upload, Cadrage & Suppression) ──
+    const initialPhotoUrl = "{% if user.photo_profil %}{{ user.photo_profil.url }}{% endif %}";
+    const initialInitials = "{{ user.first_name|first|default:user.username|first }}";
+
+    function gererSelectionPhoto(input) {
+        const errorDiv = document.getElementById('photo-upload-error');
+        if (errorDiv) {
+            errorDiv.style.display = 'none';
+            errorDiv.textContent = '';
+        }
+
+        if (!input.files || !input.files[0]) return;
+        const file = input.files[0];
+
+        // Validation taille (5 Mo max)
+        if (file.size > 5 * 1024 * 1024) {
+            if (errorDiv) {
+                errorDiv.textContent = "La photo de profil ne doit pas dépasser 5 Mo.";
+                errorDiv.style.display = 'block';
+            }
+            input.value = '';
+            return;
+        }
+
+        // Validation format
+        const validTypes = ['image/jpeg', 'image/png', 'image/webp'];
+        const ext = file.name.split('.').pop().toLowerCase();
+        if (!validTypes.includes(file.type) && !['jpg', 'jpeg', 'png', 'webp'].includes(ext)) {
+            if (errorDiv) {
+                errorDiv.textContent = "Formats acceptés : JPG, PNG ou WebP uniquement.";
+                errorDiv.style.display = 'block';
+            }
+            input.value = '';
+            return;
+        }
+
+        // Décocher la suppression si elle était cochée
+        const supprCheckbox = document.getElementById('supprimer_photo_checkbox');
+        if (supprCheckbox) supprCheckbox.checked = false;
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const dataUrl = e.target.result;
+
+            // Afficher dans les aperçus carré et rond
+            const previewSquare = document.getElementById('preview-square-img');
+            const previewRound = document.getElementById('preview-round-img');
+            if (previewSquare) previewSquare.src = dataUrl;
+            if (previewRound) previewRound.src = dataUrl;
+
+            document.getElementById('photo-upload-empty-state').style.display = 'none';
+            document.getElementById('photo-upload-preview-state').style.display = 'block';
+
+            const btnAnnuler = document.getElementById('btn-annuler-nouvelle-photo');
+            if (btnAnnuler) btnAnnuler.style.display = 'inline-flex';
+
+            // Mettre à jour l'avatar dans la bannière de profil en direct
+            const avatarContainer = document.getElementById('header-profile-avatar');
+            if (avatarContainer) {
+                avatarContainer.innerHTML = `<img id="header-avatar-img" src="${dataUrl}" alt="Photo de profil" style="width: 100%; height: 100%; object-fit: cover; display: block;">`;
+            }
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function annulerNouvellePhoto() {
+        const input = document.getElementById('photo_profil_input');
+        if (input) input.value = '';
+
+        const btnAnnuler = document.getElementById('btn-annuler-nouvelle-photo');
+        if (btnAnnuler) btnAnnuler.style.display = 'none';
+
+        const errorDiv = document.getElementById('photo-upload-error');
+        if (errorDiv) errorDiv.style.display = 'none';
+
+        if (initialPhotoUrl) {
+            // Revenir à la photo déjà enregistrée
+            const previewSquare = document.getElementById('preview-square-img');
+            const previewRound = document.getElementById('preview-round-img');
+            if (previewSquare) previewSquare.src = initialPhotoUrl;
+            if (previewRound) previewRound.src = initialPhotoUrl;
+
+            document.getElementById('photo-upload-empty-state').style.display = 'none';
+            document.getElementById('photo-upload-preview-state').style.display = 'block';
+
+            const avatarContainer = document.getElementById('header-profile-avatar');
+            if (avatarContainer) {
+                avatarContainer.innerHTML = `<img id="header-avatar-img" src="${initialPhotoUrl}" alt="Photo de profil" style="width: 100%; height: 100%; object-fit: cover; display: block;">`;
+            }
+        } else {
+            // Pas de photo enregistrée au départ
+            document.getElementById('photo-upload-preview-state').style.display = 'none';
+            document.getElementById('photo-upload-empty-state').style.display = 'block';
+
+            const avatarContainer = document.getElementById('header-profile-avatar');
+            if (avatarContainer) {
+                avatarContainer.innerHTML = `<span id="header-avatar-initials">${initialInitials}</span>`;
+            }
+        }
+    }
+
+    function toggleSupprimerPhoto(checked) {
+        const input = document.getElementById('photo_profil_input');
+        if (input) input.value = '';
+
+        const btnAnnuler = document.getElementById('btn-annuler-nouvelle-photo');
+        if (btnAnnuler) btnAnnuler.style.display = 'none';
+
+        const avatarContainer = document.getElementById('header-profile-avatar');
+
+        if (checked) {
+            document.getElementById('photo-upload-preview-state').style.display = 'none';
+            document.getElementById('photo-upload-empty-state').style.display = 'block';
+            if (avatarContainer) {
+                avatarContainer.innerHTML = `<span id="header-avatar-initials">${initialInitials}</span>`;
+            }
+        } else {
+            if (initialPhotoUrl) {
+                document.getElementById('photo-upload-empty-state').style.display = 'none';
+                document.getElementById('photo-upload-preview-state').style.display = 'block';
+                if (avatarContainer) {
+                    avatarContainer.innerHTML = `<img id="header-avatar-img" src="${initialPhotoUrl}" alt="Photo de profil" style="width: 100%; height: 100%; object-fit: cover; display: block;">`;
+                }
+            }
+        }
+    }
+
+    // ─── Thème de l'Application (Clair & Sombre) ────────────────────────
+    function selectionnerThemeApp(theme) {
+        document.querySelectorAll('.app-theme-card').forEach(c => c.classList.remove('active'));
+        const card = document.getElementById('theme-card-' + theme);
+        if (card) card.classList.add('active');
+
+        const input = document.getElementById('input-theme-mode-form');
+        if (input) input.value = theme;
+
+        if (typeof basculerThemeGlobal === 'function') {
+            basculerThemeGlobal(theme);
+        }
+    }
+
+    // ─── Initialisation au Chargement du DOM ─────────────────────────────
+    document.addEventListener('DOMContentLoaded', () => {
+        // 1. Initialiser le dégradé sur-mesure dans la barre de prévisualisation
+        const colorPicker = document.getElementById('couleur-picker');
+        if (colorPicker) {
+            const res = computeGradientAndLuminance(colorPicker.value);
+            const previewBar = document.getElementById('custom-gradient-preview');
+            if (previewBar) previewBar.style.background = res.gradient;
+
+            const selectedFond = document.getElementById('selected-fond-input');
+            if (selectedFond && selectedFond.value === 'custom-color') {
+                applyCustomColor(colorPicker.value);
+            }
+        }
+
+        // 2. Synchroniser les cartes de mode Clair/Sombre
+        const currentTheme = document.documentElement.classList.contains('dark-theme') ? 'dark' : 'light';
+        const card = document.getElementById('theme-card-' + currentTheme);
+        if (card) {
+            document.querySelectorAll('.app-theme-card').forEach(c => c.classList.remove('active'));
+            card.classList.add('active');
+        }
+        const inputTheme = document.getElementById('input-theme-mode-form');
+        if (inputTheme) inputTheme.value = currentTheme;
+    });
+</script>
+{% endblock %}

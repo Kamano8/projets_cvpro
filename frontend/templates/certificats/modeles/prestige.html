@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Certificat - Prestige</title>
+    <style>
+        @page {
+            size: A4 landscape;
+            margin: 0;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 297mm;
+            height: 210mm;
+            max-width: 297mm;
+            max-height: 210mm;
+            font-family: {{ template.police|default:"'Playfair Display', Georgia" }}, serif;
+            color: {{ texte_fond|default:"#1E293B" }};
+            background-color: {{ template.couleur_fond|default:"#FFFFFF" }};
+            overflow: hidden;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        /* ── TABLE RACINE : couvre tout le A4 paysage (297mm × 210mm) ── */
+        table.cert-root-table {
+            width: 297mm;
+            height: 210mm;
+            border-collapse: collapse;
+            table-layout: fixed;
+            margin: 0;
+            padding: 0;
+            background-color: {{ template.couleur_fond|default:"#FFFFFF" }};
+        }
+
+        /* Cellule unique qui contient le design prestige avec bordures */
+        td.cert-full-cell {
+            height: 210mm;
+            width: 297mm;
+            vertical-align: top;
+            padding: 20px;
+        }
+
+        /* Double bordure impériale */
+        table.outer-border-table {
+            width: 100%;
+            border: 3px solid {{ template.couleur_principale|default:"#0F2A4A" }};
+            border-collapse: collapse;
+            table-layout: fixed;
+            margin: 0;
+            padding: 0;
+        }
+
+        td.outer-border-cell {
+            padding: 6px;
+            vertical-align: top;
+        }
+
+        /* Bordure intérieure dorée avec structure à 3 rangées */
+        table.inner-border-table {
+            width: 100%;
+            border: 1.5px solid {{ template.couleur_secondaire|default:"#B45309" }};
+            border-collapse: collapse;
+            table-layout: fixed;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* 1. Rangée Haut : Organisme + Titre + Crête */
+        td.cert-row-header {
+            height: 165px;
+            vertical-align: middle;
+            text-align: center;
+            padding: 18px 48px 4px 48px;
+        }
+
+        /* 2. Rangée Centre : Nom + Formation */
+        td.cert-row-body {
+            height: 260px;
+            vertical-align: middle;
+            text-align: center;
+            padding: 4px 48px;
+        }
+
+        /* 3. Rangée Bas : Signatures + Vérification */
+        td.cert-row-footer {
+            height: 155px;
+            vertical-align: bottom;
+            text-align: center;
+            padding: 4px 48px 16px 48px;
+        }
+
+        .org-header {
+            font-size: 11px;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: {{ titre_couleur_auto|default:template.couleur_principale }};
+            margin-bottom: 6px;
+        }
+
+        h1 {
+            font-size: 38px;
+            font-weight: 800;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            color: {{ titre_couleur_auto|default:template.couleur_principale }};
+            margin: 4px 0;
+            line-height: 1.1;
+        }
+
+        .royal-crest {
+            font-size: 16px;
+            color: {{ template.couleur_secondaire|default:"#B45309" }};
+            letter-spacing: 8px;
+            margin: 4px 0 8px 0;
+        }
+
+        .intro {
+            font-size: 13px;
+            color: {{ texte_fond_mute|default:"#64748B" }};
+            font-style: italic;
+            margin: 6px 0 2px 0;
+        }
+
+        .student-name {
+            font-size: 40px;
+            font-weight: 800;
+            font-style: italic;
+            letter-spacing: 1px;
+            color: {{ nom_couleur_auto|default:template.couleur_entete }};
+            margin: 4px 0;
+        }
+
+        .crown-line {
+            width: 280px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, {{ template.couleur_secondaire|default:"#B45309" }}, transparent);
+            margin: 0 auto 10px auto;
+        }
+
+        .felicitations {
+            font-size: 12px;
+            color: {{ texte_fond|default:"#1E293B" }};
+            font-style: italic;
+            max-width: 680px;
+            margin: 4px auto;
+            line-height: 1.45;
+        }
+
+        .formation-name {
+            font-size: 22px;
+            font-weight: 800;
+            color: {{ titre_couleur_auto|default:template.couleur_principale }};
+            margin: 6px 0 10px 0;
+            letter-spacing: 1px;
+        }
+
+        /* Footer */
+        .footer-grid {
+            width: 100%;
+            border-top: 1px solid color-mix(in srgb, {{ template.couleur_secondaire|default:"#B45309" }} 40%, transparent);
+            padding-top: 10px;
+            margin-top: 8px;
+        }
+        .footer-grid td {
+            text-align: center;
+            vertical-align: bottom;
+            padding: 4px 14px;
+            width: 33.33%;
+        }
+
+        .sig-line {
+            border-top: 1px solid {{ template.couleur_secondaire|default:"#B45309" }};
+            padding-top: 4px;
+            margin-top: 16px;
+        }
+        .sig-title {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: {{ titre_couleur_auto|default:template.couleur_principale }};
+        }
+        .sig-sub {
+            font-size: 9px;
+            color: {{ texte_fond_mute|default:"#64748B" }};
+            margin-top: 2px;
+        }
+        .date-text {
+            font-size: 12px;
+            font-weight: 700;
+            color: {{ texte_fond|default:"#1E293B" }};
+        }
+        .bas-page {
+            font-size: 8px;
+            color: {{ texte_fond_mute|default:"#94A3B8" }};
+            letter-spacing: 1px;
+            margin-top: 6px;
+        }
+
+        /* Interactivité d'édition en direct */
+        [data-cert-field] {
+            cursor: pointer;
+            transition: outline 0.18s ease, background-color 0.18s ease;
+        }
+        [data-cert-field]:hover {
+            outline: 2px dashed {{ template.couleur_principale|default:"#0F2A4A" }} !important;
+            outline-offset: 3px;
+            border-radius: 3px;
+        }
+        {% if is_preview %}
+        .preview-highlight-pulse {
+            animation: certPulse 0.65s ease-out;
+        }
+        @keyframes certPulse {
+            0% { outline: 3px solid {{ template.couleur_principale|default:"#0F2A4A" }}; outline-offset: 2px; }
+            50% { outline: 5px solid {{ template.couleur_principale|default:"#0F2A4A" }}; outline-offset: 5px; }
+            100% { outline: 0px solid transparent; outline-offset: 0px; }
+        }
+        {% endif %}
+    </style>
+</head>
+<body>
+    <table class="cert-root-table" cellpadding="0" cellspacing="0">
+        <tr>
+            <td class="cert-full-cell">
+                <!-- Bordure extérieure impériale -->
+                <table class="outer-border-table" cellpadding="0" cellspacing="0">
+                    <tr>
+                        <td class="outer-border-cell">
+                            <!-- Bordure intérieure dorée -->
+                            <table class="inner-border-table" cellpadding="0" cellspacing="0">
+                                <!-- ═══ RANGÉE 1 : En-tête ═══ -->
+                                <tr>
+                                    <td class="cert-row-header">
+                                        {% if template.afficher_logo and template.logo_organisation %}
+                                        <div style="margin-bottom: 6px;">
+                                            <img src="{% if is_preview %}{{ template.logo_organisation.url }}{% else %}{{ template.logo_organisation.path }}{% endif %}" style="max-height: 52px;">
+                                        </div>
+                                        {% endif %}
+                                        <div class="org-header" data-cert-field="organisme">{{ organisme|default:formation.formateur.get_full_name }}</div>
+                                        <h1 data-cert-field="titre_principal">{{ template.titre_principal }}</h1>
+                                        <div class="royal-crest">&#10022; &bull; &#9818; &bull; &#10022;</div>
+                                    </td>
+                                </tr>
+
+                                <!-- ═══ RANGÉE 2 : Corps ═══ -->
+                                <tr>
+                                    <td class="cert-row-body">
+                                        <div class="intro" data-cert-field="texte_intro">{{ template.texte_intro }}</div>
+                                        <div class="student-name">{{ diplome.etudiant_prenom }} {{ diplome.etudiant_nom }}</div>
+                                        <div class="crown-line"></div>
+
+                                        <div class="felicitations" data-cert-field="texte_felicitations">{{ template.texte_felicitations }}</div>
+                                        <div class="formation-name" data-cert-field="formation_nom">&laquo; {{ formation.nom }} &raquo;</div>
+
+                                        {% include "certificats/modeles/_champs_extra.html" %}
+
+                                        {% if template.filigrane_texte %}
+                                        <div style="font-size: 9px; letter-spacing: 4px; color: {{ texte_fond_mute|default:'#B45309' }}; text-transform: uppercase; margin: 4px 0;" data-cert-field="filigrane_texte">
+                                            &bull; {{ template.filigrane_texte }} &bull;
+                                        </div>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+
+                                <!-- ═══ RANGÉE 3 : Pied de page ═══ -->
+                                <tr>
+                                    <td class="cert-row-footer">
+                                        <table class="footer-grid">
+                                            <tr>
+                                                <td>
+                                                    {% if template.signature_formateur %}
+                                                    <div style="margin-bottom: 4px;">
+                                                        <img src="{% if is_preview %}{{ template.signature_formateur.url }}{% else %}{{ template.signature_formateur.path }}{% endif %}" style="max-height: 44px;">
+                                                    </div>
+                                                    {% endif %}
+                                                    <div class="sig-line">
+                                                        <div class="sig-title" data-cert-field="mention_formateur">{{ template.mention_formateur }}</div>
+                                                        <div class="sig-sub" data-cert-field="organisme">{{ organisme|default:formation.formateur.get_full_name }}</div>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    {% if template.afficher_cachet and template.cachet_organisme %}
+                                                    <div style="margin-bottom: 4px;">
+                                                        <img src="{% if is_preview %}{{ template.cachet_organisme.url }}{% else %}{{ template.cachet_organisme.path }}{% endif %}" style="max-height: 44px;">
+                                                    </div>
+                                                    {% endif %}
+                                                    <div class="date-text" data-cert-field="date_delivrance">
+                                                        Le {{ date_delivrance|date:"d/m/Y" }}
+                                                    </div>
+                                                    {% if template.afficher_numero_certificat and diplome.numero_certificat %}
+                                                    <div class="sig-sub" style="margin-top: 4px;">{{ diplome.numero_certificat }}</div>
+                                                    {% endif %}
+                                                </td>
+                                                <td>
+                                                    {% if template.afficher_qrcode or is_preview %}
+                                                    <div style="margin-bottom: 4px;">
+                                                        {% if diplome.qr_code %}
+                                                            <img src="{% if is_preview %}{{ diplome.qr_code.url }}{% else %}{{ diplome.qr_code.path }}{% endif %}" style="width: 46px; height: 46px; border-radius: 4px;">
+                                                        {% else %}
+                                                            {{ dummy_qr_svg|safe }}
+                                                        {% endif %}
+                                                    </div>
+                                                    <div class="sig-line">
+                                                        <div class="sig-title">Vérification</div>
+                                                        <div class="sig-sub">Scanner pour vérifier</div>
+                                                    </div>
+                                                    {% endif %}
+                                                </td>
+                                            </tr>
+                                        </table>
+
+                                        {% if template.mention_bas_de_page %}
+                                        <div class="bas-page" data-cert-field="mention_bas_de_page">{{ template.mention_bas_de_page }}</div>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('[data-cert-field]').forEach(el => {
+                el.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const field = el.getAttribute('data-cert-field');
+                    window.parent.postMessage({ type: 'CERT_FIELD_CLICKED', field: field }, '*');
+                });
+            });
+
+            window.addEventListener('message', (e) => {
+                if (e.data && e.data.type === 'UPDATE_FIELD_TEXT') {
+                    const target = document.querySelector(`[data-cert-field="${e.data.field}"]`);
+                    if (target) {
+                        target.textContent = e.data.value;
+                        target.classList.remove('preview-highlight-pulse');
+                        void target.offsetWidth;
+                        target.classList.add('preview-highlight-pulse');
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
