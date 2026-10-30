@@ -6,6 +6,9 @@ class TemplateCV(models.Model):
     Modèle de CV disponible dans l'application
     """
     CATEGORIE_CHOICES = [
+        ('etudiants', 'Étudiants'),
+        ('professionnels', 'Professionnels'),
+        ('modernes', 'Modernes'),
         ('classique', 'Classique'),
         ('moderne', 'Moderne'),
         ('creatif', 'Créatif'),

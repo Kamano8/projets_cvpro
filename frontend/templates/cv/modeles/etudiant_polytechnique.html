@@ -1,0 +1,348 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CV Polytechnique — {{ cv.prenom|default:'Emma' }} {{ cv.nom|default:'Petit' }}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+  .cv-tpl--etudiant-polytechnique {
+    --accent: var(--cv-color, var(--primary, #0d9488));
+    --accent-light: color-mix(in srgb, var(--accent) 12%, transparent);
+    --accent-soft: color-mix(in srgb, var(--accent) 6%, #fff);
+    --main-text: #0f172a;
+    --main-muted: #64748b;
+    --border-color: #e2e8f0;
+    --cv-font: '{{ cv.police|default:"Plus Jakarta Sans" }}', sans-serif;
+  }
+
+  .cv-tpl--etudiant-polytechnique * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  .cv-tpl--etudiant-polytechnique.page {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto;
+    background: #ffffff;
+    padding: 16mm 18mm 16mm 18mm;
+    position: relative;
+    font-family: var(--cv-font);
+    color: var(--main-text);
+  }
+
+  .cv-tpl--etudiant-polytechnique .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+    gap: 20px;
+  }
+
+  .cv-tpl--etudiant-polytechnique .fullname {
+    font-family: 'Outfit', sans-serif;
+    font-size: 2.2em;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 3px;
+  }
+
+  .cv-tpl--etudiant-polytechnique .role {
+    font-size: 0.95em;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  .cv-tpl--etudiant-polytechnique .contacts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    font-size: 0.82em;
+    color: var(--main-muted);
+  }
+
+  .cv-tpl--etudiant-polytechnique .contacts i {
+    color: var(--accent);
+  }
+
+  .cv-tpl--etudiant-polytechnique .photo-container img,
+  .cv-tpl--etudiant-polytechnique .photo-container .user-photo {
+    width: 86px;
+    height: 86px;
+    border-radius: 16px;
+    object-fit: cover;
+    border: 3px solid var(--accent);
+    box-shadow: 0 4px 12px rgba(13, 148, 136, 0.2);
+  }
+
+  .cv-tpl--etudiant-polytechnique .monogram-box {
+    width: 86px;
+    height: 86px;
+    border-radius: 16px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 1.8em;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* 2 COLONNES */
+  .cv-tpl--etudiant-polytechnique .grid-layout {
+    display: grid;
+    grid-template-columns: 1fr 64mm;
+    gap: 20px;
+  }
+
+  .cv-tpl--etudiant-polytechnique .sec-h2 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1em;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1.5px solid var(--border-color);
+    padding-bottom: 4px;
+    margin-bottom: 12px;
+  }
+
+  .cv-tpl--etudiant-polytechnique .sec-h2 i {
+    color: var(--accent);
+  }
+
+  .cv-tpl--etudiant-polytechnique .card-item {
+    background: var(--accent-soft);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 10px;
+  }
+
+  .cv-tpl--etudiant-polytechnique .c-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 2px;
+  }
+
+  .cv-tpl--etudiant-polytechnique .c-title {
+    font-size: 0.95em;
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  .cv-tpl--etudiant-polytechnique .c-date {
+    font-size: 0.78em;
+    font-weight: 700;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  .cv-tpl--etudiant-polytechnique .c-sub {
+    font-size: 0.85em;
+    font-weight: 600;
+    color: var(--main-muted);
+    margin-bottom: 3px;
+  }
+
+  .cv-tpl--etudiant-polytechnique .c-desc {
+    font-size: 0.83em;
+    line-height: 1.55;
+    color: #475569;
+  }
+
+  @media print {
+    body { background: #ffffff !important; }
+    .cv-tpl--etudiant-polytechnique.page { margin: 0; box-shadow: none; width: 100%; min-height: 100%; }
+    @page { size: A4; margin: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cv-tpl--etudiant-polytechnique page">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div>
+      <h1 class="fullname">
+        <span data-cv="prenom">{{ cv.prenom|default:'Emma' }}</span>
+        <span data-cv="nom">{{ cv.nom|default:'Petit' }}</span>
+      </h1>
+      <div class="role" data-cv="poste">{{ cv.poste_recherche|default:'Étudiante en Double Diplôme Ingénierie & Management' }}</div>
+
+      <div class="contacts">
+        <div data-cv-container="email" {% if not cv.email %}style="display:none;"{% endif %}>
+          <i class="fa-solid fa-envelope"></i> <span data-cv="email">{{ cv.email|default:'' }}</span>
+        </div>
+        <div data-cv-container="telephone" {% if not cv.telephone %}style="display:none;"{% endif %}>
+          <i class="fa-solid fa-phone"></i> <span data-cv="telephone">{{ cv.telephone|default:'' }}</span>
+        </div>
+        <div data-cv-container="ville" {% if not cv.ville %}style="display:none;"{% endif %}>
+          <i class="fa-solid fa-location-dot"></i> <span data-cv="ville">{{ cv.ville|default:'' }}{% if cv.pays %}, {{ cv.pays }}{% endif %}</span>
+        </div>
+        <div data-cv-container="linkedin" {% if not cv.linkedin %}style="display:none;"{% endif %}>
+          <i class="fa-brands fa-linkedin"></i> <span data-cv="linkedin">{{ cv.linkedin|default:'' }}</span>
+        </div>
+        <div data-cv-container="site_web" {% if not cv.site_web %}style="display:none;"{% endif %}>
+          <i class="fa-solid fa-globe"></i> <span data-cv="site_web">{{ cv.site_web|default:'' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="photo-container">
+      {% if cv.photo %}
+        <img src="{{ cv.photo.url }}" alt="Photo" class="user-photo">
+      {% else %}
+        <div class="monogram-box">
+          {{ cv.prenom|default:'E'|slice:':1' }}{{ cv.nom|default:'P'|slice:':1' }}
+        </div>
+      {% endif %}
+    </div>
+  </header>
+
+  <!-- GRILLE CORPS -->
+  <div class="grid-layout">
+    <!-- COLONNE GAUCHE -->
+    <div>
+      <!-- Profil -->
+      <div data-cv-container="description" {% if not cv.description %}style="display:none;"{% endif %}>
+        <h2 class="sec-h2"><i class="fa-solid fa-circle-info"></i> Objectif de Carrière</h2>
+        <p style="font-size:0.88em;line-height:1.65;color:#334155;margin-bottom:14px;" data-cv="description">{{ cv.description|linebreaksbr }}</p>
+      </div>
+
+      <!-- Formation -->
+      {% for section in sections %}
+        {% if section.type_section == 'formation' and section.elements.all %}
+        <div style="margin-bottom:16px;">
+          <h2 class="sec-h2"><i class="fa-solid fa-graduation-cap"></i> {{ section.titre_affiche|default:'Formation d’Excellence' }}</h2>
+          {% for el in section.elements.all %}
+          <div class="card-item">
+            <div class="c-top">
+              <span class="c-title">{{ el.titre }}</span>
+              {% if el.periode_affiche %}<span class="c-date">{{ el.periode_affiche }}</span>{% endif %}
+            </div>
+            <div class="c-sub">{{ el.sous_titre }}{% if el.lieu %} · {{ el.lieu }}{% endif %}</div>
+            {% if el.description %}<div class="c-desc">{{ el.description|linebreaksbr }}</div>{% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      {% endfor %}
+
+      <!-- Expériences -->
+      {% for section in sections %}
+        {% if section.type_section == 'experience' and section.elements.all %}
+        <div style="margin-bottom:16px;">
+          <h2 class="sec-h2"><i class="fa-solid fa-briefcase"></i> {{ section.titre_affiche|default:'Expériences & Stages' }}</h2>
+          {% for el in section.elements.all %}
+          <div class="card-item">
+            <div class="c-top">
+              <span class="c-title">{{ el.titre }}</span>
+              {% if el.periode_affiche %}<span class="c-date">{{ el.periode_affiche }}</span>{% endif %}
+            </div>
+            <div class="c-sub">{{ el.sous_titre }}{% if el.lieu %} · {{ el.lieu }}{% endif %}</div>
+            {% if el.description %}<div class="c-desc">{{ el.description|linebreaksbr }}</div>{% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      {% endfor %}
+
+      <!-- Projets -->
+      {% for section in sections %}
+        {% if section.type_section == 'projet' and section.elements.all %}
+        <div style="margin-bottom:16px;">
+          <h2 class="sec-h2"><i class="fa-solid fa-diagram-project"></i> {{ section.titre_affiche|default:'Projets & Hackathons' }}</h2>
+          {% for el in section.elements.all %}
+          <div class="card-item">
+            <div class="c-top">
+              <span class="c-title">{{ el.titre }}</span>
+              {% if el.periode_affiche %}<span class="c-date">{{ el.periode_affiche }}</span>{% endif %}
+            </div>
+            {% if el.sous_titre %}<div class="c-sub">{{ el.sous_titre }}</div>{% endif %}
+            {% if el.description %}<div class="c-desc">{{ el.description|linebreaksbr }}</div>{% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    <!-- COLONNE DROITE -->
+    <div>
+      <!-- Compétences -->
+      {% if competences %}
+      <div style="margin-bottom:16px;">
+        <h2 class="sec-h2"><i class="fa-solid fa-sliders"></i> Compétences</h2>
+        {% for comp in competences %}
+        <div style="margin-bottom:7px;">
+          <div style="display:flex;justify-content:space-between;font-size:0.8em;font-weight:600;margin-bottom:2px;">
+            <span>{{ comp.nom }}</span>
+          </div>
+          <div style="height:5px;background:#e2e8f0;border-radius:3px;overflow:hidden;">
+            <div style="height:100%;background:var(--accent);width:{% if comp.niveau == '5' %}100{% elif comp.niveau == '4' %}80{% elif comp.niveau == '3' %}60{% elif comp.niveau == '2' %}40{% else %}25{% endif %}%;"></div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <!-- Langues -->
+      {% if langues %}
+      <div style="margin-bottom:16px;">
+        <h2 class="sec-h2"><i class="fa-solid fa-language"></i> Langues</h2>
+        {% for lang in langues %}
+        <div style="display:flex;justify-content:space-between;font-size:0.84em;padding:4px 0;border-bottom:1px solid var(--border-color);">
+          <span style="font-weight:600;">{{ lang.nom }}</span>
+          <span style="color:var(--accent);font-weight:700;">{{ lang.get_niveau_display }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <!-- Intérêts -->
+      {% if hobbies %}
+      <div style="margin-bottom:16px;">
+        <h2 class="sec-h2"><i class="fa-solid fa-shapes"></i> Intérêts</h2>
+        <div style="display:flex;flex-wrap:wrap;gap:4px;">
+          {% for h in hobbies %}
+          <span style="font-size:0.78em;background:var(--accent-soft);border:1px solid var(--border-color);padding:3px 8px;border-radius:12px;">{{ h.icone|default:'' }} {{ h.nom }}</span>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Autres sections -->
+      {% for section in sections %}
+        {% if section.type_section != 'experience' and section.type_section != 'formation' and section.type_section != 'projet' and section.elements.all %}
+        <div style="margin-bottom:16px;">
+          <h2 class="sec-h2"><i class="fa-solid fa-medal"></i> {{ section.titre_affiche }}</h2>
+          {% for el in section.elements.all %}
+          <div style="margin-bottom:6px;">
+            <div style="font-weight:700;font-size:0.86em;">{{ el.titre }}</div>
+            {% if el.sous_titre %}<div style="font-size:0.8em;color:var(--main-muted);">{{ el.sous_titre }}</div>{% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,397 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CV Avenir — {{ cv.prenom|default:'Lucas' }} {{ cv.nom|default:'Bernard' }}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+  .cv-tpl--etudiant-avenir {
+    --accent: var(--cv-color, var(--primary, #0284c7));
+    --accent-light: color-mix(in srgb, var(--accent) 12%, transparent);
+    --accent-soft: color-mix(in srgb, var(--accent) 6%, #fff);
+    --main-text: #0f172a;
+    --main-muted: #64748b;
+    --border-color: #e2e8f0;
+    --cv-font: '{{ cv.police|default:"Plus Jakarta Sans" }}', sans-serif;
+  }
+
+  .cv-tpl--etudiant-avenir * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  .cv-tpl--etudiant-avenir.page {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto;
+    background: #ffffff;
+    padding: 16mm 18mm 16mm 18mm;
+    position: relative;
+    font-family: var(--cv-font);
+    color: var(--main-text);
+  }
+
+  /* HEADER BICOLORE MODERNE */
+  .cv-tpl--etudiant-avenir .header-top {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid var(--accent);
+    margin-bottom: 18px;
+  }
+
+  .cv-tpl--etudiant-avenir .photo-circle {
+    width: 86px;
+    height: 86px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid var(--accent);
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.2);
+    flex-shrink: 0;
+  }
+
+  .cv-tpl--etudiant-avenir .monogram-circle {
+    width: 86px;
+    height: 86px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #ffffff;
+    font-size: 1.8em;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .cv-tpl--etudiant-avenir .header-info {
+    flex: 1;
+  }
+
+  .cv-tpl--etudiant-avenir .name-title {
+    font-size: 2.2em;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #0f172a;
+    line-height: 1.1;
+    margin-bottom: 4px;
+  }
+
+  .cv-tpl--etudiant-avenir .role-badge {
+    display: inline-block;
+    font-size: 0.9em;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  .cv-tpl--etudiant-avenir .contact-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    font-size: 0.82em;
+    color: var(--main-muted);
+  }
+
+  .cv-tpl--etudiant-avenir .c-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .cv-tpl--etudiant-avenir .c-item i {
+    color: var(--accent);
+  }
+
+  /* 2 COLONNES */
+  .cv-tpl--etudiant-avenir .body-grid {
+    display: grid;
+    grid-template-columns: 1fr 66mm;
+    gap: 22px;
+  }
+
+  .cv-tpl--etudiant-avenir .sec-box {
+    margin-bottom: 18px;
+  }
+
+  .cv-tpl--etudiant-avenir .sec-title {
+    font-size: 1.05em;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    padding-bottom: 4px;
+    border-bottom: 1.5px solid var(--border-color);
+  }
+
+  .cv-tpl--etudiant-avenir .sec-title i {
+    color: var(--accent);
+  }
+
+  .cv-tpl--etudiant-avenir .profil-callout {
+    background: var(--accent-soft);
+    border-left: 3px solid var(--accent);
+    padding: 10px 14px;
+    border-radius: 0 8px 8px 0;
+    font-size: 0.88em;
+    line-height: 1.6;
+    color: #334155;
+  }
+
+  .cv-tpl--etudiant-avenir .timeline-card {
+    position: relative;
+    padding-left: 14px;
+    border-left: 2px solid var(--border-color);
+    margin-bottom: 12px;
+  }
+
+  .cv-tpl--etudiant-avenir .timeline-card::before {
+    content: '';
+    position: absolute;
+    left: -6px;
+    top: 4px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .cv-tpl--etudiant-avenir .t-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 2px;
+  }
+
+  .cv-tpl--etudiant-avenir .t-title {
+    font-size: 0.95em;
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  .cv-tpl--etudiant-avenir .t-date {
+    font-size: 0.78em;
+    font-weight: 700;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  .cv-tpl--etudiant-avenir .t-sub {
+    font-size: 0.85em;
+    font-weight: 600;
+    color: var(--main-muted);
+    margin-bottom: 4px;
+  }
+
+  .cv-tpl--etudiant-avenir .t-desc {
+    font-size: 0.83em;
+    line-height: 1.55;
+    color: #475569;
+  }
+
+  /* Compétences tags */
+  .cv-tpl--etudiant-avenir .skill-tag-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .cv-tpl--etudiant-avenir .s-tag {
+    font-size: 0.8em;
+    font-weight: 600;
+    background: var(--accent-light);
+    color: var(--accent);
+    padding: 4px 10px;
+    border-radius: 6px;
+  }
+
+  @media print {
+    body { background: #ffffff !important; }
+    .cv-tpl--etudiant-avenir.page { margin: 0; box-shadow: none; width: 100%; min-height: 100%; }
+    @page { size: A4; margin: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cv-tpl--etudiant-avenir page">
+
+  <!-- HEADER -->
+  <header class="header-top">
+    {% if cv.photo %}
+      <img src="{{ cv.photo.url }}" alt="Photo" class="photo-circle user-photo">
+    {% else %}
+      <div class="monogram-circle">
+        {{ cv.prenom|default:'L'|slice:':1' }}{{ cv.nom|default:'B'|slice:':1' }}
+      </div>
+    {% endif %}
+
+    <div class="header-info">
+      <h1 class="name-title">
+        <span data-cv="prenom">{{ cv.prenom|default:'Lucas' }}</span>
+        <span data-cv="nom">{{ cv.nom|default:'Bernard' }}</span>
+      </h1>
+      <div class="role-badge" data-cv="poste">{{ cv.poste_recherche|default:'Étudiant Ingénieur en Génie Logiciel' }}</div>
+
+      <div class="contact-pills">
+        <div class="c-item" data-cv-container="email" {% if not cv.email %}style="display:none;"{% endif %}>
+          <i class="fa-solid fa-envelope"></i>
+          <span data-cv="email">{{ cv.email|default:'' }}</span>
+        </div>
+        <div class="c-item" data-cv-container="telephone" {% if not cv.telephone %}style="display:none;"{% endif %}>
+          <i class="fa-solid fa-phone"></i>
+          <span data-cv="telephone">{{ cv.telephone|default:'' }}</span>
+        </div>
+        <div class="c-item" data-cv-container="ville" {% if not cv.ville %}style="display:none;"{% endif %}>
+          <i class="fa-solid fa-location-dot"></i>
+          <span data-cv="ville">{{ cv.ville|default:'' }}{% if cv.pays %}, {{ cv.pays }}{% endif %}</span>
+        </div>
+        <div class="c-item" data-cv-container="linkedin" {% if not cv.linkedin %}style="display:none;"{% endif %}>
+          <i class="fa-brands fa-linkedin"></i>
+          <span data-cv="linkedin">{{ cv.linkedin|default:'' }}</span>
+        </div>
+        <div class="c-item" data-cv-container="site_web" {% if not cv.site_web %}style="display:none;"{% endif %}>
+          <i class="fa-solid fa-globe"></i>
+          <span data-cv="site_web">{{ cv.site_web|default:'' }}</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- BODY GRID -->
+  <div class="body-grid">
+    <!-- COLONNE PRINCIPALE -->
+    <div class="main-side">
+      <!-- Profil -->
+      <div class="sec-box" data-cv-container="description" {% if not cv.description %}style="display:none;"{% endif %}>
+        <h2 class="sec-title"><i class="fa-solid fa-user"></i> Profil</h2>
+        <div class="profil-callout" data-cv="description">{{ cv.description|linebreaksbr }}</div>
+      </div>
+
+      <!-- Formation -->
+      {% for section in sections %}
+        {% if section.type_section == 'formation' and section.elements.all %}
+        <div class="sec-box">
+          <h2 class="sec-title"><i class="fa-solid fa-graduation-cap"></i> {{ section.titre_affiche|default:'Formation' }}</h2>
+          {% for el in section.elements.all %}
+          <div class="timeline-card">
+            <div class="t-head">
+              <span class="t-title">{{ el.titre }}</span>
+              {% if el.periode_affiche %}<span class="t-date">{{ el.periode_affiche }}</span>{% endif %}
+            </div>
+            <div class="t-sub">{{ el.sous_titre }}{% if el.lieu %} · {{ el.lieu }}{% endif %}</div>
+            {% if el.description %}<div class="t-desc">{{ el.description|linebreaksbr }}</div>{% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      {% endfor %}
+
+      <!-- Expériences -->
+      {% for section in sections %}
+        {% if section.type_section == 'experience' and section.elements.all %}
+        <div class="sec-box">
+          <h2 class="sec-title"><i class="fa-solid fa-briefcase"></i> {{ section.titre_affiche|default:'Expérience Professionnelle' }}</h2>
+          {% for el in section.elements.all %}
+          <div class="timeline-card">
+            <div class="t-head">
+              <span class="t-title">{{ el.titre }}</span>
+              {% if el.periode_affiche %}<span class="t-date">{{ el.periode_affiche }}</span>{% endif %}
+            </div>
+            <div class="t-sub">{{ el.sous_titre }}{% if el.lieu %} · {{ el.lieu }}{% endif %}</div>
+            {% if el.description %}<div class="t-desc">{{ el.description|linebreaksbr }}</div>{% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      {% endfor %}
+
+      <!-- Projets -->
+      {% for section in sections %}
+        {% if section.type_section == 'projet' and section.elements.all %}
+        <div class="sec-box">
+          <h2 class="sec-title"><i class="fa-solid fa-folder-open"></i> {{ section.titre_affiche|default:'Projets' }}</h2>
+          {% for el in section.elements.all %}
+          <div class="timeline-card">
+            <div class="t-head">
+              <span class="t-title">{{ el.titre }}</span>
+              {% if el.periode_affiche %}<span class="t-date">{{ el.periode_affiche }}</span>{% endif %}
+            </div>
+            {% if el.sous_titre %}<div class="t-sub">{{ el.sous_titre }}</div>{% endif %}
+            {% if el.description %}<div class="t-desc">{{ el.description|linebreaksbr }}</div>{% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    <!-- COLONNE SECONDAIRE -->
+    <div class="sub-side">
+      <!-- Compétences -->
+      {% if competences %}
+      <div class="sec-box">
+        <h2 class="sec-title"><i class="fa-solid fa-microchip"></i> Compétences</h2>
+        <div class="skill-tag-wrap">
+          {% for comp in competences %}
+          <span class="s-tag">{{ comp.nom }}</span>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Langues -->
+      {% if langues %}
+      <div class="sec-box">
+        <h2 class="sec-title"><i class="fa-solid fa-language"></i> Langues</h2>
+        {% for lang in langues %}
+        <div style="display:flex;justify-content:space-between;font-size:0.84em;padding:4px 0;border-bottom:1px solid var(--border-color);">
+          <span style="font-weight:600;">{{ lang.nom }}</span>
+          <span style="color:var(--accent);font-weight:700;">{{ lang.get_niveau_display }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <!-- Centres d'intérêt -->
+      {% if hobbies %}
+      <div class="sec-box">
+        <h2 class="sec-title"><i class="fa-solid fa-heart"></i> Intérêts</h2>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;">
+          {% for h in hobbies %}
+          <span style="font-size:0.78em;background:#f8fafc;border:1px solid var(--border-color);padding:3px 8px;border-radius:12px;color:#475569;">{{ h.icone|default:'' }} {{ h.nom }}</span>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Autres sections -->
+      {% for section in sections %}
+        {% if section.type_section != 'experience' and section.type_section != 'formation' and section.type_section != 'projet' and section.elements.all %}
+        <div class="sec-box">
+          <h2 class="sec-title"><i class="fa-solid fa-star"></i> {{ section.titre_affiche }}</h2>
+          {% for el in section.elements.all %}
+          <div style="margin-bottom:8px;">
+            <div style="font-weight:700;font-size:0.86em;">{{ el.titre }}</div>
+            {% if el.sous_titre %}<div style="font-size:0.8em;color:var(--main-muted);">{{ el.sous_titre }}</div>{% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

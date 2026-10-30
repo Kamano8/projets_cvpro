@@ -1,0 +1,418 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CV Stage — {{ cv.prenom|default:'Inès' }} {{ cv.nom|default:'Moreau' }}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+  .cv-tpl--etudiant-stage {
+    --accent: var(--cv-color, var(--primary, #6366f1));
+    --accent-light: color-mix(in srgb, var(--accent) 12%, transparent);
+    --side-bg: color-mix(in srgb, var(--accent) 8%, #f8fafc);
+    --main-text: #1e293b;
+    --main-muted: #64748b;
+    --border-color: #e2e8f0;
+    --cv-font: '{{ cv.police|default:"Plus Jakarta Sans" }}', sans-serif;
+  }
+
+  .cv-tpl--etudiant-stage * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  .cv-tpl--etudiant-stage.page {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto;
+    background: #ffffff;
+    display: grid;
+    grid-template-columns: 70mm 1fr;
+    position: relative;
+    font-family: var(--cv-font);
+    color: var(--main-text);
+  }
+
+  /* SIDEBAR PASTEL GAUCHE */
+  .cv-tpl--etudiant-stage .stage-side {
+    background: var(--side-bg);
+    padding: 24mm 10mm 20mm 12mm;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    border-right: 1px solid var(--border-color);
+  }
+
+  .cv-tpl--etudiant-stage .photo-wrap {
+    text-align: center;
+    margin-bottom: 6px;
+  }
+
+  .cv-tpl--etudiant-stage .photo-wrap img,
+  .cv-tpl--etudiant-stage .photo-wrap .user-photo {
+    width: 96px;
+    height: 96px;
+    border-radius: 20px;
+    object-fit: cover;
+    border: 3px solid var(--accent);
+    box-shadow: 0 6px 16px rgba(99, 102, 241, 0.2);
+    margin: 0 auto;
+  }
+
+  .cv-tpl--etudiant-stage .photo-wrap .monogram-box {
+    width: 96px;
+    height: 96px;
+    border-radius: 20px;
+    background: var(--accent);
+    color: #ffffff;
+    font-size: 2em;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+  }
+
+  .cv-tpl--etudiant-stage .side-title {
+    font-family: 'Outfit', var(--cv-font);
+    font-size: 0.9em;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    padding-bottom: 4px;
+    border-bottom: 2px solid var(--accent-light);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .cv-tpl--etudiant-stage .c-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 0.82em;
+    color: var(--main-muted);
+    margin-bottom: 8px;
+    word-break: break-word;
+  }
+
+  .cv-tpl--etudiant-stage .c-row i {
+    color: var(--accent);
+    font-size: 0.95em;
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+
+  .cv-tpl--etudiant-stage .skill-item {
+    margin-bottom: 8px;
+  }
+
+  .cv-tpl--etudiant-stage .skill-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8em;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 3px;
+  }
+
+  .cv-tpl--etudiant-stage .skill-track {
+    height: 6px;
+    background: #e2e8f0;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .cv-tpl--etudiant-stage .skill-bar {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 6px;
+  }
+
+  /* CORPS DROIT */
+  .cv-tpl--etudiant-stage .stage-main {
+    padding: 22mm 16mm 18mm 16mm;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .cv-tpl--etudiant-stage .name-header {
+    border-bottom: 2px solid var(--border-color);
+    padding-bottom: 12px;
+  }
+
+  .cv-tpl--etudiant-stage .fullname {
+    font-family: 'Outfit', var(--cv-font);
+    font-size: 2.2em;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.1;
+    margin-bottom: 3px;
+  }
+
+  .cv-tpl--etudiant-stage .target-role {
+    font-size: 0.95em;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+  }
+
+  .cv-tpl--etudiant-stage .main-title {
+    font-family: 'Outfit', var(--cv-font);
+    font-size: 1.05em;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    padding-bottom: 4px;
+    border-bottom: 1.5px solid var(--border-color);
+  }
+
+  .cv-tpl--etudiant-stage .main-title i {
+    color: var(--accent);
+  }
+
+  .cv-tpl--etudiant-stage .profil-text {
+    font-size: 0.88em;
+    line-height: 1.65;
+    color: #334155;
+  }
+
+  .cv-tpl--etudiant-stage .card-block {
+    background: #f8fafc;
+    border: 1px solid var(--border-color);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    padding: 10px 14px;
+    margin-bottom: 10px;
+  }
+
+  .cv-tpl--etudiant-stage .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 2px;
+  }
+
+  .cv-tpl--etudiant-stage .card-title {
+    font-size: 0.95em;
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  .cv-tpl--etudiant-stage .card-date {
+    font-size: 0.78em;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-light);
+    padding: 2px 8px;
+    border-radius: 10px;
+    white-space: nowrap;
+  }
+
+  .cv-tpl--etudiant-stage .card-sub {
+    font-size: 0.85em;
+    font-weight: 600;
+    color: var(--main-muted);
+    margin-bottom: 4px;
+  }
+
+  .cv-tpl--etudiant-stage .card-desc {
+    font-size: 0.83em;
+    line-height: 1.55;
+    color: #475569;
+  }
+
+  @media print {
+    body { background: #ffffff !important; }
+    .cv-tpl--etudiant-stage.page { margin: 0; box-shadow: none; width: 100%; min-height: 100%; }
+    @page { size: A4; margin: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cv-tpl--etudiant-stage page">
+
+  <!-- SIDEBAR GAUCHE -->
+  <aside class="stage-side">
+    <div class="photo-wrap">
+      {% if cv.photo %}
+        <img src="{{ cv.photo.url }}" alt="Photo" class="user-photo">
+      {% else %}
+        <div class="monogram-box">
+          {{ cv.prenom|default:'I'|slice:':1' }}{{ cv.nom|default:'M'|slice:':1' }}
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Coordonnées -->
+    <div>
+      <div class="side-title"><i class="fa-solid fa-address-book"></i> Coordonnées</div>
+      <div class="c-row" data-cv-container="email" {% if not cv.email %}style="display:none;"{% endif %}>
+        <i class="fa-solid fa-envelope"></i>
+        <span data-cv="email">{{ cv.email|default:'' }}</span>
+      </div>
+      <div class="c-row" data-cv-container="telephone" {% if not cv.telephone %}style="display:none;"{% endif %}>
+        <i class="fa-solid fa-phone"></i>
+        <span data-cv="telephone">{{ cv.telephone|default:'' }}</span>
+      </div>
+      <div class="c-row" data-cv-container="ville" {% if not cv.ville %}style="display:none;"{% endif %}>
+        <i class="fa-solid fa-location-dot"></i>
+        <span data-cv="ville">{{ cv.ville|default:'' }}{% if cv.pays %}, {{ cv.pays }}{% endif %}</span>
+      </div>
+      <div class="c-row" data-cv-container="linkedin" {% if not cv.linkedin %}style="display:none;"{% endif %}>
+        <i class="fa-brands fa-linkedin"></i>
+        <span data-cv="linkedin">{{ cv.linkedin|default:'' }}</span>
+      </div>
+      <div class="c-row" data-cv-container="site_web" {% if not cv.site_web %}style="display:none;"{% endif %}>
+        <i class="fa-solid fa-globe"></i>
+        <span data-cv="site_web">{{ cv.site_web|default:'' }}</span>
+      </div>
+    </div>
+
+    <!-- Compétences -->
+    {% if competences %}
+    <div>
+      <div class="side-title"><i class="fa-solid fa-chart-simple"></i> Compétences</div>
+      {% for comp in competences %}
+      <div class="skill-item">
+        <div class="skill-top">
+          <span>{{ comp.nom }}</span>
+        </div>
+        <div class="skill-track">
+          <div class="skill-bar" style="width: {% if comp.niveau == '5' %}100{% elif comp.niveau == '4' %}80{% elif comp.niveau == '3' %}60{% elif comp.niveau == '2' %}40{% else %}25{% endif %}%;"></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Langues -->
+    {% if langues %}
+    <div>
+      <div class="side-title"><i class="fa-solid fa-earth-americas"></i> Langues</div>
+      {% for lang in langues %}
+      <div style="display:flex;justify-content:space-between;font-size:0.82em;padding:3px 0;">
+        <span>{{ lang.nom }}</span>
+        <span style="color:var(--accent);font-weight:600;">{{ lang.get_niveau_display }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Centres d'intérêt -->
+    {% if hobbies %}
+    <div>
+      <div class="side-title"><i class="fa-solid fa-icons"></i> Intérêts</div>
+      <div style="display:flex;flex-wrap:wrap;gap:4px;">
+        {% for h in hobbies %}
+        <span style="font-size:0.75em;background:#ffffff;border:1px solid var(--border-color);padding:2px 7px;border-radius:8px;">{{ h.icone|default:'' }} {{ h.nom }}</span>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </aside>
+
+  <!-- CORPS DROIT -->
+  <main class="stage-main">
+    <div class="name-header">
+      <h1 class="fullname">
+        <span data-cv="prenom">{{ cv.prenom|default:'Inès' }}</span>
+        <span data-cv="nom">{{ cv.nom|default:'Moreau' }}</span>
+      </h1>
+      <div class="target-role" data-cv="poste">{{ cv.poste_recherche|default:'Étudiante en Recherche de Stage de Fin d’Études' }}</div>
+    </div>
+
+    <!-- Profil -->
+    <div data-cv-container="description" {% if not cv.description %}style="display:none;"{% endif %}>
+      <h2 class="main-title"><i class="fa-solid fa-lightbulb"></i> Objectif de Stage</h2>
+      <p class="profil-text" data-cv="description">{{ cv.description|linebreaksbr }}</p>
+    </div>
+
+    <!-- Formation -->
+    {% for section in sections %}
+      {% if section.type_section == 'formation' and section.elements.all %}
+      <div>
+        <h2 class="main-title"><i class="fa-solid fa-graduation-cap"></i> {{ section.titre_affiche|default:'Parcours Académique' }}</h2>
+        {% for el in section.elements.all %}
+        <div class="card-block">
+          <div class="card-top">
+            <span class="card-title">{{ el.titre }}</span>
+            {% if el.periode_affiche %}<span class="card-date">{{ el.periode_affiche }}</span>{% endif %}
+          </div>
+          <div class="card-sub">{{ el.sous_titre }}{% if el.lieu %} · {{ el.lieu }}{% endif %}</div>
+          {% if el.description %}<div class="card-desc">{{ el.description|linebreaksbr }}</div>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    {% endfor %}
+
+    <!-- Expériences / Stages passés -->
+    {% for section in sections %}
+      {% if section.type_section == 'experience' and section.elements.all %}
+      <div>
+        <h2 class="main-title"><i class="fa-solid fa-briefcase"></i> {{ section.titre_affiche|default:'Expérience Professionnelle & Stages' }}</h2>
+        {% for el in section.elements.all %}
+        <div class="card-block">
+          <div class="card-top">
+            <span class="card-title">{{ el.titre }}</span>
+            {% if el.periode_affiche %}<span class="card-date">{{ el.periode_affiche }}</span>{% endif %}
+          </div>
+          <div class="card-sub">{{ el.sous_titre }}{% if el.lieu %} · {{ el.lieu }}{% endif %}</div>
+          {% if el.description %}<div class="card-desc">{{ el.description|linebreaksbr }}</div>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    {% endfor %}
+
+    <!-- Projets scolaires -->
+    {% for section in sections %}
+      {% if section.type_section == 'projet' and section.elements.all %}
+      <div>
+        <h2 class="main-title"><i class="fa-solid fa-diagram-project"></i> {{ section.titre_affiche|default:'Projets Scolaires Réalisés' }}</h2>
+        {% for el in section.elements.all %}
+        <div class="card-block">
+          <div class="card-top">
+            <span class="card-title">{{ el.titre }}</span>
+            {% if el.periode_affiche %}<span class="card-date">{{ el.periode_affiche }}</span>{% endif %}
+          </div>
+          {% if el.sous_titre %}<div class="card-sub">{{ el.sous_titre }}</div>{% endif %}
+          {% if el.description %}<div class="card-desc">{{ el.description|linebreaksbr }}</div>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    {% endfor %}
+
+    <!-- Autres sections -->
+    {% for section in sections %}
+      {% if section.type_section != 'experience' and section.type_section != 'formation' and section.type_section != 'projet' and section.elements.all %}
+      <div>
+        <h2 class="main-title"><i class="fa-solid fa-award"></i> {{ section.titre_affiche }}</h2>
+        {% for el in section.elements.all %}
+        <div class="card-block">
+          <div class="card-title">{{ el.titre }}</div>
+          {% if el.sous_titre %}<div class="card-sub">{{ el.sous_titre }}</div>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    {% endfor %}
+  </main>
+
+</div>
+
+</body>
+</html>

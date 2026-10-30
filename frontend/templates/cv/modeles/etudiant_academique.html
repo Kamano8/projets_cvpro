@@ -1,0 +1,375 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CV Académique — {{ cv.prenom|default:'Amadou' }} {{ cv.nom|default:'Diallo' }}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+  .cv-tpl--etudiant-academique {
+    --accent: var(--cv-color, var(--primary, #0f766e));
+    --accent-light: color-mix(in srgb, var(--accent) 12%, transparent);
+    --main-text: #1e293b;
+    --main-muted: #64748b;
+    --border-color: #cbd5e1;
+    --cv-font: '{{ cv.police|default:"Plus Jakarta Sans" }}', 'Inter', -apple-system, sans-serif;
+  }
+
+  .cv-tpl--etudiant-academique * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  .cv-tpl--etudiant-academique.page {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto;
+    background: #ffffff;
+    padding: 16mm 18mm 16mm 18mm;
+    position: relative;
+    font-family: var(--cv-font);
+    color: var(--main-text);
+  }
+
+  /* EN-TÊTE CENTRÉ PRESTIGE */
+  .cv-tpl--etudiant-academique .acad-header {
+    text-align: center;
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+    position: relative;
+  }
+
+  .cv-tpl--etudiant-academique .acad-photo-wrap {
+    margin-bottom: 10px;
+  }
+
+  .cv-tpl--etudiant-academique .acad-photo-wrap img,
+  .cv-tpl--etudiant-academique .acad-photo-wrap .user-photo {
+    width: 82px;
+    height: 82px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--accent);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    margin: 0 auto;
+  }
+
+  .cv-tpl--etudiant-academique .acad-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.3em;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: #0f172a;
+    line-height: 1.15;
+    margin-bottom: 4px;
+  }
+
+  .cv-tpl--etudiant-academique .acad-role {
+    font-size: 0.95em;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+
+  .cv-tpl--etudiant-academique .acad-contacts {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    font-size: 0.82em;
+    color: var(--main-muted);
+  }
+
+  .cv-tpl--etudiant-academique .acad-c-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .cv-tpl--etudiant-academique .acad-c-item i {
+    color: var(--accent);
+    font-size: 0.9em;
+  }
+
+  /* GRILLE CORPS : 2 COLONNES */
+  .cv-tpl--etudiant-academique .acad-grid {
+    display: grid;
+    grid-template-columns: 1fr 64mm;
+    gap: 22px;
+  }
+
+  .cv-tpl--etudiant-academique .acad-sec {
+    margin-bottom: 16px;
+  }
+
+  .cv-tpl--etudiant-academique .acad-sec-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05em;
+    font-weight: 700;
+    color: #0f172a;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 4px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .cv-tpl--etudiant-academique .acad-sec-title span::after {
+    content: '';
+    display: block;
+    width: 28px;
+    height: 2px;
+    background: var(--accent);
+    margin-top: 3px;
+  }
+
+  /* Profil */
+  .cv-tpl--etudiant-academique .profil-text {
+    font-size: 0.88em;
+    line-height: 1.65;
+    color: #334155;
+    text-align: justify;
+  }
+
+  /* Timeline Académique */
+  .cv-tpl--etudiant-academique .acad-item {
+    margin-bottom: 12px;
+  }
+
+  .cv-tpl--etudiant-academique .item-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .cv-tpl--etudiant-academique .item-title {
+    font-size: 0.95em;
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  .cv-tpl--etudiant-academique .item-date {
+    font-size: 0.78em;
+    font-weight: 600;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  .cv-tpl--etudiant-academique .item-inst {
+    font-size: 0.85em;
+    font-weight: 600;
+    color: var(--main-muted);
+    font-style: italic;
+    margin-bottom: 3px;
+  }
+
+  .cv-tpl--etudiant-academique .item-desc {
+    font-size: 0.84em;
+    line-height: 1.55;
+    color: #475569;
+  }
+
+  /* Compétences & Badges */
+  .cv-tpl--etudiant-academique .acad-skill-pill {
+    display: inline-block;
+    font-size: 0.8em;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 12px;
+    background: var(--accent-light);
+    color: var(--accent);
+    margin: 2px 3px 2px 0;
+  }
+
+  .cv-tpl--etudiant-academique .acad-lang-item {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.84em;
+    padding: 4px 0;
+    border-bottom: 1px dotted var(--border-color);
+  }
+
+  @media print {
+    body { background: #ffffff !important; }
+    .cv-tpl--etudiant-academique.page { margin: 0; box-shadow: none; width: 100%; min-height: 100%; }
+    @page { size: A4; margin: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cv-tpl--etudiant-academique page">
+
+  <!-- EN-TÊTE CENTRÉ -->
+  <header class="acad-header">
+    {% if cv.photo %}
+    <div class="acad-photo-wrap">
+      <img src="{{ cv.photo.url }}" alt="Photo" class="user-photo">
+    </div>
+    {% endif %}
+
+    <h1 class="acad-name">
+      <span data-cv="prenom">{{ cv.prenom|default:'Amadou' }}</span>
+      <span data-cv="nom">{{ cv.nom|default:'Diallo' }}</span>
+    </h1>
+    <div class="acad-role" data-cv="poste">{{ cv.poste_recherche|default:'Étudiant en Master Économie & Gestion' }}</div>
+
+    <div class="acad-contacts">
+      <div class="acad-c-item" data-cv-container="email" {% if not cv.email %}style="display:none;"{% endif %}>
+        <i class="fa-solid fa-envelope"></i>
+        <span data-cv="email">{{ cv.email|default:'' }}</span>
+      </div>
+      <div class="acad-c-item" data-cv-container="telephone" {% if not cv.telephone %}style="display:none;"{% endif %}>
+        <i class="fa-solid fa-phone"></i>
+        <span data-cv="telephone">{{ cv.telephone|default:'' }}</span>
+      </div>
+      <div class="acad-c-item" data-cv-container="ville" {% if not cv.ville %}style="display:none;"{% endif %}>
+        <i class="fa-solid fa-location-dot"></i>
+        <span data-cv="ville">{{ cv.ville|default:'' }}{% if cv.pays %}, {{ cv.pays }}{% endif %}</span>
+      </div>
+      <div class="acad-c-item" data-cv-container="linkedin" {% if not cv.linkedin %}style="display:none;"{% endif %}>
+        <i class="fa-brands fa-linkedin"></i>
+        <span data-cv="linkedin">{{ cv.linkedin|default:'' }}</span>
+      </div>
+      <div class="acad-c-item" data-cv-container="site_web" {% if not cv.site_web %}style="display:none;"{% endif %}>
+        <i class="fa-solid fa-globe"></i>
+        <span data-cv="site_web">{{ cv.site_web|default:'' }}</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- GRILLE CORPS -->
+  <div class="acad-grid">
+    <!-- COLONNE GAUCHE (Formations & Expériences) -->
+    <div class="col-main">
+
+      <!-- Profil -->
+      <div class="acad-sec" data-cv-container="description" {% if not cv.description %}style="display:none;"{% endif %}>
+        <h2 class="acad-sec-title"><span>Profil & Objectif</span></h2>
+        <div class="profil-text" data-cv="description">{{ cv.description|linebreaksbr }}</div>
+      </div>
+
+      <!-- Formation -->
+      {% for section in sections %}
+        {% if section.type_section == 'formation' and section.elements.all %}
+        <div class="acad-sec">
+          <h2 class="acad-sec-title"><span>{{ section.titre_affiche|default:'Formation Universitaire' }}</span></h2>
+          {% for el in section.elements.all %}
+          <div class="acad-item">
+            <div class="item-top">
+              <span class="item-title">{{ el.titre }}</span>
+              {% if el.periode_affiche %}<span class="item-date">{{ el.periode_affiche }}</span>{% endif %}
+            </div>
+            <div class="item-inst">{{ el.sous_titre }}{% if el.lieu %} · {{ el.lieu }}{% endif %}</div>
+            {% if el.description %}<div class="item-desc">{{ el.description|linebreaksbr }}</div>{% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      {% endfor %}
+
+      <!-- Expériences professionnelles & Stages -->
+      {% for section in sections %}
+        {% if section.type_section == 'experience' and section.elements.all %}
+        <div class="acad-sec">
+          <h2 class="acad-sec-title"><span>{{ section.titre_affiche|default:'Expérience Professionnelle' }}</span></h2>
+          {% for el in section.elements.all %}
+          <div class="acad-item">
+            <div class="item-top">
+              <span class="item-title">{{ el.titre }}</span>
+              {% if el.periode_affiche %}<span class="item-date">{{ el.periode_affiche }}</span>{% endif %}
+            </div>
+            <div class="item-inst">{{ el.sous_titre }}{% if el.lieu %} · {{ el.lieu }}{% endif %}</div>
+            {% if el.description %}<div class="item-desc">{{ el.description|linebreaksbr }}</div>{% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      {% endfor %}
+
+      <!-- Projets -->
+      {% for section in sections %}
+        {% if section.type_section == 'projet' and section.elements.all %}
+        <div class="acad-sec">
+          <h2 class="acad-sec-title"><span>{{ section.titre_affiche|default:'Projets d’Études' }}</span></h2>
+          {% for el in section.elements.all %}
+          <div class="acad-item">
+            <div class="item-top">
+              <span class="item-title">{{ el.titre }}</span>
+              {% if el.periode_affiche %}<span class="item-date">{{ el.periode_affiche }}</span>{% endif %}
+            </div>
+            {% if el.sous_titre %}<div class="item-inst">{{ el.sous_titre }}</div>{% endif %}
+            {% if el.description %}<div class="item-desc">{{ el.description|linebreaksbr }}</div>{% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    <!-- COLONNE DROITE (Compétences, Langues, Engagements) -->
+    <div class="col-side">
+      <!-- Compétences -->
+      {% if competences %}
+      <div class="acad-sec">
+        <h2 class="acad-sec-title"><span>Compétences</span></h2>
+        <div>
+          {% for comp in competences %}
+          <span class="acad-skill-pill">{{ comp.nom }}</span>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Langues -->
+      {% if langues %}
+      <div class="acad-sec">
+        <h2 class="acad-sec-title"><span>Langues</span></h2>
+        {% for lang in langues %}
+        <div class="acad-lang-item">
+          <span style="font-weight:600;">{{ lang.nom }}</span>
+          <span style="color:var(--accent);">{{ lang.get_niveau_display }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <!-- Centres d'intérêt -->
+      {% if hobbies %}
+      <div class="acad-sec">
+        <h2 class="acad-sec-title"><span>Centres d'intérêt</span></h2>
+        <div>
+          {% for h in hobbies %}
+          <span class="acad-skill-pill" style="background:#f1f5f9;color:#334155;">{{ h.icone|default:'' }} {{ h.nom }}</span>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Autres sections (Certifications, Bénévolat...) -->
+      {% for section in sections %}
+        {% if section.type_section != 'experience' and section.type_section != 'formation' and section.type_section != 'projet' and section.elements.all %}
+        <div class="acad-sec">
+          <h2 class="acad-sec-title"><span>{{ section.titre_affiche }}</span></h2>
+          {% for el in section.elements.all %}
+          <div class="acad-item">
+            <div class="item-title" style="font-size:0.88em;">{{ el.titre }}</div>
+            {% if el.sous_titre %}<div class="item-inst">{{ el.sous_titre }}</div>{% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>
