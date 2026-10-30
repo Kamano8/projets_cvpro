@@ -1,0 +1,408 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CV Nexus — {{ cv.prenom|default:'Chloé' }} {{ cv.nom|default:'Lemoine' }}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+  .cv-tpl--moderne-nexus {
+    --accent: var(--cv-color, var(--primary, #8b5cf6));
+    --accent-light: color-mix(in srgb, var(--accent) 14%, transparent);
+    --side-bg: var(--sidebar-bg, var(--dark-bg, #18181b));
+    --main-text: #09090b;
+    --main-muted: #71717a;
+    --border-color: #e4e4e7;
+    --cv-font: '{{ cv.police|default:"Plus Jakarta Sans" }}', sans-serif;
+  }
+
+  .cv-tpl--moderne-nexus * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  .cv-tpl--moderne-nexus.page {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto;
+    background: #ffffff;
+    display: grid;
+    grid-template-columns: 74mm 1fr;
+    position: relative;
+    font-family: var(--cv-font);
+    color: var(--main-text);
+  }
+
+  /* SIDEBAR GAUCHE SOMBRE */
+  .cv-tpl--moderne-nexus .nexus-side {
+    background: var(--side-bg);
+    color: #fafafa;
+    padding: 24mm 10mm 20mm 12mm;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .cv-tpl--moderne-nexus .photo-center {
+    text-align: center;
+    margin-bottom: 6px;
+  }
+
+  .cv-tpl--moderne-nexus .photo-center img,
+  .cv-tpl--moderne-nexus .photo-center .user-photo {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid var(--accent);
+    box-shadow: 0 4px 16px rgba(139, 92, 246, 0.3);
+    margin: 0 auto;
+  }
+
+  .cv-tpl--moderne-nexus .monogram {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 2em;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+  }
+
+  .cv-tpl--moderne-nexus .side-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.88em;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #c4b5fd;
+    border-bottom: 1px solid rgba(255,255,255,0.15);
+    padding-bottom: 4px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .cv-tpl--moderne-nexus .c-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.06);
+    padding: 6px 10px;
+    border-radius: 8px;
+    margin-bottom: 6px;
+    font-size: 0.8em;
+    color: #e4e4e7;
+    word-break: break-word;
+  }
+
+  .cv-tpl--moderne-nexus .c-pill i {
+    color: var(--accent);
+    font-size: 0.9em;
+  }
+
+  .cv-tpl--moderne-nexus .skill-block {
+    margin-bottom: 8px;
+  }
+
+  .cv-tpl--moderne-nexus .skill-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8em;
+    font-weight: 600;
+    color: #d4d4d8;
+    margin-bottom: 3px;
+  }
+
+  .cv-tpl--moderne-nexus .skill-track {
+    height: 5px;
+    background: rgba(255,255,255,0.12);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .cv-tpl--moderne-nexus .skill-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 4px;
+  }
+
+  /* CORPS PRINCIPAL */
+  .cv-tpl--moderne-nexus .nexus-main {
+    padding: 24mm 16mm 20mm 16mm;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .cv-tpl--moderne-nexus .name-block {
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 12px;
+  }
+
+  .cv-tpl--moderne-nexus .fullname {
+    font-family: 'Outfit', sans-serif;
+    font-size: 2.3em;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: #09090b;
+    margin-bottom: 4px;
+  }
+
+  .cv-tpl--moderne-nexus .role {
+    font-size: 0.95em;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+  }
+
+  .cv-tpl--moderne-nexus .main-sec-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.05em;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #09090b;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1.5px solid var(--border-color);
+    padding-bottom: 4px;
+    margin-bottom: 12px;
+  }
+
+  .cv-tpl--moderne-nexus .main-sec-title i {
+    color: var(--accent);
+  }
+
+  .cv-tpl--moderne-nexus .nexus-card {
+    background: #fafafa;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 10px;
+  }
+
+  .cv-tpl--moderne-nexus .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 2px;
+  }
+
+  .cv-tpl--moderne-nexus .card-title {
+    font-size: 0.95em;
+    font-weight: 700;
+    color: #09090b;
+  }
+
+  .cv-tpl--moderne-nexus .card-date {
+    font-size: 0.78em;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-light);
+    padding: 2px 7px;
+    border-radius: 10px;
+    white-space: nowrap;
+  }
+
+  .cv-tpl--moderne-nexus .card-sub {
+    font-size: 0.85em;
+    font-weight: 600;
+    color: var(--main-muted);
+    margin-bottom: 3px;
+  }
+
+  .cv-tpl--moderne-nexus .card-desc {
+    font-size: 0.83em;
+    line-height: 1.55;
+    color: #3f3f46;
+  }
+
+  @media print {
+    body { background: #ffffff !important; }
+    .cv-tpl--moderne-nexus.page { margin: 0; box-shadow: none; width: 100%; min-height: 100%; }
+    @page { size: A4; margin: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cv-tpl--moderne-nexus page">
+
+  <!-- SIDEBAR GAUCHE -->
+  <aside class="nexus-side">
+    <div class="photo-center">
+      {% if cv.photo %}
+        <img src="{{ cv.photo.url }}" alt="Photo" class="user-photo">
+      {% else %}
+        <div class="monogram">
+          {{ cv.prenom|default:'C'|slice:':1' }}{{ cv.nom|default:'L'|slice:':1' }}
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Contact en pastilles -->
+    <div>
+      <div class="side-title"><i class="fa-solid fa-address-book"></i> Contact</div>
+      <div class="c-pill" data-cv-container="email" {% if not cv.email %}style="display:none;"{% endif %}>
+        <i class="fa-solid fa-envelope"></i> <span data-cv="email">{{ cv.email|default:'' }}</span>
+      </div>
+      <div class="c-pill" data-cv-container="telephone" {% if not cv.telephone %}style="display:none;"{% endif %}>
+        <i class="fa-solid fa-phone"></i> <span data-cv="telephone">{{ cv.telephone|default:'' }}</span>
+      </div>
+      <div class="c-pill" data-cv-container="ville" {% if not cv.ville %}style="display:none;"{% endif %}>
+        <i class="fa-solid fa-location-dot"></i> <span data-cv="ville">{{ cv.ville|default:'' }}{% if cv.pays %}, {{ cv.pays }}{% endif %}</span>
+      </div>
+      <div class="c-pill" data-cv-container="linkedin" {% if not cv.linkedin %}style="display:none;"{% endif %}>
+        <i class="fa-brands fa-linkedin"></i> <span data-cv="linkedin">{{ cv.linkedin|default:'' }}</span>
+      </div>
+      <div class="c-pill" data-cv-container="site_web" {% if not cv.site_web %}style="display:none;"{% endif %}>
+        <i class="fa-solid fa-globe"></i> <span data-cv="site_web">{{ cv.site_web|default:'' }}</span>
+      </div>
+    </div>
+
+    <!-- Compétences -->
+    {% if competences %}
+    <div>
+      <div class="side-title"><i class="fa-solid fa-bolt"></i> Compétences</div>
+      {% for comp in competences %}
+      <div class="skill-block">
+        <div class="skill-head">
+          <span>{{ comp.nom }}</span>
+        </div>
+        <div class="skill-track">
+          <div class="skill-fill" style="width: {% if comp.niveau == '5' %}100{% elif comp.niveau == '4' %}80{% elif comp.niveau == '3' %}60{% elif comp.niveau == '2' %}40{% else %}25{% endif %}%;"></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Langues -->
+    {% if langues %}
+    <div>
+      <div class="side-title"><i class="fa-solid fa-language"></i> Langues</div>
+      {% for lang in langues %}
+      <div style="display:flex;justify-content:space-between;font-size:0.82em;padding:4px 0;color:#d4d4d8;">
+        <span>{{ lang.nom }}</span>
+        <span style="color:#c4b5fd;font-weight:600;">{{ lang.get_niveau_display }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Intérêts -->
+    {% if hobbies %}
+    <div>
+      <div class="side-title"><i class="fa-solid fa-heart"></i> Intérêts</div>
+      <div style="display:flex;flex-wrap:wrap;gap:4px;">
+        {% for h in hobbies %}
+        <span style="font-size:0.75em;background:rgba(255,255,255,0.08);padding:2px 7px;border-radius:10px;color:#d4d4d8;">{{ h.icone|default:'' }} {{ h.nom }}</span>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </aside>
+
+  <!-- CORPS PRINCIPAL -->
+  <main class="nexus-main">
+    <div class="name-block">
+      <h1 class="fullname">
+        <span data-cv="prenom">{{ cv.prenom|default:'Chloé' }}</span>
+        <span data-cv="nom">{{ cv.nom|default:'Lemoine' }}</span>
+      </h1>
+      <div class="role" data-cv="poste">{{ cv.poste_recherche|default:'Cheffe de Projet Digital & Innovation' }}</div>
+    </div>
+
+    <!-- Profil -->
+    <div data-cv-container="description" {% if not cv.description %}style="display:none;"{% endif %}>
+      <h2 class="main-sec-title"><i class="fa-solid fa-circle-user"></i> Profil</h2>
+      <p style="font-size:0.88em;line-height:1.65;color:#3f3f46;" data-cv="description">{{ cv.description|linebreaksbr }}</p>
+    </div>
+
+    <!-- Expériences -->
+    {% for section in sections %}
+      {% if section.type_section == 'experience' and section.elements.all %}
+      <div>
+        <h2 class="main-sec-title"><i class="fa-solid fa-briefcase"></i> {{ section.titre_affiche|default:'Expérience Professionnelle' }}</h2>
+        {% for el in section.elements.all %}
+        <div class="nexus-card">
+          <div class="card-top">
+            <span class="card-title">{{ el.titre }}</span>
+            {% if el.periode_affiche %}<span class="card-date">{{ el.periode_affiche }}</span>{% endif %}
+          </div>
+          <div class="card-sub">{{ el.sous_titre }}{% if el.lieu %} · {{ el.lieu }}{% endif %}</div>
+          {% if el.description %}<div class="card-desc">{{ el.description|linebreaksbr }}</div>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    {% endfor %}
+
+    <!-- Formations -->
+    {% for section in sections %}
+      {% if section.type_section == 'formation' and section.elements.all %}
+      <div>
+        <h2 class="main-sec-title"><i class="fa-solid fa-graduation-cap"></i> {{ section.titre_affiche|default:'Formation & Diplômes' }}</h2>
+        {% for el in section.elements.all %}
+        <div class="nexus-card">
+          <div class="card-top">
+            <span class="card-title">{{ el.titre }}</span>
+            {% if el.periode_affiche %}<span class="card-date">{{ el.periode_affiche }}</span>{% endif %}
+          </div>
+          <div class="card-sub">{{ el.sous_titre }}{% if el.lieu %} · {{ el.lieu }}{% endif %}</div>
+          {% if el.description %}<div class="card-desc">{{ el.description|linebreaksbr }}</div>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    {% endfor %}
+
+    <!-- Projets -->
+    {% for section in sections %}
+      {% if section.type_section == 'projet' and section.elements.all %}
+      <div>
+        <h2 class="main-sec-title"><i class="fa-solid fa-rocket"></i> {{ section.titre_affiche|default:'Projets Clés' }}</h2>
+        {% for el in section.elements.all %}
+        <div class="nexus-card">
+          <div class="card-top">
+            <span class="card-title">{{ el.titre }}</span>
+            {% if el.periode_affiche %}<span class="card-date">{{ el.periode_affiche }}</span>{% endif %}
+          </div>
+          {% if el.sous_titre %}<div class="card-sub">{{ el.sous_titre }}</div>{% endif %}
+          {% if el.description %}<div class="card-desc">{{ el.description|linebreaksbr }}</div>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    {% endfor %}
+
+    <!-- Autres sections -->
+    {% for section in sections %}
+      {% if section.type_section != 'experience' and section.type_section != 'formation' and section.type_section != 'projet' and section.elements.all %}
+      <div>
+        <h2 class="main-sec-title"><i class="fa-solid fa-award"></i> {{ section.titre_affiche }}</h2>
+        {% for el in section.elements.all %}
+        <div class="nexus-card">
+          <div class="card-title">{{ el.titre }}</div>
+          {% if el.sous_titre %}<div class="card-sub">{{ el.sous_titre }}</div>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    {% endfor %}
+  </main>
+
+</div>
+
+</body>
+</html>
