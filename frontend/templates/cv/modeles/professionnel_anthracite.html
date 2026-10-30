@@ -1,0 +1,336 @@
+{% load static %}
+<div class="cv-page mode-professionnel-anthracite" id="cv-preview">
+  <style>
+    .mode-professionnel-anthracite {
+      --primary: var(--cv-color, #2b303a);
+      --accent: var(--cv-accent, #48cae4);
+      --dark-text: #2c3e50;
+      --sidebar-bg: var(--cv-sidebar-bg, #2b303a);
+      --light-text: #6b7280;
+      font-family: var(--cv-font, 'Montserrat', sans-serif);
+      color: var(--dark-text);
+      line-height: var(--cv-line-height, 1.45);
+      font-size: var(--cv-font-size, 10pt);
+      background: #ffffff;
+      padding: 0;
+      box-sizing: border-box;
+      min-height: 297mm;
+      display: grid;
+      grid-template-columns: 215px 1fr;
+    }
+
+    .mode-professionnel-anthracite .anthra-sidebar {
+      background: var(--sidebar-bg);
+      color: #f3f4f6;
+      padding: 30px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .mode-professionnel-anthracite .photo-container {
+      text-align: center;
+    }
+    .mode-professionnel-anthracite .profile-photo {
+      width: 110px;
+      height: 110px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 3px solid var(--accent);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.3);
+    }
+    .mode-professionnel-anthracite .profile-monogram {
+      width: 110px;
+      height: 110px;
+      margin: 0 auto;
+      border-radius: 50%;
+      background: #374151;
+      color: var(--accent);
+      border: 3px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26pt;
+      font-weight: 700;
+    }
+
+    .mode-professionnel-anthracite .side-heading {
+      font-size: 9pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--accent);
+      border-bottom: 1px solid rgba(255,255,255,0.2);
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+    }
+
+    .mode-professionnel-anthracite .contact-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 8.5pt;
+      word-break: break-word;
+    }
+    .mode-professionnel-anthracite .contact-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .mode-professionnel-anthracite .contact-item svg {
+      width: 13px;
+      height: 13px;
+      fill: var(--accent);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .mode-professionnel-anthracite .skill-bar-item {
+      margin-bottom: 10px;
+    }
+    .mode-professionnel-anthracite .skill-label-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 8pt;
+      font-weight: 600;
+      margin-bottom: 3px;
+      color: #e5e7eb;
+    }
+    .mode-professionnel-anthracite .skill-track {
+      height: 4px;
+      background: #4b5563;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .mode-professionnel-anthracite .skill-value {
+      height: 100%;
+      background: var(--accent);
+    }
+
+    .mode-professionnel-anthracite .anthra-main {
+      padding: 30px 32px;
+    }
+
+    .mode-professionnel-anthracite .name-header {
+      border-bottom: 2px solid #e5e7eb;
+      padding-bottom: 16px;
+      margin-bottom: 22px;
+    }
+    .mode-professionnel-anthracite .main-name {
+      font-size: 24pt;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: 1px;
+      margin: 0 0 4px 0;
+      line-height: 1.1;
+    }
+    .mode-professionnel-anthracite .main-role {
+      font-size: 11pt;
+      font-weight: 600;
+      color: #4b5563;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+    }
+
+    .mode-professionnel-anthracite .main-section-title {
+      font-size: 11pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--primary);
+      border-bottom: 2px solid var(--primary);
+      padding-bottom: 4px;
+      margin: 0 0 14px 0;
+    }
+
+    .mode-professionnel-anthracite .main-block {
+      margin-bottom: 22px;
+    }
+
+    .mode-professionnel-anthracite .profile-text {
+      font-size: 9.5pt;
+      color: #4b5563;
+      text-align: justify;
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    .mode-professionnel-anthracite .timeline-row {
+      margin-bottom: 16px;
+    }
+    .mode-professionnel-anthracite .row-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 2px;
+    }
+    .mode-professionnel-anthracite .row-role {
+      font-size: 10.5pt;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .mode-professionnel-anthracite .row-dates {
+      font-size: 8.5pt;
+      font-weight: 700;
+      color: #4b5563;
+    }
+    .mode-professionnel-anthracite .row-company {
+      font-size: 9.5pt;
+      font-weight: 600;
+      color: var(--light-text);
+      margin-bottom: 4px;
+    }
+    .mode-professionnel-anthracite .row-desc {
+      font-size: 9pt;
+      color: #4b5563;
+      margin: 0;
+      line-height: 1.45;
+    }
+  </style>
+
+  <div class="anthra-sidebar">
+    <div class="photo-container">
+      {% if cv.photo %}
+        <img class="user-photo profile-photo" src="{{ cv.photo.url }}" alt="{{ cv.prenom }} {{ cv.nom }}">
+      {% else %}
+        <div class="profile-monogram">{{ cv.prenom|slice:":1" }}{{ cv.nom|slice:":1" }}</div>
+      {% endif %}
+    </div>
+
+    <div class="side-block" data-cv-section="contact">
+      <div class="side-heading">Coordonnées</div>
+      <div class="contact-list">
+        <div class="contact-item" data-cv-container="email">
+          <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+          <span data-cv="email">{{ cv.email|default:"guillaume.morin@executive.fr" }}</span>
+        </div>
+        <div class="contact-item" data-cv-container="telephone">
+          <svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+          <span data-cv="telephone">{{ cv.telephone|default:"+33 6 12 34 56 78" }}</span>
+        </div>
+        <div class="contact-item" data-cv-container="adresse">
+          <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+          <span data-cv="adresse">{{ cv.adresse|default:"Nantes, France" }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-block" data-cv-section="competences">
+      <div class="side-heading">Compétences</div>
+      <div data-cv-list="competences">
+        {% for comp in cv.competences.all %}
+        <div class="skill-bar-item">
+          <div class="skill-label-row">
+            <span>{{ comp.nom }}</span>
+            <span>{{ comp.niveau }}%</span>
+          </div>
+          <div class="skill-track"><div class="skill-value" style="width: {{ comp.niveau }}%;"></div></div>
+        </div>
+        {% empty %}
+        <div class="skill-bar-item"><div class="skill-label-row"><span>Pilotage Commercial B2B</span><span>95%</span></div><div class="skill-track"><div class="skill-value" style="width: 95%;"></div></div></div>
+        <div class="skill-bar-item"><div class="skill-label-row"><span>Négociation Grands Comptes</span><span>90%</span></div><div class="skill-track"><div class="skill-value" style="width: 90%;"></div></div></div>
+        <div class="skill-bar-item"><div class="skill-label-row"><span>Stratégie Go-to-Market</span><span>85%</span></div><div class="skill-track"><div class="skill-value" style="width: 85%;"></div></div></div>
+        <div class="skill-bar-item"><div class="skill-label-row"><span>Recrutement & Management</span><span>90%</span></div><div class="skill-track"><div class="skill-value" style="width: 90%;"></div></div></div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="side-block" data-cv-section="langues">
+      <div class="side-heading">Langues</div>
+      <div style="font-size: 8.5pt;" data-cv-list="langues">
+        {% for lang in cv.langues.all %}
+        <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
+          <span>{{ lang.nom }}</span>
+          <span style="color:var(--accent);">{{ lang.niveau }}</span>
+        </div>
+        {% empty %}
+        <div style="display:flex; justify-content:space-between; margin-bottom:5px;"><span>Français</span><span style="color:var(--accent);">Maternelle</span></div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:5px;"><span>Anglais</span><span style="color:var(--accent);">Courant (C1)</span></div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:5px;"><span>Espagnol</span><span style="color:var(--accent);">B1</span></div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="side-block" data-cv-section="loisirs">
+      <div class="side-heading">Loisirs</div>
+      <div style="font-size: 8pt; color: #9ca3af; line-height: 1.4;" data-cv-list="loisirs">
+        {% for c in cv.centres_interet.all %}
+        <div>• {{ c.nom }}</div>
+        {% empty %}
+        <div>• Navigation à voile côtière</div>
+        <div>• Membre d'un réseau de Business Angels</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="anthra-main">
+    <div class="name-header">
+      <h1 class="main-name"><span data-cv="prenom">{{ cv.prenom|default:"Guillaume" }}</span> <span data-cv="nom">{{ cv.nom|default:"Morin" }}</span></h1>
+      <div class="main-role" data-cv="titre">{{ cv.titre|default:"Directeur du Développement Commercial & Grands Comptes" }}</div>
+    </div>
+
+    <div class="main-block" data-cv-section="profil">
+      <div class="main-section-title">Profil Professionnel</div>
+      <p class="profile-text" data-cv="resume">{{ cv.resume|default:"Dirigeant commercial doté de 14 ans de succès dans le développement d'activités B2B complexes et l'accélération des ventes. Expert en fidélisation de grands comptes stratégiques, animation de forces de vente pluridisciplinaires et dépassement continu des objectifs budgétaires." }}</p>
+    </div>
+
+    <div class="main-block" data-cv-section="experiences">
+      <div class="main-section-title">Parcours & Résultats Professionnels</div>
+      <div data-cv-list="experiences">
+        {% for exp in cv.experiences.all %}
+        <div class="timeline-row">
+          <div class="row-head">
+            <span class="row-role">{{ exp.poste }}</span>
+            <span class="row-dates">{{ exp.date_debut|date:"Y" }} – {% if exp.actuel %}Présent{% else %}{{ exp.date_fin|date:"Y" }}{% endif %}</span>
+          </div>
+          <div class="row-company">{{ exp.entreprise }}{% if exp.lieu %} | {{ exp.lieu }}{% endif %}</div>
+          <p class="row-desc">{{ exp.description }}</p>
+        </div>
+        {% empty %}
+        <div class="timeline-row">
+          <div class="row-head">
+            <span class="row-role">Directeur Commercial France</span>
+            <span class="row-dates">2018 – Présent</span>
+          </div>
+          <div class="row-company">Apex Solutions B2B | Nantes</div>
+          <p class="row-desc">Supervision d'une équipe de 18 commerciaux. Croissance du chiffre d'affaires annuel de 22 M€ à 38 M€ en 4 ans. Signature de 6 contrats pluriannuels majeurs auprès d'entreprises du SBF 120.</p>
+        </div>
+        <div class="timeline-row">
+          <div class="row-head">
+            <span class="row-role">Responsable Grands Comptes Stratégiques</span>
+            <span class="row-dates">2012 – 2018</span>
+          </div>
+          <div class="row-company">Atlantic Business Services | Rennes</div>
+          <p class="row-desc">Gestion directe d'un portefeuille de 15 comptes clés (CA géré : 12 M€). Renouvellement des contrats à 100% et déploiement d'offres logicielles à haute valeur ajoutée.</p>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="main-block" data-cv-section="formations">
+      <div class="main-section-title">Formation & Diplômes</div>
+      <div data-cv-list="formations">
+        {% for form in cv.formations.all %}
+        <div class="timeline-row">
+          <div class="row-head">
+            <span class="row-role">{{ form.diplome }}</span>
+            <span class="row-dates">{{ form.date_debut|date:"Y" }} – {{ form.date_fin|date:"Y" }}</span>
+          </div>
+          <div class="row-company">{{ form.etablissement }}{% if form.lieu %} | {{ form.lieu }}{% endif %}</div>
+          <p class="row-desc">{{ form.description }}</p>
+        </div>
+        {% empty %}
+        <div class="timeline-row">
+          <div class="row-head">
+            <span class="row-role">Master 2 Management Commercial & Négociation</span>
+            <span class="row-dates">2008 – 2011</span>
+          </div>
+          <div class="row-company">Audencia Business School | Nantes</div>
+          <p class="row-desc">Spécialisation développement commercial grands comptes et stratégie de négociation complexe.</p>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>

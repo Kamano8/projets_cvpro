@@ -1,0 +1,342 @@
+{% load static %}
+<div class="cv-page mode-professionnel-consultant" id="cv-preview">
+  <style>
+    .mode-professionnel-consultant {
+      --primary: var(--cv-color, #0f4c81);
+      --accent: var(--cv-accent, #e5a93b);
+      --dark-text: #1f2937;
+      --light-text: #6b7280;
+      font-family: var(--cv-font, 'Inter', sans-serif);
+      color: var(--dark-text);
+      line-height: var(--cv-line-height, 1.45);
+      font-size: var(--cv-font-size, 10pt);
+      background: #ffffff;
+      padding: 34px 38px;
+      box-sizing: border-box;
+      min-height: 297mm;
+    }
+
+    .mode-professionnel-consultant .consultant-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 3px solid var(--primary);
+      padding-bottom: 20px;
+      margin-bottom: 24px;
+    }
+
+    .mode-professionnel-consultant .consultant-id {
+      flex: 1;
+    }
+    .mode-professionnel-consultant .consultant-name {
+      font-size: 24pt;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: -0.5px;
+      margin: 0 0 4px 0;
+      line-height: 1.1;
+    }
+    .mode-professionnel-consultant .consultant-title {
+      font-size: 12pt;
+      font-weight: 600;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+    }
+
+    .mode-professionnel-consultant .consultant-contact {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 20px;
+      font-size: 8.5pt;
+      color: var(--light-text);
+    }
+    .mode-professionnel-consultant .contact-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .mode-professionnel-consultant .contact-item svg {
+      width: 12px;
+      height: 12px;
+      fill: var(--primary);
+    }
+
+    .mode-professionnel-consultant .photo-wrap {
+      flex-shrink: 0;
+      margin-left: 20px;
+    }
+    .mode-professionnel-consultant .consultant-photo {
+      width: 95px;
+      height: 95px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 2px solid var(--primary);
+    }
+    .mode-professionnel-consultant .consultant-monogram {
+      width: 95px;
+      height: 95px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24pt;
+      font-weight: 700;
+    }
+
+    .mode-professionnel-consultant .consultant-grid {
+      display: grid;
+      grid-template-columns: 2.1fr 1fr;
+      gap: 28px;
+    }
+
+    .mode-professionnel-consultant .section-title {
+      font-size: 11pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--primary);
+      border-bottom: 1.5px solid #e5e7eb;
+      padding-bottom: 3px;
+      margin: 0 0 14px 0;
+      position: relative;
+    }
+    .mode-professionnel-consultant .section-title::after {
+      content: '';
+      position: absolute;
+      bottom: -1.5px;
+      left: 0;
+      width: 35px;
+      height: 1.5px;
+      background: var(--accent);
+    }
+
+    .mode-professionnel-consultant .consultant-section {
+      margin-bottom: 22px;
+    }
+
+    .mode-professionnel-consultant .profile-desc {
+      font-size: 9.5pt;
+      color: #4b5563;
+      text-align: justify;
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    .mode-professionnel-consultant .mission-item {
+      margin-bottom: 15px;
+    }
+    .mode-professionnel-consultant .mission-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 2px;
+    }
+    .mode-professionnel-consultant .mission-role {
+      font-size: 10.5pt;
+      font-weight: 700;
+      color: var(--dark-text);
+    }
+    .mode-professionnel-consultant .mission-dates {
+      font-size: 8.5pt;
+      font-weight: 600;
+      color: var(--primary);
+    }
+    .mode-professionnel-consultant .mission-company {
+      font-size: 9.5pt;
+      color: var(--light-text);
+      font-weight: 500;
+      margin-bottom: 3px;
+    }
+    .mode-professionnel-consultant .mission-desc {
+      font-size: 9pt;
+      color: #4b5563;
+      margin: 0;
+      line-height: 1.45;
+    }
+
+    .mode-professionnel-consultant .skill-bar-block {
+      margin-bottom: 10px;
+    }
+    .mode-professionnel-consultant .skill-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 8.5pt;
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+    .mode-professionnel-consultant .bar-track {
+      height: 4px;
+      background: #e5e7eb;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .mode-professionnel-consultant .bar-progress {
+      height: 100%;
+      background: var(--primary);
+    }
+  </style>
+
+  <div class="consultant-top">
+    <div class="consultant-id">
+      <h1 class="consultant-name"><span data-cv="prenom">{{ cv.prenom|default:"Patrick" }}</span> <span data-cv="nom">{{ cv.nom|default:"Gauthier" }}</span></h1>
+      <div class="consultant-title" data-cv="titre">{{ cv.titre|default:"Consultant Indépendant en Transformation Digitale" }}</div>
+      <div class="consultant-contact">
+        <span class="contact-item" data-cv-container="email">
+          <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+          <span data-cv="email">{{ cv.email|default:"p.gauthier@advisory-digital.com" }}</span>
+        </span>
+        <span class="contact-item" data-cv-container="telephone">
+          <svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+          <span data-cv="telephone">{{ cv.telephone|default:"+33 6 88 99 00 11" }}</span>
+        </span>
+        <span class="contact-item" data-cv-container="adresse">
+          <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+          <span data-cv="adresse">{{ cv.adresse|default:"Toulouse, France" }}</span>
+        </span>
+      </div>
+    </div>
+    <div class="photo-wrap">
+      {% if cv.photo %}
+        <img class="user-photo consultant-photo" src="{{ cv.photo.url }}" alt="{{ cv.prenom }} {{ cv.nom }}">
+      {% else %}
+        <div class="consultant-monogram">{{ cv.prenom|slice:":1" }}{{ cv.nom|slice:":1" }}</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="consultant-grid">
+    <div class="main-pane">
+      <div class="consultant-section" data-cv-section="profil">
+        <div class="section-title">Positionnement & Valeur Ajoutée</div>
+        <p class="profile-desc" data-cv="resume">{{ cv.resume|default:"Expert en architecture d'entreprise et gouvernance numérique avec 15 années d'accompagnement de grands comptes dans leur modernisation. Approche pragmatique alliant maîtrise des nouvelles technologies cloud/data et adhésion des équipes opérationnelles." }}</p>
+      </div>
+
+      <div class="consultant-section" data-cv-section="experiences">
+        <div class="section-title">Missions Récentes & Réalisations</div>
+        <div data-cv-list="experiences">
+          {% for exp in cv.experiences.all %}
+          <div class="mission-item">
+            <div class="mission-header">
+              <span class="mission-role">{{ exp.poste }}</span>
+              <span class="mission-dates">{{ exp.date_debut|date:"Y" }} – {% if exp.actuel %}Présent{% else %}{{ exp.date_fin|date:"Y" }}{% endif %}</span>
+            </div>
+            <div class="mission-company">{{ exp.entreprise }}{% if exp.lieu %} | {{ exp.lieu }}{% endif %}</div>
+            <p class="mission-desc">{{ exp.description }}</p>
+          </div>
+          {% empty %}
+          <div class="mission-item">
+            <div class="mission-header">
+              <span class="mission-role">Senior Consultant Transformation Cloud</span>
+              <span class="mission-dates">2020 – Présent</span>
+            </div>
+            <div class="mission-company">Gauthier Digital Consulting | Toulouse</div>
+            <p class="mission-desc">Accompagnement du secteur aérospatial dans la migration sécurisée vers le cloud souverain. Cadrage budgétaire, sélection des éditeurs et sécurisation de la conformité DORA/NIS2.</p>
+          </div>
+          <div class="mission-item">
+            <div class="mission-header">
+              <span class="mission-role">Architecte Solution & Directeur de Projet SI</span>
+              <span class="mission-dates">2014 – 2020</span>
+            </div>
+            <div class="mission-company">Capgemini Invent | Toulouse</div>
+            <p class="mission-desc">Gestion de programmes de refonte applicative pour des clients de l'énergie et des transports. Pilotage de squads agiles de 15 personnes.</p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="consultant-section" data-cv-section="formations">
+        <div class="section-title">Diplômes & Certifications</div>
+        <div data-cv-list="formations">
+          {% for form in cv.formations.all %}
+          <div class="mission-item">
+            <div class="mission-header">
+              <span class="mission-role">{{ form.diplome }}</span>
+              <span class="mission-dates">{{ form.date_debut|date:"Y" }} – {{ form.date_fin|date:"Y" }}</span>
+            </div>
+            <div class="mission-company">{{ form.etablissement }}{% if form.lieu %} | {{ form.lieu }}{% endif %}</div>
+            <p class="mission-desc">{{ form.description }}</p>
+          </div>
+          {% empty %}
+          <div class="mission-item">
+            <div class="mission-header">
+              <span class="mission-role">Master 2 Systèmes d'Information & Réseaux</span>
+              <span class="mission-dates">2006 – 2009</span>
+            </div>
+            <div class="mission-company">Université Paul Sabatier | Toulouse</div>
+            <p class="mission-desc">Certifié TOGAF 9.2, ITIL 4 et AWS Certified Solutions Architect Professional.</p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="side-pane">
+      <div class="consultant-section" data-cv-section="competences">
+        <div class="section-title">Compétences Clés</div>
+        <div data-cv-list="competences">
+          {% for comp in cv.competences.all %}
+          <div class="skill-bar-block">
+            <div class="skill-row">
+              <span>{{ comp.nom }}</span>
+              <span>{{ comp.niveau }}%</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-progress" style="width: {{ comp.niveau }}%;"></div>
+            </div>
+          </div>
+          {% empty %}
+          <div class="skill-bar-block">
+            <div class="skill-row"><span>Architecture Cloud & SI</span><span>95%</span></div>
+            <div class="bar-track"><div class="bar-progress" style="width: 95%;"></div></div>
+          </div>
+          <div class="skill-bar-block">
+            <div class="skill-row"><span>Gouvernance & Sécurité</span><span>90%</span></div>
+            <div class="bar-track"><div class="bar-progress" style="width: 90%;"></div></div>
+          </div>
+          <div class="skill-bar-block">
+            <div class="skill-row"><span>Audit & Schéma Directeur</span><span>90%</span></div>
+            <div class="bar-track"><div class="bar-progress" style="width: 90%;"></div></div>
+          </div>
+          <div class="skill-bar-block">
+            <div class="skill-row"><span>Méthodologies Agiles</span><span>85%</span></div>
+            <div class="bar-track"><div class="bar-progress" style="width: 85%;"></div></div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="consultant-section" data-cv-section="langues">
+        <div class="section-title">Langues</div>
+        <div style="font-size: 8.5pt;" data-cv-list="langues">
+          {% for lang in cv.langues.all %}
+          <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
+            <strong>{{ lang.nom }}</strong>
+            <span style="color:var(--primary);">{{ lang.niveau }}</span>
+          </div>
+          {% empty %}
+          <div style="display:flex; justify-content:space-between; margin-bottom:5px;"><strong>Français</strong><span style="color:var(--primary);">Natif</span></div>
+          <div style="display:flex; justify-content:space-between; margin-bottom:5px;"><strong>Anglais</strong><span style="color:var(--primary);">Professionnel (C1)</span></div>
+          <div style="display:flex; justify-content:space-between; margin-bottom:5px;"><strong>Espagnol</strong><span style="color:var(--primary);">Technique (B2)</span></div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="consultant-section" data-cv-section="loisirs">
+        <div class="section-title">Centres d'intérêt</div>
+        <div style="font-size: 8pt; color: #6b7280; line-height: 1.4;" data-cv-list="loisirs">
+          {% for c in cv.centres_interet.all %}
+          <div>• {{ c.nom }}</div>
+          {% empty %}
+          <div>• Astronomie & Astrophotographie</div>
+          <div>• Speaker régulier aux conférences tech</div>
+          <div>• Cyclisme sur route longue distance</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

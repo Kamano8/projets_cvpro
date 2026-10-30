@@ -1,0 +1,374 @@
+{% load static %}
+<div class="cv-page mode-professionnel-prestige" id="cv-preview">
+  <style>
+    .mode-professionnel-prestige {
+      --primary: var(--cv-color, #232b2b);
+      --accent: var(--cv-accent, #b8860b);
+      --dark-text: #2f3542;
+      --light-text: #747d8c;
+      font-family: var(--cv-font, 'Cormorant Garamond', serif);
+      color: var(--dark-text);
+      line-height: var(--cv-line-height, 1.5);
+      font-size: var(--cv-font-size, 10.5pt);
+      background: #ffffff;
+      padding: 36px 40px;
+      box-sizing: border-box;
+      min-height: 297mm;
+      border: 1px solid #e0e0e0;
+    }
+
+    .mode-professionnel-prestige .prestige-header {
+      text-align: center;
+      border-bottom: 1px solid var(--accent);
+      padding-bottom: 22px;
+      margin-bottom: 24px;
+      position: relative;
+    }
+
+    .mode-professionnel-prestige .prestige-photo-wrap {
+      margin: 0 auto 14px auto;
+      width: 100px;
+      height: 100px;
+    }
+    .mode-professionnel-prestige .prestige-photo {
+      width: 100px;
+      height: 100px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    }
+    .mode-professionnel-prestige .prestige-monogram {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: #fdfbf7;
+      color: var(--accent);
+      border: 2px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26pt;
+      font-weight: 700;
+    }
+
+    .mode-professionnel-prestige .prestige-name {
+      font-size: 26pt;
+      font-weight: 700;
+      letter-spacing: 2.5px;
+      color: var(--primary);
+      text-transform: uppercase;
+      margin: 0 0 6px 0;
+      line-height: 1.1;
+    }
+    .mode-professionnel-prestige .prestige-title {
+      font-size: 13pt;
+      font-style: italic;
+      color: var(--accent);
+      letter-spacing: 1px;
+      margin-bottom: 14px;
+    }
+
+    .mode-professionnel-prestige .prestige-contacts {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 16px 24px;
+      font-size: 9pt;
+      font-family: 'Inter', sans-serif;
+      color: var(--light-text);
+    }
+    .mode-professionnel-prestige .contact-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .mode-professionnel-prestige .contact-item svg {
+      width: 13px;
+      height: 13px;
+      fill: var(--accent);
+    }
+
+    .mode-professionnel-prestige .prestige-body {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 32px;
+    }
+
+    .mode-professionnel-prestige .section-title {
+      font-size: 11pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--primary);
+      border-bottom: 1px solid #dcdde1;
+      padding-bottom: 4px;
+      margin: 0 0 16px 0;
+      position: relative;
+    }
+    .mode-professionnel-prestige .section-title::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      width: 40px;
+      height: 2px;
+      background: var(--accent);
+    }
+
+    .mode-professionnel-prestige .prestige-block {
+      margin-bottom: 22px;
+    }
+
+    .mode-professionnel-prestige .profile-quote {
+      font-size: 10pt;
+      color: #57606f;
+      text-align: justify;
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    .mode-professionnel-prestige .item-box {
+      margin-bottom: 16px;
+    }
+    .mode-professionnel-prestige .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 2px;
+    }
+    .mode-professionnel-prestige .item-title {
+      font-size: 11pt;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .mode-professionnel-prestige .item-period {
+      font-size: 8.5pt;
+      font-weight: 600;
+      color: var(--accent);
+      font-family: 'Inter', sans-serif;
+    }
+    .mode-professionnel-prestige .item-sub {
+      font-size: 9.5pt;
+      font-style: italic;
+      color: var(--light-text);
+      margin-bottom: 4px;
+    }
+    .mode-professionnel-prestige .item-text {
+      font-size: 9pt;
+      color: #57606f;
+      margin: 0;
+      line-height: 1.5;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .mode-professionnel-prestige .skill-box {
+      margin-bottom: 10px;
+    }
+    .mode-professionnel-prestige .skill-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 8.5pt;
+      font-family: 'Inter', sans-serif;
+      margin-bottom: 3px;
+    }
+    .mode-professionnel-prestige .bar-container {
+      height: 4px;
+      background: #f1f2f6;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .mode-professionnel-prestige .bar-fill {
+      height: 100%;
+      background: var(--accent);
+    }
+
+    .mode-professionnel-prestige .lang-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 9pt;
+      font-family: 'Inter', sans-serif;
+      padding: 5px 0;
+      border-bottom: 1px dotted #e0e0e0;
+    }
+  </style>
+
+  <div class="prestige-header">
+    <div class="prestige-photo-wrap">
+      {% if cv.photo %}
+        <img class="user-photo prestige-photo" src="{{ cv.photo.url }}" alt="{{ cv.prenom }} {{ cv.nom }}">
+      {% else %}
+        <div class="prestige-monogram">{{ cv.prenom|slice:":1" }}{{ cv.nom|slice:":1" }}</div>
+      {% endif %}
+    </div>
+    <h1 class="prestige-name"><span data-cv="prenom">{{ cv.prenom|default:"Béatrice" }}</span> <span data-cv="nom">{{ cv.nom|default:"De La Tour" }}</span></h1>
+    <div class="prestige-title" data-cv="titre">{{ cv.titre|default:"Directrice de la Communication & Relations Publiques" }}</div>
+    <div class="prestige-contacts">
+      <span class="contact-item" data-cv-container="email">
+        <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+        <span data-cv="email">{{ cv.email|default:"beatrice.delatour@maison-prestige.fr" }}</span>
+      </span>
+      <span class="contact-item" data-cv-container="telephone">
+        <svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+        <span data-cv="telephone">{{ cv.telephone|default:"+33 1 40 50 60 70" }}</span>
+      </span>
+      <span class="contact-item" data-cv-container="adresse">
+        <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+        <span data-cv="adresse">{{ cv.adresse|default:"Paris 16e, France" }}</span>
+      </span>
+    </div>
+  </div>
+
+  <div class="prestige-body">
+    <div class="main-column">
+      <div class="prestige-block" data-cv-section="profil">
+        <div class="section-title">Profil & Philosophie</div>
+        <p class="profile-quote" data-cv="resume">{{ cv.resume|default:"Professionnelle chevronnée de la communication d'influence et de la valorisation de marque dans l'univers du luxe et des institutions de prestige. Expertise reconnue en communication de crise, mécénat culturel et relations presse internationales." }}</p>
+      </div>
+
+      <div class="prestige-block" data-cv-section="experiences">
+        <div class="section-title">Expériences de Prestige</div>
+        <div data-cv-list="experiences">
+          {% for exp in cv.experiences.all %}
+          <div class="item-box">
+            <div class="item-top">
+              <span class="item-title">{{ exp.poste }}</span>
+              <span class="item-period">{{ exp.date_debut|date:"Y" }} – {% if exp.actuel %}Présent{% else %}{{ exp.date_fin|date:"Y" }}{% endif %}</span>
+            </div>
+            <div class="item-sub">{{ exp.entreprise }}{% if exp.lieu %} | {{ exp.lieu }}{% endif %}</div>
+            <p class="item-text">{{ exp.description }}</p>
+          </div>
+          {% empty %}
+          <div class="item-box">
+            <div class="item-top">
+              <span class="item-title">Directrice de la Marque & Rayonnement</span>
+              <span class="item-period">2017 – Présent</span>
+            </div>
+            <div class="item-sub">Maison Haute Horlogerie | Paris & Genève</div>
+            <p class="item-text">Définition et orchestration de la stratégie d'image mondiale, gestion d'un portefeuille d'ambassadeurs d'envergure internationale et pilotage des événements de gala annuels.</p>
+          </div>
+          <div class="item-box">
+            <div class="item-top">
+              <span class="item-title">Responsable Relations Extérieures & Mécénat</span>
+              <span class="item-period">2011 – 2017</span>
+            </div>
+            <div class="item-sub">Fondation Patrimoine & Création | Paris</div>
+            <p class="item-text">Développement de partenariats majeurs avec les grands musées nationaux, pilotage de campagnes médias européennes et gestion de l'image institutionnelle.</p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="prestige-block" data-cv-section="formations">
+        <div class="section-title">Formation & Titres Académiques</div>
+        <div data-cv-list="formations">
+          {% for form in cv.formations.all %}
+          <div class="item-box">
+            <div class="item-top">
+              <span class="item-title">{{ form.diplome }}</span>
+              <span class="item-period">{{ form.date_debut|date:"Y" }} – {{ form.date_fin|date:"Y" }}</span>
+            </div>
+            <div class="item-sub">{{ form.etablissement }}{% if form.lieu %} | {{ form.lieu }}{% endif %}</div>
+            <p class="item-text">{{ form.description }}</p>
+          </div>
+          {% empty %}
+          <div class="item-box">
+            <div class="item-top">
+              <span class="item-title">Master 2 Communication des Entreprises & des Institutions</span>
+              <span class="item-period">2009 – 2011</span>
+            </div>
+            <div class="item-sub">CELSA Sorbonne Université | Paris</div>
+            <p class="item-text">Mention Très Bien. Spécialisation stratégie de réputation et gestion des affaires publiques.</p>
+          </div>
+          <div class="item-box">
+            <div class="item-top">
+              <span class="item-title">Licence en Lettres Modernes & Histoire de l'Art</span>
+              <span class="item-period">2006 – 2009</span>
+            </div>
+            <div class="item-sub">Université Paris-Sorbonne (Paris IV)</div>
+            <p class="item-text">Culture humaniste, rhétorique et analyse iconographique.</p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="side-column">
+      <div class="prestige-block" data-cv-section="competences">
+        <div class="section-title">Expertises Clés</div>
+        <div data-cv-list="competences">
+          {% for comp in cv.competences.all %}
+          <div class="skill-box">
+            <div class="skill-row">
+              <span>{{ comp.nom }}</span>
+              <span>{{ comp.niveau }}%</span>
+            </div>
+            <div class="bar-container">
+              <div class="bar-fill" style="width: {{ comp.niveau }}%;"></div>
+            </div>
+          </div>
+          {% empty %}
+          <div class="skill-box">
+            <div class="skill-row"><span>Relations Publiques & Médias</span><span>95%</span></div>
+            <div class="bar-container"><div class="bar-fill" style="width: 95%;"></div></div>
+          </div>
+          <div class="skill-box">
+            <div class="skill-row"><span>Communication de Crise</span><span>90%</span></div>
+            <div class="bar-container"><div class="bar-fill" style="width: 90%;"></div></div>
+          </div>
+          <div class="skill-box">
+            <div class="skill-row"><span>Storytelling & Image de Marque</span><span>95%</span></div>
+            <div class="bar-container"><div class="bar-fill" style="width: 95%;"></div></div>
+          </div>
+          <div class="skill-box">
+            <div class="skill-row"><span>Organisation d'Événements VIP</span><span>90%</span></div>
+            <div class="bar-container"><div class="bar-fill" style="width: 90%;"></div></div>
+          </div>
+          <div class="skill-box">
+            <div class="skill-row"><span>Mécénat & Philanthropie</span><span>85%</span></div>
+            <div class="bar-container"><div class="bar-fill" style="width: 85%;"></div></div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="prestige-block" data-cv-section="langues">
+        <div class="section-title">Langues</div>
+        <div data-cv-list="langues">
+          {% for lang in cv.langues.all %}
+          <div class="lang-line">
+            <strong>{{ lang.nom }}</strong>
+            <span>{{ lang.niveau }}</span>
+          </div>
+          {% empty %}
+          <div class="lang-line">
+            <strong>Français</strong>
+            <span>Langue maternelle</span>
+          </div>
+          <div class="lang-line">
+            <strong>Anglais</strong>
+            <span>Bilingue (biculturel)</span>
+          </div>
+          <div class="lang-line">
+            <strong>Italien</strong>
+            <span>Maîtrise professionnelle</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="prestige-block" data-cv-section="loisirs">
+        <div class="section-title">Passions & Engagements</div>
+        <div style="font-size: 8.5pt; color: #57606f; line-height: 1.5; font-family: 'Inter', sans-serif;" data-cv-list="loisirs">
+          {% for c in cv.centres_interet.all %}
+          <div>• {{ c.nom }}</div>
+          {% empty %}
+          <div>• Amis du Musée du Louvre (membre bienfaiteur)</div>
+          <div>• Littérature classique française du XIXe siècle</div>
+          <div>• Pratique du piano à queue</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

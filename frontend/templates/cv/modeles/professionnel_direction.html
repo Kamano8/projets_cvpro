@@ -1,0 +1,375 @@
+{% load static %}
+<div class="cv-page mode-professionnel-direction" id="cv-preview">
+  <style>
+    .mode-professionnel-direction {
+      --primary: var(--cv-color, #1a365d);
+      --accent: var(--cv-accent, #c5a059);
+      --text-main: #2d3748;
+      --text-muted: #718096;
+      --bg-header: #0f172a;
+      font-family: var(--cv-font, 'Cinzel', 'Playfair Display', serif);
+      color: var(--text-main);
+      line-height: var(--cv-line-height, 1.45);
+      font-size: var(--cv-font-size, 10pt);
+      background: #ffffff;
+      padding: 0;
+      box-sizing: border-box;
+      min-height: 297mm;
+    }
+
+    .mode-professionnel-direction .dir-header {
+      background: var(--bg-header);
+      color: #ffffff;
+      padding: 26px 36px 22px 36px;
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      border-bottom: 4px solid var(--accent);
+    }
+
+    .mode-professionnel-direction .dir-photo-wrap {
+      flex-shrink: 0;
+    }
+    .mode-professionnel-direction .dir-photo {
+      width: 105px;
+      height: 105px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 3px solid var(--accent);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+    .mode-professionnel-direction .dir-monogram {
+      width: 105px;
+      height: 105px;
+      background: var(--primary);
+      border-radius: 50%;
+      border: 3px solid var(--accent);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26pt;
+      font-weight: 700;
+    }
+
+    .mode-professionnel-direction .dir-info {
+      flex: 1;
+    }
+    .mode-professionnel-direction .dir-name {
+      font-size: 24pt;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin: 0 0 4px 0;
+      line-height: 1.15;
+    }
+    .mode-professionnel-direction .dir-title {
+      font-size: 12pt;
+      font-weight: 600;
+      color: var(--accent);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      font-family: 'Inter', sans-serif;
+    }
+    .mode-professionnel-direction .dir-contacts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      font-size: 8.5pt;
+      font-family: 'Inter', sans-serif;
+      color: #cbd5e1;
+    }
+    .mode-professionnel-direction .contact-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .mode-professionnel-direction .contact-item svg {
+      width: 12px;
+      height: 12px;
+      fill: var(--accent);
+    }
+
+    .mode-professionnel-direction .dir-body {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 28px;
+      padding: 26px 36px 32px 36px;
+    }
+
+    .mode-professionnel-direction .section-title {
+      font-size: 11pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--primary);
+      border-bottom: 1.5px solid var(--accent);
+      padding-bottom: 4px;
+      margin: 0 0 14px 0;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .mode-professionnel-direction .dir-section {
+      margin-bottom: 22px;
+    }
+
+    .mode-professionnel-direction .profile-desc {
+      font-size: 9.5pt;
+      color: #4a5568;
+      text-align: justify;
+      line-height: 1.55;
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .mode-professionnel-direction .job-item {
+      margin-bottom: 15px;
+    }
+    .mode-professionnel-direction .job-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 2px;
+    }
+    .mode-professionnel-direction .job-role {
+      font-size: 10.5pt;
+      font-weight: 700;
+      color: var(--primary);
+      font-family: 'Inter', sans-serif;
+    }
+    .mode-professionnel-direction .job-dates {
+      font-size: 8.5pt;
+      font-weight: 700;
+      color: var(--accent);
+      font-family: 'Inter', sans-serif;
+    }
+    .mode-professionnel-direction .job-company {
+      font-size: 9.5pt;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      font-family: 'Inter', sans-serif;
+    }
+    .mode-professionnel-direction .job-desc {
+      font-size: 9pt;
+      color: #4a5568;
+      margin: 0;
+      line-height: 1.45;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .mode-professionnel-direction .skill-entry {
+      margin-bottom: 10px;
+    }
+    .mode-professionnel-direction .skill-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 8.5pt;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      margin-bottom: 3px;
+    }
+    .mode-professionnel-direction .meter-bg {
+      height: 4px;
+      background: #e2e8f0;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .mode-professionnel-direction .meter-fill {
+      height: 100%;
+      background: var(--primary);
+    }
+
+    .mode-professionnel-direction .lang-item {
+      display: flex;
+      justify-content: space-between;
+      font-size: 9pt;
+      font-family: 'Inter', sans-serif;
+      padding: 4px 0;
+      border-bottom: 1px dotted #e2e8f0;
+    }
+  </style>
+
+  <div class="dir-header">
+    <div class="dir-photo-wrap">
+      {% if cv.photo %}
+        <img class="user-photo dir-photo" src="{{ cv.photo.url }}" alt="{{ cv.prenom }} {{ cv.nom }}">
+      {% else %}
+        <div class="dir-monogram">{{ cv.prenom|slice:":1" }}{{ cv.nom|slice:":1" }}</div>
+      {% endif %}
+    </div>
+    <div class="dir-info">
+      <h1 class="dir-name"><span data-cv="prenom">{{ cv.prenom|default:"Marc" }}</span> <span data-cv="nom">{{ cv.nom|default:"D'Argenteuil" }}</span></h1>
+      <div class="dir-title" data-cv="titre">{{ cv.titre|default:"Directeur Général & Membre du Directoire" }}</div>
+      <div class="dir-contacts">
+        <span class="contact-item" data-cv-container="email">
+          <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+          <span data-cv="email">{{ cv.email|default:"m.dargenteuil@holding-invest.fr" }}</span>
+        </span>
+        <span class="contact-item" data-cv-container="telephone">
+          <svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+          <span data-cv="telephone">{{ cv.telephone|default:"+33 1 53 00 12 34" }}</span>
+        </span>
+        <span class="contact-item" data-cv-container="adresse">
+          <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+          <span data-cv="adresse">{{ cv.adresse|default:"Neuilly-sur-Seine, France" }}</span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="dir-body">
+    <div class="main-side">
+      <div class="dir-section" data-cv-section="profil">
+        <div class="section-title">Vision & Leadership</div>
+        <p class="profile-desc" data-cv="resume">{{ cv.resume|default:"Dirigeant général avec plus de 20 ans d'expérience dans la gouvernance de groupes internationaux et d'entreprises en forte accélération. Spécialiste des opérations de fusions-acquisitions, de restructuration stratégique et de création de valeur durable pour les actionnaires." }}</p>
+      </div>
+
+      <div class="dir-section" data-cv-section="experiences">
+        <div class="section-title">Mandats Sociaux & Responsabilités Exécutives</div>
+        <div data-cv-list="experiences">
+          {% for exp in cv.experiences.all %}
+          <div class="job-item">
+            <div class="job-header">
+              <span class="job-role">{{ exp.poste }}</span>
+              <span class="job-dates">{{ exp.date_debut|date:"Y" }} – {% if exp.actuel %}Présent{% else %}{{ exp.date_fin|date:"Y" }}{% endif %}</span>
+            </div>
+            <div class="job-company">{{ exp.entreprise }}{% if exp.lieu %} | {{ exp.lieu }}{% endif %}</div>
+            <p class="job-desc">{{ exp.description }}</p>
+          </div>
+          {% empty %}
+          <div class="job-item">
+            <div class="job-header">
+              <span class="job-role">Directeur Général Délégué</span>
+              <span class="job-dates">2018 – Présent</span>
+            </div>
+            <div class="job-company">Financière Saint-Honoré | Paris</div>
+            <p class="job-desc">Pilotage global du pôle investissement (chiffre d'affaires consolidé de 120 M€). Conduite de 4 opérations de croissance externe et augmentation de l'EBITDA de 24% sur 5 exercices.</p>
+          </div>
+          <div class="job-item">
+            <div class="job-header">
+              <span class="job-role">Directeur du Développement International</span>
+              <span class="job-dates">2012 – 2018</span>
+            </div>
+            <div class="job-company">Alliance Médias Groupe | Genève & Paris</div>
+            <p class="job-desc">Expansion sur 8 pays européens, création de joint-ventures stratégiques et négociation de partenariats institutionnels de premier plan.</p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="dir-section" data-cv-section="formations">
+        <div class="section-title">Haute Formation Académique</div>
+        <div data-cv-list="formations">
+          {% for form in cv.formations.all %}
+          <div class="job-item">
+            <div class="job-header">
+              <span class="job-role">{{ form.diplome }}</span>
+              <span class="job-dates">{{ form.date_debut|date:"Y" }} – {{ form.date_fin|date:"Y" }}</span>
+            </div>
+            <div class="job-company">{{ form.etablissement }}{% if form.lieu %} | {{ form.lieu }}{% endif %}</div>
+            <p class="job-desc">{{ form.description }}</p>
+          </div>
+          {% empty %}
+          <div class="job-item">
+            <div class="job-header">
+              <span class="job-role">Diplôme Grande École - Majeure Finance</span>
+              <span class="job-dates">2001 – 2004</span>
+            </div>
+            <div class="job-company">HEC Paris</div>
+            <p class="job-desc">Majeure Ingénierie Financière & Stratégie d'Entreprise. Diplômé avec félicitations du jury.</p>
+          </div>
+          <div class="job-item">
+            <div class="job-header">
+              <span class="job-role">Institut d'Études Politiques (Sciences Po)</span>
+              <span class="job-dates">1998 – 2001</span>
+            </div>
+            <div class="job-company">Sciences Po Paris</div>
+            <p class="job-desc">Section Économique & Financière.</p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="aux-side">
+      <div class="dir-section" data-cv-section="competences">
+        <div class="section-title">Gouvernance & Compétences</div>
+        <div data-cv-list="competences">
+          {% for comp in cv.competences.all %}
+          <div class="skill-entry">
+            <div class="skill-meta">
+              <span>{{ comp.nom }}</span>
+              <span>{{ comp.niveau }}%</span>
+            </div>
+            <div class="meter-bg">
+              <div class="meter-fill" style="width: {{ comp.niveau }}%;"></div>
+            </div>
+          </div>
+          {% empty %}
+          <div class="skill-entry">
+            <div class="skill-meta"><span>Gouvernance & Conseils d'Administration</span><span>95%</span></div>
+            <div class="meter-bg"><div class="meter-fill" style="width: 95%;"></div></div>
+          </div>
+          <div class="skill-entry">
+            <div class="skill-meta"><span>Fusions & Acquisitions (M&A)</span><span>90%</span></div>
+            <div class="meter-bg"><div class="meter-fill" style="width: 90%;"></div></div>
+          </div>
+          <div class="skill-entry">
+            <div class="skill-meta"><span>Relations Investisseurs & Banques</span><span>95%</span></div>
+            <div class="meter-bg"><div class="meter-fill" style="width: 95%;"></div></div>
+          </div>
+          <div class="skill-entry">
+            <div class="skill-meta"><span>Transformation Opérationnelle</span><span>85%</span></div>
+            <div class="meter-bg"><div class="meter-fill" style="width: 85%;"></div></div>
+          </div>
+          <div class="skill-entry">
+            <div class="skill-meta"><span>Négociation Grands Comptes</span><span>90%</span></div>
+            <div class="meter-bg"><div class="meter-fill" style="width: 90%;"></div></div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="dir-section" data-cv-section="langues">
+        <div class="section-title">Langues Internationales</div>
+        <div data-cv-list="langues">
+          {% for lang in cv.langues.all %}
+          <div class="lang-item">
+            <strong>{{ lang.nom }}</strong>
+            <span>{{ lang.niveau }}</span>
+          </div>
+          {% empty %}
+          <div class="lang-item">
+            <strong>Français</strong>
+            <span>Langue maternelle</span>
+          </div>
+          <div class="lang-item">
+            <strong>Anglais</strong>
+            <span>Bilingue d'affaires</span>
+          </div>
+          <div class="lang-item">
+            <strong>Italien</strong>
+            <span>Courant professionnel</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="dir-section" data-cv-section="loisirs">
+        <div class="section-title">Mandats Extra-professionnels</div>
+        <div style="font-size: 8.5pt; color: #4a5568; line-height: 1.5; font-family: 'Inter', sans-serif;" data-cv-list="loisirs">
+          {% for c in cv.centres_interet.all %}
+          <div>• {{ c.nom }}</div>
+          {% empty %}
+          <div>• Administrateur d'un fonds de dotation philanthropique</div>
+          <div>• Membre du MEDEF International</div>
+          <div>• Équitation classique & Polo</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,354 @@
+{% load static %}
+<div class="cv-page mode-professionnel-international" id="cv-preview">
+  <style>
+    .mode-professionnel-international {
+      --primary: var(--cv-color, #1e293b);
+      --accent: var(--cv-accent, #0284c7);
+      --dark-text: #334155;
+      --light-text: #64748b;
+      font-family: var(--cv-font, 'Inter', 'Segoe UI', sans-serif);
+      color: var(--dark-text);
+      line-height: var(--cv-line-height, 1.45);
+      font-size: var(--cv-font-size, 10pt);
+      background: #ffffff;
+      padding: 34px 38px;
+      box-sizing: border-box;
+      min-height: 297mm;
+    }
+
+    .mode-professionnel-international .inter-header {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 22px;
+      margin-bottom: 24px;
+    }
+
+    .mode-professionnel-international .photo-wrapper {
+      flex-shrink: 0;
+    }
+    .mode-professionnel-international .inter-photo {
+      width: 100px;
+      height: 100px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 3px solid var(--accent);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    }
+    .mode-professionnel-international .inter-monogram {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #ffffff;
+      border: 3px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26pt;
+      font-weight: 700;
+    }
+
+    .mode-professionnel-international .inter-identity {
+      flex: 1;
+    }
+    .mode-professionnel-international .inter-name {
+      font-size: 24pt;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: -0.5px;
+      margin: 0 0 4px 0;
+      line-height: 1.1;
+    }
+    .mode-professionnel-international .inter-title {
+      font-size: 11.5pt;
+      font-weight: 600;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+    }
+
+    .mode-professionnel-international .inter-contacts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 20px;
+      font-size: 8.5pt;
+      color: var(--light-text);
+    }
+    .mode-professionnel-international .contact-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .mode-professionnel-international .contact-item svg {
+      width: 12px;
+      height: 12px;
+      fill: var(--accent);
+    }
+
+    .mode-professionnel-international .inter-body {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 28px;
+    }
+
+    .mode-professionnel-international .section-title {
+      font-size: 11pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--primary);
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: 3px;
+      margin: 0 0 14px 0;
+    }
+
+    .mode-professionnel-international .inter-section {
+      margin-bottom: 22px;
+    }
+
+    .mode-professionnel-international .profile-text {
+      font-size: 9.5pt;
+      color: #475569;
+      text-align: justify;
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    .mode-professionnel-international .xp-card {
+      margin-bottom: 15px;
+    }
+    .mode-professionnel-international .xp-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 2px;
+    }
+    .mode-professionnel-international .xp-role {
+      font-size: 10.5pt;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .mode-professionnel-international .xp-dates {
+      font-size: 8.5pt;
+      font-weight: 600;
+      color: var(--accent);
+    }
+    .mode-professionnel-international .xp-company {
+      font-size: 9.5pt;
+      font-weight: 600;
+      color: var(--light-text);
+      margin-bottom: 3px;
+    }
+    .mode-professionnel-international .xp-desc {
+      font-size: 9pt;
+      color: #475569;
+      margin: 0;
+      line-height: 1.45;
+    }
+
+    .mode-professionnel-international .skill-group {
+      margin-bottom: 10px;
+    }
+    .mode-professionnel-international .skill-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 8.5pt;
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+    .mode-professionnel-international .bar-slot {
+      height: 4px;
+      background: #e2e8f0;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .mode-professionnel-international .bar-level {
+      height: 100%;
+      background: var(--accent);
+    }
+
+    .mode-professionnel-international .lang-item {
+      display: flex;
+      justify-content: space-between;
+      font-size: 9pt;
+      padding: 4px 0;
+      border-bottom: 1px dotted #e2e8f0;
+    }
+  </style>
+
+  <div class="inter-header">
+    <div class="photo-wrapper">
+      {% if cv.photo %}
+        <img class="user-photo inter-photo" src="{{ cv.photo.url }}" alt="{{ cv.prenom }} {{ cv.nom }}">
+      {% else %}
+        <div class="inter-monogram">{{ cv.prenom|slice:":1" }}{{ cv.nom|slice:":1" }}</div>
+      {% endif %}
+    </div>
+    <div class="inter-identity">
+      <h1 class="inter-name"><span data-cv="prenom">{{ cv.prenom|default:"Karim" }}</span> <span data-cv="nom">{{ cv.nom|default:"Benali" }}</span></h1>
+      <div class="inter-title" data-cv="titre">{{ cv.titre|default:"Directeur du Développement International & Partenariats" }}</div>
+      <div class="inter-contacts">
+        <span class="contact-item" data-cv-container="email">
+          <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+          <span data-cv="email">{{ cv.email|default:"k.benali@global-trade.com" }}</span>
+        </span>
+        <span class="contact-item" data-cv-container="telephone">
+          <svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+          <span data-cv="telephone">{{ cv.telephone|default:"+33 1 70 80 90 00" }}</span>
+        </span>
+        <span class="contact-item" data-cv-container="adresse">
+          <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+          <span data-cv="adresse">{{ cv.adresse|default:"Paris, France" }}</span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="inter-body">
+    <div class="col-left">
+      <div class="inter-section" data-cv-section="profil">
+        <div class="section-title">Profil International</div>
+        <p class="profile-text" data-cv="resume">{{ cv.resume|default:"Dirigeant d'affaires internationales trilingue, fort de 13 années d'expérience dans l'implantation commerciale, les accords bilatéraux et la négociation d'alliances stratégiques sur les marchés EMEA et Amérique du Nord. Capacité démontrée à fédérer des équipes multiculturelles distantes." }}</p>
+      </div>
+
+      <div class="inter-section" data-cv-section="experiences">
+        <div class="section-title">Expérience Professionnelle</div>
+        <div data-cv-list="experiences">
+          {% for exp in cv.experiences.all %}
+          <div class="xp-card">
+            <div class="xp-header">
+              <span class="xp-role">{{ exp.poste }}</span>
+              <span class="xp-dates">{{ exp.date_debut|date:"Y" }} – {% if exp.actuel %}Présent{% else %}{{ exp.date_fin|date:"Y" }}{% endif %}</span>
+            </div>
+            <div class="xp-company">{{ exp.entreprise }}{% if exp.lieu %} | {{ exp.lieu }}{% endif %}</div>
+            <p class="xp-desc">{{ exp.description }}</p>
+          </div>
+          {% empty %}
+          <div class="xp-card">
+            <div class="xp-header">
+              <span class="xp-role">VP International Business Development</span>
+              <span class="xp-dates">2018 – Présent</span>
+            </div>
+            <div class="xp-company">Global Solutions Group | Paris & Dubaï</div>
+            <p class="xp-desc">Responsable de l'expansion géographique sur 12 pays (Moyen-Orient et Afrique du Nord). Ouverture de 3 filiales locales et génération de 25 M€ de nouveaux revenus annuels.</p>
+          </div>
+          <div class="xp-card">
+            <div class="xp-header">
+              <span class="xp-role">Responsable Alliances & Grands Partenariats</span>
+              <span class="xp-dates">2013 – 2018</span>
+            </div>
+            <div class="xp-company">EuroTech Corporation | Londres & Paris</div>
+            <p class="xp-desc">Négociation de contrats de distribution exclusive et structuration de coentreprises avec les leaders locaux de la tech et des télécoms.</p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="inter-section" data-cv-section="formations">
+        <div class="section-title">Formation Académique</div>
+        <div data-cv-list="formations">
+          {% for form in cv.formations.all %}
+          <div class="xp-card">
+            <div class="xp-header">
+              <span class="xp-role">{{ form.diplome }}</span>
+              <span class="xp-dates">{{ form.date_debut|date:"Y" }} – {{ form.date_fin|date:"Y" }}</span>
+            </div>
+            <div class="xp-company">{{ form.etablissement }}{% if form.lieu %} | {{ form.lieu }}{% endif %}</div>
+            <p class="xp-desc">{{ form.description }}</p>
+          </div>
+          {% empty %}
+          <div class="xp-card">
+            <div class="xp-header">
+              <span class="xp-role">Master en Commerce International & Affaires Européennes</span>
+              <span class="xp-dates">2009 – 2012</span>
+            </div>
+            <div class="xp-company">Université Paris-Dauphine & London School of Economics</div>
+            <p class="xp-desc">Double diplôme d'excellence. Mention Très Bien.</p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-right">
+      <div class="inter-section" data-cv-section="competences">
+        <div class="section-title">Compétences Clés</div>
+        <div data-cv-list="competences">
+          {% for comp in cv.competences.all %}
+          <div class="skill-group">
+            <div class="skill-info">
+              <span>{{ comp.nom }}</span>
+              <span>{{ comp.niveau }}%</span>
+            </div>
+            <div class="bar-slot">
+              <div class="bar-level" style="width: {{ comp.niveau }}%;"></div>
+            </div>
+          </div>
+          {% empty %}
+          <div class="skill-group">
+            <div class="skill-info"><span>Négociation Multiculturelle</span><span>95%</span></div>
+            <div class="bar-slot"><div class="bar-level" style="width: 95%;"></div></div>
+          </div>
+          <div class="skill-group">
+            <div class="skill-info"><span>Stratégie d'Implantation</span><span>90%</span></div>
+            <div class="bar-slot"><div class="bar-level" style="width: 90%;"></div></div>
+          </div>
+          <div class="skill-group">
+            <div class="skill-info"><span>Alliances Stratégiques & JV</span><span>90%</span></div>
+            <div class="bar-slot"><div class="bar-level" style="width: 90%;"></div></div>
+          </div>
+          <div class="skill-group">
+            <div class="skill-info"><span>Management Transversal</span><span>90%</span></div>
+            <div class="bar-slot"><div class="bar-level" style="width: 90%;"></div></div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="inter-section" data-cv-section="langues">
+        <div class="section-title">Langues</div>
+        <div data-cv-list="langues">
+          {% for lang in cv.langues.all %}
+          <div class="lang-item">
+            <strong>{{ lang.nom }}</strong>
+            <span style="color:var(--accent);">{{ lang.niveau }}</span>
+          </div>
+          {% empty %}
+          <div class="lang-item">
+            <strong>Français</strong>
+            <span style="color:var(--accent);">Langue maternelle</span>
+          </div>
+          <div class="lang-item">
+            <strong>Anglais</strong>
+            <span style="color:var(--accent);">Bilingue parfait (C2)</span>
+          </div>
+          <div class="lang-item">
+            <strong>Arabe</strong>
+            <span style="color:var(--accent);">Bilingue d'affaires</span>
+          </div>
+          <div class="lang-item">
+            <strong>Espagnol</strong>
+            <span style="color:var(--accent);">Courant (B2)</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="inter-section" data-cv-section="loisirs">
+        <div class="section-title">Centres d'intérêt</div>
+        <div style="font-size: 8pt; color: #64748b; line-height: 1.4;" data-cv-list="loisirs">
+          {% for c in cv.centres_interet.all %}
+          <div>• {{ c.nom }}</div>
+          {% empty %}
+          <div>• Relations diplomatiques & Géopolitique</div>
+          <div>• Plongée sous-marine (PADI Rescue Diver)</div>
+          <div>• Randonnée d'altitude</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
