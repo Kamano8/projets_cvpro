@@ -1,28 +1,201 @@
 {% extends 'base.html' %}
+{% load static %}
 
-{% block titre %}{{ titre }}{% endblock %}
+{% block titre %}Galerie des modèles de CV{% endblock %}
+
+{% block extra_css %}
+<style>
+    .gallery-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem 1.5rem;
+    }
+    .gallery-header {
+        text-align: center;
+        margin-bottom: 2.5rem;
+    }
+    .gallery-header h1 {
+        font-size: 2.25rem;
+        font-weight: 800;
+        color: #1e293b;
+        margin-bottom: 0.5rem;
+    }
+    .gallery-header p {
+        color: #64748b;
+        font-size: 1.1rem;
+    }
+
+    .gallery-tabs {
+        display: flex;
+        justify-content: center;
+        gap: 0.75rem;
+        margin-bottom: 2.5rem;
+        flex-wrap: wrap;
+    }
+    .gallery-tab-btn {
+        padding: 0.6rem 1.4rem;
+        border-radius: 9999px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: #475569;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .gallery-tab-btn:hover {
+        background: #f1f5f9;
+        color: #0f172a;
+        border-color: #94a3b8;
+    }
+    .gallery-tab-btn.active {
+        background: #2563eb;
+        color: #ffffff;
+        border-color: #2563eb;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+
+    .templates-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 2rem;
+    }
+    .template-card {
+        background: #ffffff;
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+        transition: all 0.25s ease;
+        display: flex;
+        flex-direction: column;
+    }
+    .template-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 24px -4px rgba(0,0,0,0.12);
+        border-color: #cbd5e1;
+    }
+    .template-preview-wrap {
+        width: 100%;
+        aspect-ratio: 1 / 1.414;
+        background: #f8fafc;
+        overflow: hidden;
+        position: relative;
+        border-bottom: 1px solid #f1f5f9;
+    }
+    .template-preview-wrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.3s ease;
+    }
+    .template-card:hover .template-preview-wrap img {
+        transform: scale(1.02);
+    }
+    .template-info {
+        padding: 1.25rem;
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        justify-content: space-between;
+    }
+    .template-title {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 0.25rem;
+    }
+    .template-badge {
+        display: inline-block;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #2563eb;
+        background: #eff6ff;
+        padding: 0.2rem 0.6rem;
+        border-radius: 6px;
+        width: fit-content;
+        margin-bottom: 1rem;
+    }
+    .template-actions {
+        display: flex;
+        gap: 0.5rem;
+    }
+    .btn-use-template {
+        flex: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        padding: 0.6rem 1rem;
+        background: #2563eb;
+        color: #ffffff;
+        font-weight: 600;
+        font-size: 0.9rem;
+        border-radius: 8px;
+        text-decoration: none;
+        transition: background 0.15s ease;
+    }
+    .btn-use-template:hover {
+        background: #1d4ed8;
+    }
+</style>
+{% endblock %}
 
 {% block contenu %}
-<div class="page-header">
-    <h1>{{ titre }}</h1>
-    <p>Choisissez un template pour votre CV</p>
-</div>
+<div class="gallery-container">
+    <div class="gallery-header">
+        <h1>Modèles de CV Professionnels</h1>
+        <p>Sélectionnez un design adapté à votre profil et créez un CV percutant en quelques clics</p>
+    </div>
 
-{% if templates %}
-    <div class="card-grid">
-        {% for template in templates %}
-            <div class="card" style="text-align: center;">
-                <h3 style="color: #667eea; margin-bottom: 0.5rem;">{{ template.nom }}</h3>
-                <p style="color: #666; font-size: 0.9rem; margin-bottom: 1rem;">{{ template.get_categorie_display }}</p>
-                {% if template.est_premium %}
-                    <span class="btn btn-secondary" style="font-size: 0.8rem;">Premium</span>
-                {% endif %}
-            </div>
-        {% endfor %}
+    <!-- Onglets par catégorie -->
+    <div class="gallery-tabs">
+        <a href="{% url 'templates_cv:liste_templates' %}" class="gallery-tab-btn {% if categorie_active == 'all' %}active{% endif %}">
+            Tous les modèles
+        </a>
+        <a href="{% url 'templates_cv:liste_templates' %}?categorie=etudiants" class="gallery-tab-btn {% if categorie_active == 'etudiants' %}active{% endif %}">
+            Étudiants
+        </a>
+        <a href="{% url 'templates_cv:liste_templates' %}?categorie=modernes" class="gallery-tab-btn {% if categorie_active == 'modernes' %}active{% endif %}">
+            Modernes
+        </a>
+        <a href="{% url 'templates_cv:liste_templates' %}?categorie=professionnels" class="gallery-tab-btn {% if categorie_active == 'professionnels' %}active{% endif %}">
+            Professionnels
+        </a>
     </div>
-{% else %}
-    <div class="card" style="text-align: center;">
-        <p>Aucun template disponible pour le moment.</p>
-    </div>
-{% endif %}
+
+    {% if templates %}
+        <div class="templates-grid">
+            {% for template in templates %}
+                <div class="template-card" data-category="{{ template.categorie }}">
+                    <div class="template-preview-wrap">
+                        <img src="{% if template.image_preview %}{{ template.image_preview.url }}{% else %}/media/templates_previews/preview_{{ template.slug }}.png{% endif %}" alt="{{ template.nom }}" loading="lazy">
+                    </div>
+                    <div class="template-info">
+                        <div>
+                            <div class="template-title">{{ template.nom }}</div>
+                            <span class="template-badge">{{ template.get_categorie_display }}</span>
+                        </div>
+                        <div class="template-actions">
+                            <a href="{% url 'cv:creer_cv' %}?template={{ template.slug }}" class="btn-use-template">
+                                Utiliser ce modèle
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div style="text-align: center; padding: 4rem 1rem; color: #64748b;">
+            <p>Aucun modèle trouvé dans cette catégorie.</p>
+        </div>
+    {% endif %}
+</div>
 {% endblock %}

@@ -833,13 +833,7 @@
                 {% for template in templates|slice:":4" %}
                 <div class="template-card" onclick="window.location.href='{% url 'comptes:connexion' %}?next={% url 'cv:liste_cv' %}'">
                     <div class="template-preview">
-                        <div class="template-preview-scale">
-                            <iframe src="{% url 'cv:preview_template' template.slug %}"
-                                    loading="lazy"
-                                    scrolling="no"
-                                    sandbox="allow-same-origin"
-                                    title="Aperçu {{ template.nom }}"></iframe>
-                        </div>
+                        <img src="{% if template.image_preview %}{{ template.image_preview.url }}{% else %}/media/templates_previews/preview_{{ template.slug }}.png{% endif %}" alt="{{ template.nom }}" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; display: block;">
                     </div>
                     <div class="template-info">
                         <span class="template-name">{{ template.nom }}</span>

@@ -6,30 +6,69 @@ from django.conf import settings
 
 # Métadonnées pour chaque template réel dans templates/cv/modeles/
 TEMPLATES_META = {
-    'classique': {'nom': 'Classique', 'categorie': 'classique', 'couleur': '#2563eb', 'ordre': 1},
-    'moderne': {'nom': 'Moderne', 'categorie': 'moderne', 'couleur': '#1e40af', 'ordre': 2},
-    'minimaliste': {'nom': 'Minimaliste', 'categorie': 'minimaliste', 'couleur': '#374151', 'ordre': 3},
-    'moderne_pro': {'nom': 'Moderne Pro', 'categorie': 'professionnel', 'couleur': '#1a1a2e', 'ordre': 4},
-    'elegant': {'nom': 'Élégant', 'categorie': 'classique', 'couleur': '#7c3aed', 'ordre': 5},
-    'executive': {'nom': 'Executive', 'categorie': 'professionnel', 'couleur': '#1e3a5f', 'ordre': 6},
-    'creative': {'nom': 'Créatif', 'categorie': 'creatif', 'couleur': '#db2777', 'ordre': 7},
-    'artistic': {'nom': 'Artistique', 'categorie': 'creatif', 'couleur': '#9333ea', 'ordre': 8},
-    'tech': {'nom': 'Tech', 'categorie': 'technique', 'couleur': '#0891b2', 'ordre': 9},
-    'circulaire': {'nom': 'Circulaire', 'categorie': 'moderne', 'couleur': '#0d9488', 'ordre': 10},
-    'cv': {'nom': 'Standard', 'categorie': 'classique', 'couleur': '#2563eb', 'ordre': 11},
-    'nova': {'nom': 'Nova', 'categorie': 'moderne', 'couleur': '#6c3fe0', 'ordre': 12},
-    'prestige': {'nom': 'Prestige', 'categorie': 'professionnel', 'couleur': '#c0392b', 'ordre': 13},
-    'aqua': {'nom': 'Aqua', 'categorie': 'moderne', 'couleur': '#0d9488', 'ordre': 14},
-    'sunset': {'nom': 'Sunset', 'categorie': 'creatif', 'couleur': '#f97316', 'ordre': 15},
-    'blueprint': {'nom': 'Blueprint', 'categorie': 'classique', 'couleur': '#2563eb', 'ordre': 16},
-    'ingenieur': {'nom': 'Ingénieur Navy', 'categorie': 'professionnel', 'couleur': '#334e68', 'ordre': 17},
-    'controleur': {'nom': 'Teal Executive', 'categorie': 'professionnel', 'couleur': '#007A87', 'ordre': 18},
-    'wave': {'nom': 'Vague Moderne', 'categorie': 'creatif', 'couleur': '#00a896', 'ordre': 19},
-    'stripe_red': {'nom': 'Studio Red', 'categorie': 'creatif', 'couleur': '#c0392b', 'ordre': 20},
-    'midnight': {'nom': 'Midnight Dark', 'categorie': 'moderne', 'couleur': '#1e293b', 'ordre': 21},
-    'luxuria': {'nom': 'Luxuria Gold', 'categorie': 'professionnel', 'couleur': '#d4af37', 'ordre': 22},
-    'titanium': {'nom': 'Titanium Emerald', 'categorie': 'professionnel', 'couleur': '#0f766e', 'ordre': 23},
-    'horizon': {'nom': 'Horizon Indigo', 'categorie': 'moderne', 'couleur': '#4f46e5', 'ordre': 24},
+    # Catégorie Étudiants (12 modèles)
+    'etudiant_campus': {'nom': 'Étudiant Campus', 'categorie': 'etudiants', 'couleur': '#1a56db', 'ordre': 1},
+    'etudiant_academique': {'nom': 'Étudiant Académique', 'categorie': 'etudiants', 'couleur': '#0ea5e9', 'ordre': 2},
+    'etudiant_diplome': {'nom': 'Étudiant Diplôme', 'categorie': 'etudiants', 'couleur': '#059669', 'ordre': 3},
+    'etudiant_avenir': {'nom': 'Étudiant Avenir', 'categorie': 'etudiants', 'couleur': '#7c3aed', 'ordre': 4},
+    'etudiant_stage': {'nom': 'Étudiant Stage', 'categorie': 'etudiants', 'couleur': '#2563eb', 'ordre': 5},
+    'etudiant_master': {'nom': 'Étudiant Master', 'categorie': 'etudiants', 'couleur': '#0d9488', 'ordre': 6},
+    'etudiant_dynamique': {'nom': 'Étudiant Dynamique', 'categorie': 'etudiants', 'couleur': '#ea580c', 'ordre': 7},
+    'etudiant_ingenieur': {'nom': 'Étudiant Ingénieur', 'categorie': 'etudiants', 'couleur': '#1e3a8a', 'ordre': 8},
+    'etudiant_polytechnique': {'nom': 'Étudiant Polytechnique', 'categorie': 'etudiants', 'couleur': '#334155', 'ordre': 9},
+    'etudiant_ambition': {'nom': 'Étudiant Ambition', 'categorie': 'etudiants', 'couleur': '#0284c7', 'ordre': 10},
+    'etudiant_alternance': {'nom': 'Étudiant Alternance', 'categorie': 'etudiants', 'couleur': '#0f766e', 'ordre': 11},
+    'etudiant_projet': {'nom': 'Étudiant Projet', 'categorie': 'etudiants', 'couleur': '#4338ca', 'ordre': 12},
+
+    # Catégorie Modernes (10 modèles)
+    'moderne_aurora': {'nom': 'Moderne Aurora', 'categorie': 'modernes', 'couleur': '#6366f1', 'ordre': 13},
+    'moderne_nexus': {'nom': 'Moderne Nexus', 'categorie': 'modernes', 'couleur': '#0284c7', 'ordre': 14},
+    'moderne_indigo': {'nom': 'Moderne Indigo', 'categorie': 'modernes', 'couleur': '#4f46e5', 'ordre': 15},
+    'moderne_infographique': {'nom': 'Moderne Infographique', 'categorie': 'modernes', 'couleur': '#0d9488', 'ordre': 16},
+    'moderne_epure': {'nom': 'Moderne Épuré', 'categorie': 'modernes', 'couleur': '#2563eb', 'ordre': 17},
+    'moderne_editorial': {'nom': 'Moderne Éditorial', 'categorie': 'modernes', 'couleur': '#0f172a', 'ordre': 18},
+    'moderne_horizon': {'nom': 'Moderne Horizon', 'categorie': 'modernes', 'couleur': '#1e293b', 'ordre': 19},
+    'moderne_tech': {'nom': 'Moderne Tech', 'categorie': 'modernes', 'couleur': '#0284c7', 'ordre': 20},
+    'moderne_nordique': {'nom': 'Moderne Nordique', 'categorie': 'modernes', 'couleur': '#2d3748', 'ordre': 21},
+    'moderne_studio': {'nom': 'Moderne Studio', 'categorie': 'modernes', 'couleur': '#111827', 'ordre': 22},
+
+    # Catégorie Professionnels (10 modèles)
+    'professionnel_executive': {'nom': 'Professionnel Executive', 'categorie': 'professionnels', 'couleur': '#1e3a5f', 'ordre': 23},
+    'professionnel_manager': {'nom': 'Professionnel Manager', 'categorie': 'professionnels', 'couleur': '#1e3a5f', 'ordre': 24},
+    'professionnel_conseil': {'nom': 'Professionnel Conseil', 'categorie': 'professionnels', 'couleur': '#2b4c7e', 'ordre': 25},
+    'professionnel_direction': {'nom': 'Professionnel Direction', 'categorie': 'professionnels', 'couleur': '#1a365d', 'ordre': 26},
+    'professionnel_prestige': {'nom': 'Professionnel Prestige', 'categorie': 'professionnels', 'couleur': '#232b2b', 'ordre': 27},
+    'professionnel_operations': {'nom': 'Professionnel Opérations', 'categorie': 'professionnels', 'couleur': '#24495c', 'ordre': 28},
+    'professionnel_anthracite': {'nom': 'Professionnel Anthracite', 'categorie': 'professionnels', 'couleur': '#2b303a', 'ordre': 29},
+    'professionnel_juridique': {'nom': 'Professionnel Juridique', 'categorie': 'professionnels', 'couleur': '#1a252f', 'ordre': 30},
+    'professionnel_consultant': {'nom': 'Professionnel Consultant', 'categorie': 'professionnels', 'couleur': '#0f4c81', 'ordre': 31},
+    'professionnel_international': {'nom': 'Professionnel International', 'categorie': 'professionnels', 'couleur': '#1e293b', 'ordre': 32},
+
+    # Anciens modèles (temporaires avant suppression)
+    'classique': {'nom': 'Classique', 'categorie': 'professionnels', 'couleur': '#2563eb', 'ordre': 101},
+    'moderne': {'nom': 'Moderne', 'categorie': 'modernes', 'couleur': '#1e40af', 'ordre': 102},
+    'minimaliste': {'nom': 'Minimaliste', 'categorie': 'modernes', 'couleur': '#374151', 'ordre': 103},
+    'moderne_pro': {'nom': 'Moderne Pro', 'categorie': 'professionnels', 'couleur': '#1a1a2e', 'ordre': 104},
+    'elegant': {'nom': 'Élégant', 'categorie': 'professionnels', 'couleur': '#7c3aed', 'ordre': 105},
+    'executive': {'nom': 'Executive', 'categorie': 'professionnels', 'couleur': '#1e3a5f', 'ordre': 106},
+    'creative': {'nom': 'Créatif', 'categorie': 'modernes', 'couleur': '#db2777', 'ordre': 107},
+    'artistic': {'nom': 'Artistique', 'categorie': 'modernes', 'couleur': '#9333ea', 'ordre': 108},
+    'tech': {'nom': 'Tech', 'categorie': 'modernes', 'couleur': '#0891b2', 'ordre': 109},
+    'circulaire': {'nom': 'Circulaire', 'categorie': 'modernes', 'couleur': '#0d9488', 'ordre': 110},
+    'cv': {'nom': 'Standard', 'categorie': 'professionnels', 'couleur': '#2563eb', 'ordre': 111},
+    'nova': {'nom': 'Nova', 'categorie': 'modernes', 'couleur': '#6c3fe0', 'ordre': 112},
+    'prestige': {'nom': 'Prestige', 'categorie': 'professionnels', 'couleur': '#c0392b', 'ordre': 113},
+    'aqua': {'nom': 'Aqua', 'categorie': 'modernes', 'couleur': '#0d9488', 'ordre': 114},
+    'sunset': {'nom': 'Sunset', 'categorie': 'modernes', 'couleur': '#f97316', 'ordre': 115},
+    'blueprint': {'nom': 'Blueprint', 'categorie': 'professionnels', 'couleur': '#2563eb', 'ordre': 116},
+    'ingenieur': {'nom': 'Ingénieur Navy', 'categorie': 'professionnels', 'couleur': '#334e68', 'ordre': 117},
+    'controleur': {'nom': 'Teal Executive', 'categorie': 'professionnels', 'couleur': '#007A87', 'ordre': 118},
+    'wave': {'nom': 'Vague Moderne', 'categorie': 'modernes', 'couleur': '#00a896', 'ordre': 119},
+    'stripe_red': {'nom': 'Studio Red', 'categorie': 'modernes', 'couleur': '#c0392b', 'ordre': 120},
+    'midnight': {'nom': 'Midnight Dark', 'categorie': 'modernes', 'couleur': '#1e293b', 'ordre': 121},
+    'luxuria': {'nom': 'Luxuria Gold', 'categorie': 'professionnels', 'couleur': '#d4af37', 'ordre': 122},
+    'titanium': {'nom': 'Titanium Emerald', 'categorie': 'professionnels', 'couleur': '#0f766e', 'ordre': 123},
+    'horizon': {'nom': 'Horizon Indigo', 'categorie': 'modernes', 'couleur': '#4f46e5', 'ordre': 124},
 }
 
 
@@ -37,7 +76,10 @@ class Command(BaseCommand):
     help = 'Synchronise les templates CV du dossier modeles/ avec la base de données'
 
     def handle(self, *args, **kwargs):
-        templates_dir = os.path.join(settings.BASE_DIR, 'templates', 'cv', 'modeles')
+        templates_dir = os.path.join(settings.BASE_DIR.parent, 'frontend', 'templates', 'cv', 'modeles')
+        if not os.path.exists(templates_dir):
+            # Fallback path si BASE_DIR est différent
+            templates_dir = os.path.join(settings.BASE_DIR, 'templates', 'cv', 'modeles')
 
         if not os.path.exists(templates_dir):
             self.stdout.write(self.style.ERROR(f"Dossier non trouvé : {templates_dir}"))
@@ -58,7 +100,7 @@ class Command(BaseCommand):
             meta = TEMPLATES_META.get(slug, {})
             nom = meta.get('nom', slug.replace('-', ' ').replace('_', ' ').title())
             couleur = meta.get('couleur', '#2563eb')
-            categorie = meta.get('categorie', 'classique')
+            categorie = meta.get('categorie', 'modernes')
             ordre = meta.get('ordre', 99)
 
             template, created = TemplateCV.objects.update_or_create(

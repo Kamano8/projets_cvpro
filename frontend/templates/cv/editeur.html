@@ -1180,10 +1180,41 @@
         box-shadow: 0 0 0 2px var(--accent);
     }
 
+    .model-cat-tabs {
+        display: flex;
+        gap: 6px;
+        padding: 4px 12px 10px 12px;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 8px;
+        overflow-x: auto;
+    }
+    .mcat-pill {
+        padding: 4px 12px;
+        border-radius: 9999px;
+        border: 1px solid var(--border);
+        background: transparent;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--muted);
+        cursor: pointer;
+        transition: all .15s ease;
+        white-space: nowrap;
+    }
+    .mcat-pill:hover {
+        background: var(--bg-hover, #f3f4f6);
+        color: var(--ink);
+    }
+    .mcat-pill.active {
+        background: var(--accent);
+        color: #ffffff;
+        border-color: var(--accent);
+        box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+
     .model-thumb {
         width: 140px;
         height: 198px;
-        background: white;
+        background: #f8fafc;
         border: 2px solid var(--border);
         border-radius: 8px;
         overflow: hidden;
@@ -1191,32 +1222,15 @@
         position: relative;
     }
 
-    .model-thumb::after {
-        content: '';
-        position: absolute;
-        inset: 0;
-        z-index: 10;
-        cursor: pointer;
+    .model-preview-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.2s ease;
     }
-
-    .thumb-scale-wrap {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 794px;
-        height: 1123px;
-        transform: scale(0.1763);
-        transform-origin: top left;
-        overflow: hidden;
-        pointer-events: none;
-    }
-
-    .thumb-scale-wrap iframe {
-        width: 794px;
-        height: 1123px;
-        border: none;
-        background: white;
-        pointer-events: none;
+    .model-card:hover .model-preview-img {
+        transform: scale(1.03);
     }
 
     .model-name {
@@ -3070,16 +3084,20 @@
                 <h3><i class="fa-regular fa-file"></i> Choisir un modèle</h3>
                 <button class="tp-close" onclick="closeAllTbPanels()">✕</button>
             </div>
+            <div class="model-cat-tabs">
+                <button type="button" class="mcat-pill active" onclick="filterModelCat('all', this)">Tous</button>
+                <button type="button" class="mcat-pill" onclick="filterModelCat('etudiants', this)">Étudiants</button>
+                <button type="button" class="mcat-pill" onclick="filterModelCat('modernes', this)">Modernes</button>
+                <button type="button" class="mcat-pill" onclick="filterModelCat('professionnels', this)">Professionnels</button>
+            </div>
             <div class="models-carousel">
                 <button class="carousel-nav prev" onclick="scrollModels(-1)">‹</button>
                 <div class="models-grid" id="models-grid">
                     {% for template in templates %}
                     <div class="model-card {% if cv.template == template %}active{% endif %}"
-                        data-slug="{{ template.slug }}" onclick="changerTemplate('{{ template.slug }}', this)">
+                        data-slug="{{ template.slug }}" data-category="{{ template.categorie }}" onclick="changerTemplate('{{ template.slug }}', this)">
                         <div class="model-thumb">
-                            <div class="thumb-scale-wrap">
-                                <iframe src="{% url 'cv:preview_template' template.slug %}" loading="lazy" sandbox="allow-same-origin" scrolling="no"></iframe>
-                            </div>
+                            <img src="{% if template.image_preview %}{{ template.image_preview.url }}{% else %}/media/templates_previews/preview_{{ template.slug }}.png{% endif %}" alt="{{ template.nom }}" loading="lazy" class="model-preview-img">
                         </div>
                         <div class="model-name">{{ template.nom }}</div>
                     </div>
@@ -3875,6 +3893,10 @@
                     } else {
                         el.textContent = val || '';
                     }
+                    const container = el.closest('[data-cv-container]');
+                    if (container) {
+                        container.style.display = (val && val.trim() !== '') ? '' : 'none';
+                    }
                 });
             });
         }
@@ -3882,8 +3904,27 @@
         _saveTimer = setTimeout(() => majCV(champ, val), 400);
     }
     function majCV(champ, val) {
+        const cloudText = document.getElementById('cv-cloud-text');
+        const cloudStatus = document.getElementById('cv-cloud-status');
+        if (cloudText) cloudText.textContent = 'Enregistrement...';
+        if (cloudStatus) cloudStatus.style.opacity = '0.6';
+
         const fd = new FormData(); fd.append(champ, val);
-        fetch('{% url "cv:api_maj_cv" cv.pk %}', { method: 'POST', body: fd, headers: { 'X-CSRFToken': '{{ csrf_token }}' } }).then(() => showSave());
+        fetch('{% url "cv:api_maj_cv" cv.pk %}', {
+            method: 'POST',
+            body: fd,
+            headers: { 'X-CSRFToken': '{{ csrf_token }}' }
+        })
+        .then(res => {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            if (cloudText) cloudText.textContent = 'Enregistré';
+            if (cloudStatus) cloudStatus.style.opacity = '1';
+            showSave();
+        })
+        .catch(err => {
+            console.error('Erreur sauvegarde ' + champ + ':', err);
+            if (cloudText) cloudText.textContent = 'Erreur';
+        });
     }
     function uploadPhoto(input) {
         if (!input || !input.files || !input.files.length) return;
@@ -4270,15 +4311,71 @@
         fetch('{% url "cv:api_ajouter_hobbie" cv.pk %}', { method: 'POST', body: fd, headers: { 'X-CSRFToken': '{{ csrf_token }}' } })
             .then(r => r.json()).then(d => { if (d.success) { document.getElementById('modale-hobbie').style.display = 'none'; location.reload(); } });
     }
+    function isolerStylesTemplate(htmlRaw) {
+        try {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(htmlRaw, 'text/html');
+
+            doc.querySelectorAll('style').forEach(styleTag => {
+                let css = styleTag.textContent;
+                // 1. Remplacer les cibles globales (html, body, :root) par le conteneur du CV
+                css = css.replace(/(?:html\s*,\s*body|body|\:root)/g, '#apercu-cv');
+                // 2. Transformer * { ... } en #apercu-cv * { ... }
+                css = css.replace(/(^|\})\s*\*\s*\{/g, '$1 #apercu-cv * {');
+                // 3. Préfixer chaque sélecteur par #apercu-cv pour éviter les collisions avec la plateforme
+                css = css.replace(/([^\r\n,{}]+)(,(?=[^}]*\{)|\s*\{)/g, function(match, selector, sep) {
+                    let s = selector.trim();
+                    if (!s || s.startsWith('@') || s.startsWith('from') || s.startsWith('to') || s.includes('%') || s.startsWith(':root')) {
+                        return match;
+                    }
+                    if (s.startsWith('#apercu-cv')) {
+                        return match;
+                    }
+                    return '#apercu-cv ' + s + sep;
+                });
+                styleTag.textContent = css;
+            });
+
+            // Récupérer les styles scopés et le contenu du body
+            let headElements = '';
+            doc.head.querySelectorAll('style, link[rel="stylesheet"]').forEach(el => {
+                headElements += el.outerHTML;
+            });
+            const bodyContent = doc.body ? doc.body.innerHTML : doc.documentElement.innerHTML;
+            return headElements + bodyContent;
+        } catch(e) {
+            console.error('Erreur isolation styles CV:', e);
+            return htmlRaw;
+        }
+    function filterModelCat(cat, btn) {
+        document.querySelectorAll('.mcat-pill').forEach(b => b.classList.remove('active'));
+        if (btn) btn.classList.add('active');
+        document.querySelectorAll('#models-grid .model-card').forEach(card => {
+            const cardCat = card.getAttribute('data-category');
+            if (cat === 'all' || cardCat === cat) {
+                card.style.display = '';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    }
+
     function changerTemplate(slug, cardElement) {
         const apercu = document.getElementById('apercu-cv');
         const loading = document.getElementById('preview-loading');
         document.querySelectorAll('.model-card').forEach(c => c.classList.remove('active'));
-        cardElement.classList.add('active');
+        if (cardElement) cardElement.classList.add('active');
         loading.classList.add('show');
         fetch('?template=' + slug, { headers: { 'X-Requested-With': 'XMLHttpRequest', 'X-CSRFToken': '{{ csrf_token }}' } })
             .then(r => r.text())
-            .then(html => { apercu.innerHTML = html; if (typeof historySnapshot === 'function') historySnapshot(); showSave(); if (typeof closeAllTbPanels === 'function') closeAllTbPanels(); })
+            .then(html => {
+                // Application du bouclier d'isolation pour protéger la plateforme
+                const safeHtml = isolerStylesTemplate(html);
+                apercu.innerHTML = safeHtml;
+                if (typeof historySnapshot === 'function') historySnapshot();
+                showSave();
+                if (typeof closeAllTbPanels === 'function') closeAllTbPanels();
+            })
             .catch(() => alert('Erreur lors du changement de modèle'))
             .finally(() => loading.classList.remove('show'));
     }
