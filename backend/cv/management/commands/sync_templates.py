@@ -43,32 +43,6 @@ TEMPLATES_META = {
     'professionnel_juridique': {'nom': 'Professionnel Juridique', 'categorie': 'professionnels', 'couleur': '#1a252f', 'ordre': 30},
     'professionnel_consultant': {'nom': 'Professionnel Consultant', 'categorie': 'professionnels', 'couleur': '#0f4c81', 'ordre': 31},
     'professionnel_international': {'nom': 'Professionnel International', 'categorie': 'professionnels', 'couleur': '#1e293b', 'ordre': 32},
-
-    # Anciens modèles (temporaires avant suppression)
-    'classique': {'nom': 'Classique', 'categorie': 'professionnels', 'couleur': '#2563eb', 'ordre': 101},
-    'moderne': {'nom': 'Moderne', 'categorie': 'modernes', 'couleur': '#1e40af', 'ordre': 102},
-    'minimaliste': {'nom': 'Minimaliste', 'categorie': 'modernes', 'couleur': '#374151', 'ordre': 103},
-    'moderne_pro': {'nom': 'Moderne Pro', 'categorie': 'professionnels', 'couleur': '#1a1a2e', 'ordre': 104},
-    'elegant': {'nom': 'Élégant', 'categorie': 'professionnels', 'couleur': '#7c3aed', 'ordre': 105},
-    'executive': {'nom': 'Executive', 'categorie': 'professionnels', 'couleur': '#1e3a5f', 'ordre': 106},
-    'creative': {'nom': 'Créatif', 'categorie': 'modernes', 'couleur': '#db2777', 'ordre': 107},
-    'artistic': {'nom': 'Artistique', 'categorie': 'modernes', 'couleur': '#9333ea', 'ordre': 108},
-    'tech': {'nom': 'Tech', 'categorie': 'modernes', 'couleur': '#0891b2', 'ordre': 109},
-    'circulaire': {'nom': 'Circulaire', 'categorie': 'modernes', 'couleur': '#0d9488', 'ordre': 110},
-    'cv': {'nom': 'Standard', 'categorie': 'professionnels', 'couleur': '#2563eb', 'ordre': 111},
-    'nova': {'nom': 'Nova', 'categorie': 'modernes', 'couleur': '#6c3fe0', 'ordre': 112},
-    'prestige': {'nom': 'Prestige', 'categorie': 'professionnels', 'couleur': '#c0392b', 'ordre': 113},
-    'aqua': {'nom': 'Aqua', 'categorie': 'modernes', 'couleur': '#0d9488', 'ordre': 114},
-    'sunset': {'nom': 'Sunset', 'categorie': 'modernes', 'couleur': '#f97316', 'ordre': 115},
-    'blueprint': {'nom': 'Blueprint', 'categorie': 'professionnels', 'couleur': '#2563eb', 'ordre': 116},
-    'ingenieur': {'nom': 'Ingénieur Navy', 'categorie': 'professionnels', 'couleur': '#334e68', 'ordre': 117},
-    'controleur': {'nom': 'Teal Executive', 'categorie': 'professionnels', 'couleur': '#007A87', 'ordre': 118},
-    'wave': {'nom': 'Vague Moderne', 'categorie': 'modernes', 'couleur': '#00a896', 'ordre': 119},
-    'stripe_red': {'nom': 'Studio Red', 'categorie': 'modernes', 'couleur': '#c0392b', 'ordre': 120},
-    'midnight': {'nom': 'Midnight Dark', 'categorie': 'modernes', 'couleur': '#1e293b', 'ordre': 121},
-    'luxuria': {'nom': 'Luxuria Gold', 'categorie': 'professionnels', 'couleur': '#d4af37', 'ordre': 122},
-    'titanium': {'nom': 'Titanium Emerald', 'categorie': 'professionnels', 'couleur': '#0f766e', 'ordre': 123},
-    'horizon': {'nom': 'Horizon Indigo', 'categorie': 'modernes', 'couleur': '#4f46e5', 'ordre': 124},
 }
 
 

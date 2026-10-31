@@ -30,10 +30,7 @@ def creer_cv_pour_utilisateur(utilisateur, titre: str = 'CV sans titre') -> CV:
     Pré-remplit prénom, nom et email depuis le profil utilisateur.
     Retourne l'instance CV créée.
     """
-    try:
-        template = TemplateCV.objects.get(slug='classique')
-    except TemplateCV.DoesNotExist:
-        template = None
+    template = TemplateCV.objects.filter(slug='moderne_aurora', est_actif=True).first() or TemplateCV.objects.filter(est_actif=True).first()
 
     cv = CV.objects.create(
         utilisateur=utilisateur,

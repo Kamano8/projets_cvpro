@@ -28,14 +28,14 @@ class TemplateCV(models.Model):
     categorie = models.CharField(
         max_length=20,
         choices=CATEGORIE_CHOICES,
-        default='classique',
+        default='modernes',
         verbose_name="Catégorie"
     )
     est_actif = models.BooleanField(default=True, verbose_name="Actif")
     est_premium = models.BooleanField(default=False, verbose_name="Premium")
     fichier_template = models.CharField(
         max_length=200,
-        default='cv/modeles/classique.html',
+        default='cv/modeles/moderne_aurora.html',
         verbose_name="Chemin du fichier template"
     )
     

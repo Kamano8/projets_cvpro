@@ -105,7 +105,12 @@ def creer_cv(request):
     Crée un nouveau CV avec ses sections par défaut de façon atomique :
     si une section échoue, le CV n'est pas créé non plus.
     """
-    template = TemplateCV.objects.filter(slug='classique', est_actif=True).first()
+    template_slug = request.GET.get('template')
+    template = None
+    if template_slug:
+        template = TemplateCV.objects.filter(slug=template_slug, est_actif=True).first()
+    if template is None:
+        template = TemplateCV.objects.filter(slug='moderne_aurora', est_actif=True).first()
     if template is None:
         # Dernier recours : prend le premier template actif disponible
         template = TemplateCV.objects.filter(est_actif=True).first()
@@ -140,6 +145,20 @@ def creer_cv(request):
 def editeur_cv(request, pk):
     cv = get_object_or_404(CV, pk=pk, utilisateur=request.user)
 
+    # Auto-remplissage de l'email et identité depuis le compte si non encore renseignés
+    updates = []
+    if not cv.email and request.user.email:
+        cv.email = request.user.email
+        updates.append('email')
+    if not cv.prenom and request.user.first_name:
+        cv.prenom = request.user.first_name
+        updates.append('prenom')
+    if not cv.nom and request.user.last_name:
+        cv.nom = request.user.last_name
+        updates.append('nom')
+    if updates:
+        cv.save(update_fields=updates)
+
     # Si requete AJAX pour changer template -> retourne HTML du nouveau template
     if request.headers.get('X-Requested-With') == 'XMLHttpRequest' and request.GET.get('template'):
         template_slug = request.GET.get('template')
@@ -164,7 +183,7 @@ def editeur_cv(request, pk):
             'social_links': cv.social_links.all(),
         }
 
-        template_path = cv.template.fichier_template if cv.template else 'cv/modeles/classique.html'
+        template_path = cv.template.fichier_template if (cv.template and cv.template.fichier_template) else 'cv/modeles/moderne_aurora.html'
         return render(request, template_path, context)
 
     # Si requete GET normal avec ?template= -> redirection
@@ -691,7 +710,7 @@ def preview_cv(request, pk):
     """
     cv = get_object_or_404(CV, pk=pk, utilisateur=request.user)
     
-    template_path = cv.template.fichier_template if (cv.template and cv.template.fichier_template) else 'cv/modeles/classique.html'
+    template_path = cv.template.fichier_template if (cv.template and cv.template.fichier_template) else 'cv/modeles/moderne_aurora.html'
     sections = cv.sections.all().prefetch_related('elements')
     competences = cv.competences.all()
     langues = cv.langues.all()

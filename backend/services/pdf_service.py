@@ -77,7 +77,7 @@ def generer_pdf_cv(cv, utilisateur=None, request=None, enregistrer_export=True):
     template_path = (
         cv.template.fichier_template
         if (cv.template and cv.template.fichier_template)
-        else 'cv/modeles/classique.html'
+        else 'cv/modeles/moderne_aurora.html'
     )
 
     sections = cv.sections.all().prefetch_related('elements')

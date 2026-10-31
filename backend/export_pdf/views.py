@@ -26,7 +26,7 @@ def exporter_pdf(request, cv_id):
     template_path = (
         cv.template.fichier_template
         if (cv.template and cv.template.fichier_template)
-        else 'cv/modeles/classique.html'
+        else 'cv/modeles/moderne_aurora.html'
     )
 
     # Tracer l'intention d'export dans l'historique
