@@ -4347,6 +4347,8 @@
             console.error('Erreur isolation styles CV:', e);
             return htmlRaw;
         }
+    }
+
     function filterModelCat(cat, btn) {
         document.querySelectorAll('.mcat-pill').forEach(b => b.classList.remove('active'));
         if (btn) btn.classList.add('active');
@@ -4365,7 +4367,7 @@
         const loading = document.getElementById('preview-loading');
         document.querySelectorAll('.model-card').forEach(c => c.classList.remove('active'));
         if (cardElement) cardElement.classList.add('active');
-        loading.classList.add('show');
+        if (loading) loading.classList.add('show');
         fetch('?template=' + slug, { headers: { 'X-Requested-With': 'XMLHttpRequest', 'X-CSRFToken': '{{ csrf_token }}' } })
             .then(r => r.text())
             .then(html => {
@@ -4375,9 +4377,15 @@
                 if (typeof historySnapshot === 'function') historySnapshot();
                 showSave();
                 if (typeof closeAllTbPanels === 'function') closeAllTbPanels();
+                if (typeof applyOptimalCVZoom === 'function') applyOptimalCVZoom();
             })
-            .catch(() => alert('Erreur lors du changement de modèle'))
-            .finally(() => loading.classList.remove('show'));
+            .catch((err) => {
+                console.error('Erreur changement modèle:', err);
+                alert('Erreur lors du changement de modèle');
+            })
+            .finally(() => {
+                if (loading) loading.classList.remove('show');
+            });
     }
 </script>
 
