@@ -14,12 +14,19 @@ class ConnexionForm(AuthenticationForm):
 
 
 class InscriptionForm(UserCreationForm):
+    telephone = forms.CharField(
+        required=False,
+        label="Numéro WhatsApp / Téléphone",
+        widget=forms.TextInput(attrs={'placeholder': "ex : +224 620 00 00 00 ou +33 6 12 34 56 78"})
+    )
+
     class Meta:
         model = Utilisateur
-        fields = ('username', 'email')
+        fields = ('username', 'email', 'telephone')
         labels = {
             'username': "Nom d'utilisateur",
             'email': "Adresse email",
+            'telephone': "Numéro WhatsApp / Téléphone",
         }
         help_texts = {
             'username': None,

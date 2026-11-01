@@ -102,40 +102,44 @@ def detail_cv(request, pk):
 @login_required
 def creer_cv(request):
     """
-    Crée un nouveau CV avec ses sections par défaut de façon atomique :
-    si une section échoue, le CV n'est pas créé non plus.
+    Crée un nouveau CV vierge prêt à être rempli par l'utilisateur (feuille blanche).
     """
-    template_slug = request.GET.get('template')
+    from services.cv_service import SECTIONS_DEFAUT
+
+    template_slug = request.GET.get('template') or request.POST.get('template')
     template = None
     if template_slug:
         template = TemplateCV.objects.filter(slug=template_slug, est_actif=True).first()
     if template is None:
         template = TemplateCV.objects.filter(slug='moderne_aurora', est_actif=True).first()
     if template is None:
-        # Dernier recours : prend le premier template actif disponible
         template = TemplateCV.objects.filter(est_actif=True).first()
+
+    titre_cv = request.POST.get('titre') if request.method == 'POST' else None
+    if not titre_cv:
+        titre_cv = "CV sans titre"
 
     with transaction.atomic():
         cv = CV.objects.create(
             utilisateur=request.user,
-            titre='CV sans titre',
+            titre=titre_cv,
             template=template,
             prenom=request.user.first_name or '',
             nom=request.user.last_name or '',
             email=request.user.email or '',
+            telephone=getattr(request.user, 'telephone', '') or '',
+            poste_recherche='',
+            description='',
+            ville=getattr(request.user, 'ville', '') or '',
+            pays=getattr(request.user, 'pays', '') or '',
+            adresse=getattr(request.user, 'adresse', '') or '',
+            linkedin='',
+            site_web='',
         )
 
-        sections_defaut = [
-            ('experience', 'Expériences professionnelles'),
-            ('formation', 'Formation'),
-            ('competence', 'Compétences'),
-            ('langue', 'Langues'),
-            ('interet', "Centres d'intérêt"),
-        ]
-        Section.objects.bulk_create([
-            Section(cv=cv, type_section=type_sec, titre=titre_sec, ordre=i)
-            for i, (type_sec, titre_sec) in enumerate(sections_defaut)
-        ])
+        # Création des sections vides par défaut (sans éléments factices)
+        for ordre, (type_sec, titre_sec) in enumerate(SECTIONS_DEFAUT, 1):
+            Section.objects.create(cv=cv, type_section=type_sec, titre=titre_sec, ordre=ordre)
 
     messages.success(request, 'Nouveau CV créé avec succès !')
     return redirect('cv:editeur', pk=cv.pk)
@@ -144,20 +148,6 @@ def creer_cv(request):
 @login_required
 def editeur_cv(request, pk):
     cv = get_object_or_404(CV, pk=pk, utilisateur=request.user)
-
-    # Auto-remplissage de l'email et identité depuis le compte si non encore renseignés
-    updates = []
-    if not cv.email and request.user.email:
-        cv.email = request.user.email
-        updates.append('email')
-    if not cv.prenom and request.user.first_name:
-        cv.prenom = request.user.first_name
-        updates.append('prenom')
-    if not cv.nom and request.user.last_name:
-        cv.nom = request.user.last_name
-        updates.append('nom')
-    if updates:
-        cv.save(update_fields=updates)
 
     # Si requete AJAX pour changer template -> retourne HTML du nouveau template
     if request.headers.get('X-Requested-With') == 'XMLHttpRequest' and request.GET.get('template'):
@@ -747,31 +737,49 @@ def preview_template(request, slug):
         from django.http import HttpResponseNotFound
         return HttpResponseNotFound('Template "' + slug + '" non trouve')
 
+    # Encoder la photo en base64 pour que Playwright puisse l'afficher sans requete HTTP
+    import base64
+    import os as _os
+    from django.conf import settings as _settings
+    _portrait_files = ['images-3.jpg', 'images-4.jpg', 'images-1.jpg', 'images-2.jpg']
+    _p_name = _portrait_files[sum(ord(c) for c in slug) % len(_portrait_files)]
+    _portrait_path = _os.path.join(_settings.MEDIA_ROOT, 'cv_photos', 'defaults', _p_name)
+    _photo_url = f'/media/cv_photos/defaults/{_p_name}'  # fallback
+    if _os.path.exists(_portrait_path):
+        with open(_portrait_path, 'rb') as _f:
+            _photo_b64 = base64.b64encode(_f.read()).decode('ascii')
+        _photo_url = f'data:image/jpeg;base64,{_photo_b64}'
+
+    class _DemoPhoto:
+        url = _photo_url
+
     class DemoCV:
-        prenom = 'Sophie'
-        nom = 'Martin'
-        poste_recherche = 'Développeure Full Stack Senior'
-        email = 'sophie.martin@email.com'
-        telephone = '+33 6 12 34 56 78'
-        adresse = '24 Avenue des Champs'
-        ville = 'Paris'
-        code_postal = '75008'
-        pays = 'France'
-        linkedin = 'linkedin.com/in/sophie-martin'
-        site_web = 'sophie-martin.dev'
-        description = ('Développeure Full Stack passionnée avec 7 ans d\'expérience dans la conception '
-                       'd\'applications web performantes et scalables. Experte en Django, React et '
-                       'architecture microservices. Leadership technique d\'équipes jusqu\'à 8 personnes. '
-                       'Engagée dans les bonnes pratiques : tests, CI/CD, code review et documentation.')
+        prenom = 'Tamba Amadou'
+        nom = 'Kamano'
+        poste_recherche = 'Développeur Backend'
+        email = 'amadoukamano224@gmail.com'
+        telephone = '+224 623 06 55 02'
+        adresse = 'Conakry, Guinée'
+        ville = 'Conakry'
+        code_postal = ''
+        pays = 'Guinée'
+        linkedin = 'linkedin.com/in/tamba-amadou-kamano'
+        site_web = 'github.com/kamano8'
+        description = ('Développeur backend de 22 ans, spécialisé en Python et Django. '
+                       'Je conçois des applications web complètes, de la base de données à l’interface, '
+                       'avec un goût pour l’automatisation et les projets qui relient le software au matériel (IoT). '
+                       'Rigoureux et autonome, je cherche un stage ou un premier poste pour mettre mes compétences '
+                       'au service d’une équipe technique.')
         couleur_principale = '#2563eb'
         couleur_secondaire = '#1e40af'
+        couleur_entete = '#ffffff'
         police = 'Inter'
         taille_police = 11
         espacement_ligne = 1.25
         espacement_paragraphes = 10
         espacement_sections = 15
         marges = 20
-        photo = None
+        photo = _DemoPhoto()
 
     class DemoSection:
         def __init__(self, pk, titre, type_section, elements=None):
@@ -816,61 +824,61 @@ def preview_template(request, slug):
     sections = [
         DemoSection(1, 'Expériences professionnelles', 'experience', [
             DemoElement(1,
-                'Lead Développeure Full Stack',
-                'TechVision SAS',
-                ('Direction technique d\'une équipe de 6 développeurs sur une plateforme SaaS B2B. '
-                 'Refonte complète de l\'architecture backend (Django REST + microservices). '
-                 'Réduction de 40% du temps de chargement. Mise en place CI/CD GitLab.'),
-                '2021 — présent', 'Paris'),
+                'ValoraPro — Générateur de CV & Certificats',
+                'Concepteur et développeur (Django)',
+                ('• Éditeur de CV en temps réel avec modèles, personnalisation des couleurs, polices et marges, et export PDF.\n'
+                 '• Module de certificats : génération en masse à partir d’un fichier Excel, avec QR code de vérification et envoi par email.\n'
+                 '• Mise en place d’un système de thèmes clair et sombre et d’un design cohérent sur toute la plateforme.'),
+                '2026', 'Conakry, Guinée'),
             DemoElement(2,
-                'Développeure Full Stack',
-                'Agence Numérique Pixel',
-                ('Conception et développement d\'applications web sur mesure pour des clients '
-                 'grands comptes (banque, retail, santé). Stack : Django, React, PostgreSQL, Docker. '
-                 'Livraison de 12 projets en 3 ans avec un taux de satisfaction client de 98%.'),
-                '2018 — 2021', 'Lyon'),
-            DemoElement(3,
-                'Développeure Web Junior',
-                'StartUp InnovateTech',
-                ('Développement frontend React et intégration d\'API REST. '
-                 'Participation aux sprints Agile/Scrum. '
-                 'Création d\'un dashboard analytique temps réel.'),
-                '2016 — 2018', 'Bordeaux'),
+                'N’MA SIM — Borne self-service (Orange Summer Challenge)',
+                'Développeur et concepteur du prototype',
+                ('• Développement du site (front-end et back-end), hébergé sur Vercel et affiché en mode kiosque sur l’écran de la borne.\n'
+                 '• Architecture IoT : ESP32 pour les composants (servomoteur, capteurs) et Raspberry Pi pour l’interface.\n'
+                 '• Réalisation d’un prototype du mécanisme de distribution des cartes avec servomoteur, dans un boîtier en bois.'),
+                '2026', 'Conakry, Guinée'),
         ]),
         DemoSection(2, 'Formation', 'formation', [
+            DemoElement(3,
+                'Formation en développement logiciel : Python, Django et Java',
+                'Institut Supérieur de Technologie',
+                'Approfondissement en algorithmique, programmation orientée objet, architecture logicielle et développement web/IoT.',
+                '2024 — 2026', 'Guinée'),
+            DemoElement(4,
+                'Baccalauréat Sciences Mathématiques',
+                'Lycée d’Excellence',
+                'Diplôme de fin d’études secondaires avec mention, parcours scientifique axé sur les mathématiques et la physique.',
+                '2023', 'Guinée'),
+        ]),
+        DemoSection(3, 'Projets d’ingénierie', 'projet', [
             DemoElement(5,
-                'Master Génie Logiciel & IA',
-                'École Polytechnique',
-                'Spécialisation en architecture logicielle, machine learning et systèmes distribués. Major de promotion.',
-                '2014 — 2016', 'Paris'),
+                'ValoraPro — SaaS Numérique',
+                'Architecture web Django & PDF Vectoriel',
+                'Conception complète d’une plateforme SaaS d’édition de CV et d’émission de titres académiques certifiés.',
+                '2026', 'Projet'),
             DemoElement(6,
-                'Licence Informatique',
-                'Université Paris-Saclay',
-                'Fondamentaux algorithmique, bases de données, réseaux et programmation orientée objet.',
-                '2011 — 2014', 'Orsay'),
-            DemoElement(7,
-                'Certification AWS Solutions Architect',
-                'Amazon Web Services',
-                'Certification professionnelle architecture cloud AWS.',
-                '2022', ''),
+                'Borne Interactive N’MA SIM',
+                'Système embarqué IoT (ESP32 / Raspberry Pi)',
+                'Automate physique de distribution de SIM avec contrôle d’accès et télémétrie distante.',
+                '2026', 'Projet'),
         ]),
     ]
 
     class DemoCompetence:
         def __init__(self, nom, niveau):
             self.nom = nom
-            self.niveau = niveau
+            self.niveau = str(niveau)
             self.categorie = 'technique'
 
     competences = [
-        DemoCompetence('Python / Django', '5'),
-        DemoCompetence('JavaScript / React', '5'),
-        DemoCompetence('PostgreSQL / Redis', '4'),
-        DemoCompetence('Docker / Kubernetes', '4'),
-        DemoCompetence('AWS / Cloud', '4'),
-        DemoCompetence('Git / CI-CD', '5'),
-        DemoCompetence('Figma / UI Design', '3'),
-        DemoCompetence('Tests & TDD', '4'),
+        DemoCompetence('Python', 4),
+        DemoCompetence('Django', 4),
+        DemoCompetence('Java', 3),
+        DemoCompetence('SQL, SQLite et MySQL', 3),
+        DemoCompetence('REST API', 3),
+        DemoCompetence('Git et GitHub', 3),
+        DemoCompetence('HTML, CSS et JavaScript', 3),
+        DemoCompetence('IoT : ESP32 et Raspberry Pi', 3),
     ]
 
     class DemoLangue:
@@ -882,10 +890,8 @@ def preview_template(request, slug):
             return self._display
 
     langues = [
-        DemoLangue('Français', 'natif', 'Langue maternelle'),
-        DemoLangue('Anglais', 'C2', 'C2 — Bilingue'),
-        DemoLangue('Espagnol', 'B2', 'B2 — Avancé'),
-        DemoLangue('Allemand', 'A2', 'A2 — Notions'),
+        DemoLangue('Français', 'natif', 'Courant (Langue maternelle)'),
+        DemoLangue('Anglais', 'B2', 'Intermédiaire (Technique)'),
     ]
 
     class DemoHobbie:
@@ -894,11 +900,10 @@ def preview_template(request, slug):
             self.icone = icone
 
     hobbies = [
-        DemoHobbie('Photographie', '📷'),
-        DemoHobbie('Randonnée', '🏔️'),
-        DemoHobbie('Lecture tech', '📚'),
-        DemoHobbie('Open Source', '💻'),
-        DemoHobbie('Yoga', '🧘'),
+        DemoHobbie('Programmation et développement web', '💻'),
+        DemoHobbie('Électronique embarquée (ESP32, Raspberry Pi)', '⚡'),
+        DemoHobbie('Intelligence artificielle', '🤖'),
+        DemoHobbie('Concours d’innovation technologique', '🏆'),
     ]
 
     class _QuerySetManager:

@@ -17,6 +17,37 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
+        gap: 1rem;
+    }
+
+    .header-creer-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .btn-retour-admin {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 14px;
+        border-radius: 8px;
+        background: rgba(37, 99, 235, 0.08);
+        color: #2563EB;
+        border: 1px solid rgba(59, 130, 246, 0.3);
+        font-size: 0.82rem;
+        font-weight: 700;
+        text-decoration: none;
+        transition: all 0.2s ease;
+        white-space: nowrap;
+    }
+
+    .btn-retour-admin:hover {
+        background: #2563EB;
+        color: #FFFFFF;
+        border-color: #2563EB;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
     }
     
     .header-creer .logo {
@@ -316,7 +347,17 @@
 {% block contenu %}
 <div class="page-creer">
     <div class="header-creer">
-        <a href="{% url 'cv:accueil' %}" class="logo">CV<span>Pro</span></a>
+        <div class="header-creer-left">
+            <a href="{% url 'cv:accueil' %}" class="logo">CV<span>Pro</span></a>
+            {% if user.a_acces_gestion %}
+            <a href="{% url 'gestion:dashboard' %}" class="btn-retour-admin" title="Retourner à votre tableau de bord admin">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                </svg>
+                <span>← Tableau de bord Admin</span>
+            </a>
+            {% endif %}
+        </div>
         <div class="etapes-progress">
             <div class="etape-progress active">
                 <span class="etape-num">1</span>
@@ -347,7 +388,7 @@
                 {% for template in templates %}
                 <div class="template-card" onclick="selectTemplate(this, '{{ template.slug }}')">
                     <div class="template-preview">
-                        <img src="{% if template.image_preview %}{{ template.image_preview.url }}{% else %}/media/templates_previews/preview_{{ template.slug }}.png{% endif %}" alt="{{ template.nom }}" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                        <img src="{% if template.image_preview %}{{ template.image_preview.url }}?v=3{% else %}/media/templates_previews/preview_{{ template.slug }}.png?v=3{% endif %}" alt="{{ template.nom }}" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; display: block;">
                     </div>
                     <div class="template-info">
                         <h3>{{ template.nom }}</h3>

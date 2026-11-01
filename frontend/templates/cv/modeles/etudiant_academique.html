@@ -1,10 +1,10 @@
-{% load static %}
+﻿{% load static %}
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CV Académique — {{ cv.prenom|default:'Amadou' }} {{ cv.nom|default:'Diallo' }}</title>
+<title>CV Académique — {{ cv.prenom|default:'' }} {{ cv.nom|default:'' }}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
@@ -215,10 +215,15 @@
     {% endif %}
 
     <h1 class="acad-name">
-      <span data-cv="prenom">{{ cv.prenom|default:'Amadou' }}</span>
-      <span data-cv="nom">{{ cv.nom|default:'Diallo' }}</span>
-    </h1>
-    <div class="acad-role" data-cv="poste">{{ cv.poste_recherche|default:'Étudiant en Master Économie & Gestion' }}</div>
+        {% if cv.prenom or cv.nom %}
+          <span data-cv="prenom">{{ cv.prenom }}</span> <span data-cv="nom">{{ cv.nom }}</span>
+        {% else %}
+          <span data-cv="placeholder-titre">Curriculum vitae</span>
+          <span data-cv="prenom" style="display:none;"></span>
+          <span data-cv="nom" style="display:none;"></span>
+        {% endif %}
+      </h1>
+    <div class="acad-role" data-cv="poste">{{ cv.poste_recherche|default:'' }}</div>
 
     <div class="acad-contacts">
       <div class="acad-c-item" data-cv-container="email" {% if not cv.email %}style="display:none;"{% endif %}>
@@ -231,7 +236,7 @@
       </div>
       <div class="acad-c-item" data-cv-container="ville" {% if not cv.ville %}style="display:none;"{% endif %}>
         <i class="fa-solid fa-location-dot"></i>
-        <span data-cv="ville">{{ cv.ville|default:'' }}{% if cv.pays %}, {{ cv.pays }}{% endif %}</span>
+        <span data-cv="ville">{{ cv.ville|default:'Conakry' }}{% if cv.pays %}, {{ cv.pays }}{% endif %}</span>
       </div>
       <div class="acad-c-item" data-cv-container="linkedin" {% if not cv.linkedin %}style="display:none;"{% endif %}>
         <i class="fa-brands fa-linkedin"></i>

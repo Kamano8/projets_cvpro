@@ -100,7 +100,30 @@
     }
 
     .top-bar-left a:hover {
-        color: white;
+        color: var(--accent);
+    }
+
+    .top-bar-left .btn-retour-admin {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 12px;
+        border-radius: 8px;
+        background: rgba(37, 99, 235, 0.12);
+        color: #2563EB !important;
+        border: 1px solid rgba(59, 130, 246, 0.35);
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+    .top-bar-left .btn-retour-admin:hover {
+        background: #2563EB;
+        color: #FFFFFF !important;
+        border-color: #2563EB;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
     }
 
     .cv-title {
@@ -825,8 +848,15 @@
     }
 
     .tb-btn.active {
-        background: var(--accent-soft);
-        color: var(--accent);
+        background: #EFF6FF !important;
+        color: #2563EB !important;
+        box-shadow: inset 0 0 0 1.5px #BFDBFE;
+    }
+    .tb-btn.active i,
+    .tb-btn.active span {
+        color: #2563EB !important;
+        opacity: 1 !important;
+        visibility: visible !important;
     }
 
     .tb-btn .tb-dot {
@@ -2493,7 +2523,15 @@
 
 <div class="top-bar">
     <div class="top-bar-left">
-        <a href="{% url 'cv:liste_cv' %}">← Curriculum vitae</a>
+        <a href="{% url 'cv:liste_cv' %}" title="Retour à mes CVs">← Curriculum vitae</a>
+        {% if user.a_acces_gestion %}
+        <a href="{% url 'gestion:dashboard' %}" class="btn-retour-admin" title="Retourner à votre tableau de bord personnel d'administration">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+            <span>Tableau de bord Admin</span>
+        </a>
+        {% endif %}
     </div>
     <div class="cv-title">
         <input type="text"
@@ -2638,22 +2676,22 @@
             <div class="form-body">
                 <div class="form-grid">
                     <div class="form-group"><label>Prénom</label><input type="text" value="{{ cv.prenom|default:'' }}"
-                            oninput="majCVTempsReel('prenom', this.value)" placeholder="Amadou"></div>
+                            oninput="majCVTempsReel('prenom', this.value)" onchange="majCVTempsReel('prenom', this.value)" placeholder="Amadou"></div>
                     <div class="form-group"><label>Nom</label><input type="text" value="{{ cv.nom|default:'' }}"
-                            oninput="majCVTempsReel('nom', this.value)" placeholder="Kamano"></div>
+                            oninput="majCVTempsReel('nom', this.value)" onchange="majCVTempsReel('nom', this.value)" placeholder="Kamano"></div>
                     <div class="form-group full"><label>Titre du poste recherché</label><input type="text"
                             value="{{ cv.poste_recherche|default:'' }}"
-                            oninput="majCVTempsReel('poste_recherche', this.value)" placeholder="Développeur Web"></div>
+                            oninput="majCVTempsReel('poste_recherche', this.value)" onchange="majCVTempsReel('poste_recherche', this.value)" placeholder="Développeur Web"></div>
 
                     <div class="form-group full"><label>Email</label><input type="email"
-                            value="{{ cv.email|default:'' }}" oninput="majCVTempsReel('email', this.value)"
+                            value="{{ cv.email|default:'' }}" oninput="majCVTempsReel('email', this.value)" onchange="majCVTempsReel('email', this.value)"
                             placeholder="email@exemple.com"></div>
                     <div class="form-group"><label>Téléphone</label><input type="text"
-                            value="{{ cv.telephone|default:'' }}" oninput="majCVTempsReel('telephone', this.value)"
+                            value="{{ cv.telephone|default:'' }}" oninput="majCVTempsReel('telephone', this.value)" onchange="majCVTempsReel('telephone', this.value)"
                             placeholder="06 12 34 56 78"></div>
                     <div class="form-group"><label>Date de naissance</label><input type="date"
                             value="{{ cv.date_naissance|date:'Y-m-d'|default:'' }}"
-                            oninput="majCVTempsReel('date_naissance', this.value)"
+                            oninput="majCVTempsReel('date_naissance', this.value)" onchange="majCVTempsReel('date_naissance', this.value)"
                             class="form-date-input"></div>
                     <div class="form-group"><label>Photo</label>
                         <div class="photo-upload" onclick="document.getElementById('photo-input').click()">
@@ -3097,7 +3135,7 @@
                     <div class="model-card {% if cv.template == template %}active{% endif %}"
                         data-slug="{{ template.slug }}" data-category="{{ template.categorie }}" onclick="changerTemplate('{{ template.slug }}', this)">
                         <div class="model-thumb">
-                            <img src="{% if template.image_preview %}{{ template.image_preview.url }}{% else %}/media/templates_previews/preview_{{ template.slug }}.png{% endif %}" alt="{{ template.nom }}" loading="lazy" class="model-preview-img">
+                            <img src="{% if template.image_preview %}{{ template.image_preview.url }}?v=3{% else %}/media/templates_previews/preview_{{ template.slug }}.png?v=3{% endif %}" alt="{{ template.nom }}" loading="lazy" class="model-preview-img">
                         </div>
                         <div class="model-name">{{ template.nom }}</div>
                     </div>
@@ -3870,7 +3908,7 @@
     const CHAMPS_CV = {
         prenom: ['[data-cv="prenom"]'],
         nom: ['[data-cv="nom"]'],
-        poste_recherche: ['[data-cv="poste"]', '[data-cv="poste_recherche"]'],
+        poste_recherche: ['[data-cv="poste"]', '[data-cv="poste_recherche"]', '[data-cv="titre"]', '[data-cv="role"]', '.main-role', '.role', '.hero-subtitle', '.user-title'],
         email: ['[data-cv="email"]'],
         telephone: ['[data-cv="telephone"]'],
         ville: ['[data-cv="ville"]'],
@@ -3882,28 +3920,76 @@
         description: ['[data-cv="description"]'],
     };
     let _saveTimer = null;
+
+    function rafraichirApercuCV() {
+        const apercu = document.getElementById('apercu-cv');
+        if (!apercu) return Promise.resolve();
+        return fetch('{% url "cv:preview_cv" cv.pk %}', { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+            .then(res => res.text())
+            .then(html => {
+                apercu.innerHTML = isolerStylesTemplate(html);
+                if (typeof applyOptimalCVZoom === 'function') applyOptimalCVZoom();
+            })
+            .catch(err => console.error('Erreur rafraichissement apercu:', err));
+    }
+
     function majCVTempsReel(champ, val) {
         const apercu = document.getElementById('apercu-cv');
+        let elementsTouches = 0;
         if (apercu) {
             const selectors = CHAMPS_CV[champ] || [`[data-cv="${champ}"]`];
             selectors.forEach(sel => {
                 apercu.querySelectorAll(sel).forEach(el => {
+                    elementsTouches++;
                     if (champ === 'description') {
                         el.innerHTML = val ? val.replace(/\n/g, '<br>') : '';
                     } else {
                         el.textContent = val || '';
                     }
+                    if (el.style.display === 'none' && val && val.trim() !== '') {
+                        el.style.display = '';
+                    }
                     const container = el.closest('[data-cv-container]');
                     if (container) {
                         container.style.display = (val && val.trim() !== '') ? '' : 'none';
                     }
+                    const section = el.closest('[data-cv-section], .side-block, .main-block');
+                    if (section && val && val.trim() !== '') {
+                        section.style.display = '';
+                    }
                 });
             });
+
+            // Gestion dynamique du placeholder 'Curriculum vitae' et monogramme
+            if (champ === 'prenom' || champ === 'nom') {
+                const prenomEl = apercu.querySelector('[data-cv="prenom"]');
+                const nomEl = apercu.querySelector('[data-cv="nom"]');
+                const pVal = (champ === 'prenom' ? val : (prenomEl ? prenomEl.textContent : '')).trim();
+                const nVal = (champ === 'nom' ? val : (nomEl ? nomEl.textContent : '')).trim();
+                const hasName = Boolean(pVal || nVal);
+
+                const placeholderEl = apercu.querySelector('[data-cv="placeholder-titre"]');
+                if (placeholderEl) {
+                    placeholderEl.style.display = hasName ? 'none' : '';
+                }
+                if (prenomEl) prenomEl.style.display = hasName ? '' : 'none';
+                if (nomEl) nomEl.style.display = hasName ? '' : 'none';
+
+                // Monogramme / Initiales
+                const initials = ((pVal ? pVal[0] : '') + (nVal ? nVal[0] : '')).toUpperCase();
+                apercu.querySelectorAll('.profile-monogram, .monogram, .avatar-initials, [data-cv="monogram"]').forEach(m => {
+                    m.textContent = initials;
+                    const pContainer = m.closest('.photo-container, [data-cv-container="photo"]');
+                    if (pContainer) pContainer.style.display = initials ? '' : 'none';
+                });
+            }
         }
         clearTimeout(_saveTimer);
-        _saveTimer = setTimeout(() => majCV(champ, val), 400);
+        const needRefresh = (elementsTouches === 0 && val && val.trim() !== '');
+        _saveTimer = setTimeout(() => majCV(champ, val, needRefresh), 350);
     }
-    function majCV(champ, val) {
+
+    function majCV(champ, val, needRefresh = false) {
         const cloudText = document.getElementById('cv-cloud-text');
         const cloudStatus = document.getElementById('cv-cloud-status');
         if (cloudText) cloudText.textContent = 'Enregistrement...';
@@ -3920,6 +4006,9 @@
             if (cloudText) cloudText.textContent = 'Enregistré';
             if (cloudStatus) cloudStatus.style.opacity = '1';
             showSave();
+            if (needRefresh) {
+                rafraichirApercuCV();
+            }
         })
         .catch(err => {
             console.error('Erreur sauvegarde ' + champ + ':', err);

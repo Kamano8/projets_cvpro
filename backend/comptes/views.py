@@ -61,22 +61,34 @@ def connexion_vue(request):
                 messages.error(request, "Ce compte est suspendu. Contactez l'assistance.")
                 return render(request, 'comptes/connexion.html', {'form': form, 'params': params})
 
-            # Si l'utilisateur a des droits d'administration -> EXIGENCE 2FA TOTP
+            # Si l'utilisateur a des droits d'administration
             if getattr(user, 'a_acces_gestion', False):
                 login(request, user)
-                request.session['admin_2fa_verifie'] = False
                 user.derniere_ip = ip
                 user.save(update_fields=['derniere_ip'])
 
-                enregistrer_audit(
-                    request,
-                    action='connexion_admin',
-                    module='auth',
-                    description=f"Authentification niveau 1 réussie pour l'administrateur {user.username}. En attente du code 2FA.",
-                    statut='succes',
-                    utilisateur=user
-                )
-                return redirect('gestion:verification_2fa')
+                if getattr(user, 'totp_active', False):
+                    request.session['admin_2fa_verifie'] = False
+                    enregistrer_audit(
+                        request,
+                        action='connexion_admin',
+                        module='auth',
+                        description=f"Authentification niveau 1 réussie pour l'administrateur {user.username}. En attente du code 2FA.",
+                        statut='succes',
+                        utilisateur=user
+                    )
+                    return redirect('gestion:verification_2fa')
+                else:
+                    request.session['admin_2fa_verifie'] = True
+                    enregistrer_audit(
+                        request,
+                        action='connexion_admin',
+                        module='auth',
+                        description=f"Connexion administrative réussie pour l'administrateur {user.username}",
+                        statut='succes',
+                        utilisateur=user
+                    )
+                    return redirect('gestion:dashboard')
 
             # Connexion normale
             login(request, user)

@@ -180,175 +180,153 @@
   </style>
 
   <div class="inter-header">
-    <div class="photo-wrapper">
+    {% if cv.photo or cv.prenom or cv.nom %}
+    <div class="photo-container">
       {% if cv.photo %}
         <img class="user-photo inter-photo" src="{{ cv.photo.url }}" alt="{{ cv.prenom }} {{ cv.nom }}">
-      {% else %}
+      {% elif cv.prenom or cv.nom %}
         <div class="inter-monogram">{{ cv.prenom|slice:":1" }}{{ cv.nom|slice:":1" }}</div>
       {% endif %}
     </div>
+    {% endif %}
     <div class="inter-identity">
-      <h1 class="inter-name"><span data-cv="prenom">{{ cv.prenom|default:"Karim" }}</span> <span data-cv="nom">{{ cv.nom|default:"Benali" }}</span></h1>
-      <div class="inter-title" data-cv="titre">{{ cv.titre|default:"Directeur du Développement International & Partenariats" }}</div>
-      <div class="inter-contacts">
-        <span class="contact-item" data-cv-container="email">
+      <h1 class="inter-name">
+        {% if cv.prenom or cv.nom %}
+          <span data-cv="prenom">{{ cv.prenom }}</span> <span data-cv="nom">{{ cv.nom }}</span>
+        {% else %}
+          <span data-cv="placeholder-titre">Curriculum vitae</span>
+          <span data-cv="prenom" style="display:none;"></span>
+          <span data-cv="nom" style="display:none;"></span>
+        {% endif %}
+      </h1>
+      <div class="inter-title" data-cv="titre" {% if not cv.poste_recherche and not cv.poste_recherche %}style="display:none;"{% endif %}>{{ cv.poste_recherche|default:cv.poste_recherche|default:"" }}</div>
+      {% if cv.email or cv.telephone or cv.adresse or cv.ville %}
+      <div class="contact-row">
+        <span class="contact-item" data-cv-container="email" {% if not cv.email %}style="display:none;"{% endif %}>
           <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
-          <span data-cv="email">{{ cv.email|default:"k.benali@global-trade.com" }}</span>
+          <span data-cv="email">{{ cv.email|default:"" }}</span>
         </span>
-        <span class="contact-item" data-cv-container="telephone">
+        <span class="contact-item" data-cv-container="telephone" {% if not cv.telephone %}style="display:none;"{% endif %}>
           <svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
-          <span data-cv="telephone">{{ cv.telephone|default:"+33 1 70 80 90 00" }}</span>
+          <span data-cv="telephone">{{ cv.telephone|default:"" }}</span>
         </span>
-        <span class="contact-item" data-cv-container="adresse">
+        <span class="contact-item" data-cv-container="adresse" {% if not cv.adresse and not cv.ville %}style="display:none;"{% endif %}>
           <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
-          <span data-cv="adresse">{{ cv.adresse|default:"Paris, France" }}</span>
+          <span data-cv="adresse">{{ cv.adresse|default:cv.ville|default:"" }}</span>
         </span>
       </div>
+      {% endif %}
     </div>
   </div>
 
-  <div class="inter-body">
-    <div class="col-left">
-      <div class="inter-section" data-cv-section="profil">
+  <div class="inter-layout">
+    <div class="col-main">
+      {% if cv.description or cv.description %}
+      <div class="inter-section" data-cv-section="profil" data-cv-container="description">
         <div class="section-title">Profil International</div>
-        <p class="profile-text" data-cv="resume">{{ cv.resume|default:"Dirigeant d'affaires internationales trilingue, fort de 13 années d'expérience dans l'implantation commerciale, les accords bilatéraux et la négociation d'alliances stratégiques sur les marchés EMEA et Amérique du Nord. Capacité démontrée à fédérer des équipes multiculturelles distantes." }}</p>
+        <p class="profile-text" data-cv="description">{{ cv.description|default:cv.description|default:""|linebreaksbr }}</p>
       </div>
-
-      <div class="inter-section" data-cv-section="experiences">
-        <div class="section-title">Expérience Professionnelle</div>
-        <div data-cv-list="experiences">
-          {% for exp in cv.experiences.all %}
-          <div class="xp-card">
-            <div class="xp-header">
-              <span class="xp-role">{{ exp.poste }}</span>
-              <span class="xp-dates">{{ exp.date_debut|date:"Y" }} – {% if exp.actuel %}Présent{% else %}{{ exp.date_fin|date:"Y" }}{% endif %}</span>
+      {% endif %}
+      {% for section in sections %}
+        {% if section.type_section == "experience" and section.elements.all %}
+        <div class="inter-section" data-cv-section="experiences">
+          <div class="section-title">{{ section.titre_affiche|default:"Expérience Professionnelle" }}</div>
+          <div data-cv-list="experiences">
+            {% for el in section.elements.all %}
+            <div class="record-box">
+              <div class="record-header">
+                <span class="record-title">{{ el.titre }}</span>
+                {% if el.periode_affiche %}<span class="record-period">{{ el.periode_affiche }}</span>{% endif %}
+              </div>
+              <div class="record-sub">{{ el.sous_titre }}{% if el.lieu %} | {{ el.lieu }}{% endif %}</div>
+              {% if el.description %}<p class="record-text">{{ el.description|linebreaksbr }}</p>{% endif %}
             </div>
-            <div class="xp-company">{{ exp.entreprise }}{% if exp.lieu %} | {{ exp.lieu }}{% endif %}</div>
-            <p class="xp-desc">{{ exp.description }}</p>
+            {% endfor %}
           </div>
-          {% empty %}
-          <div class="xp-card">
-            <div class="xp-header">
-              <span class="xp-role">VP International Business Development</span>
-              <span class="xp-dates">2018 – Présent</span>
-            </div>
-            <div class="xp-company">Global Solutions Group | Paris & Dubaï</div>
-            <p class="xp-desc">Responsable de l'expansion géographique sur 12 pays (Moyen-Orient et Afrique du Nord). Ouverture de 3 filiales locales et génération de 25 M€ de nouveaux revenus annuels.</p>
-          </div>
-          <div class="xp-card">
-            <div class="xp-header">
-              <span class="xp-role">Responsable Alliances & Grands Partenariats</span>
-              <span class="xp-dates">2013 – 2018</span>
-            </div>
-            <div class="xp-company">EuroTech Corporation | Londres & Paris</div>
-            <p class="xp-desc">Négociation de contrats de distribution exclusive et structuration de coentreprises avec les leaders locaux de la tech et des télécoms.</p>
-          </div>
-          {% endfor %}
         </div>
-      </div>
-
-      <div class="inter-section" data-cv-section="formations">
-        <div class="section-title">Formation Académique</div>
-        <div data-cv-list="formations">
-          {% for form in cv.formations.all %}
-          <div class="xp-card">
-            <div class="xp-header">
-              <span class="xp-role">{{ form.diplome }}</span>
-              <span class="xp-dates">{{ form.date_debut|date:"Y" }} – {{ form.date_fin|date:"Y" }}</span>
+        {% endif %}
+      {% endfor %}
+      {% for section in sections %}
+        {% if section.type_section == "projet" and section.elements.all %}
+        <div class="inter-section" data-cv-section="projets">
+          <div class="section-title">{{ section.titre_affiche|default:"Missions Internationales" }}</div>
+          <div data-cv-list="projets">
+            {% for el in section.elements.all %}
+            <div class="record-box">
+              <div class="record-header">
+                <span class="record-title">{{ el.titre }}</span>
+                {% if el.periode_affiche %}<span class="record-period">{{ el.periode_affiche }}</span>{% endif %}
+              </div>
+              <div class="record-sub">{{ el.sous_titre }}{% if el.lieu %} | {{ el.lieu }}{% endif %}</div>
+              {% if el.description %}<p class="record-text">{{ el.description|linebreaksbr }}</p>{% endif %}
             </div>
-            <div class="xp-company">{{ form.etablissement }}{% if form.lieu %} | {{ form.lieu }}{% endif %}</div>
-            <p class="xp-desc">{{ form.description }}</p>
+            {% endfor %}
           </div>
-          {% empty %}
-          <div class="xp-card">
-            <div class="xp-header">
-              <span class="xp-role">Master en Commerce International & Affaires Européennes</span>
-              <span class="xp-dates">2009 – 2012</span>
-            </div>
-            <div class="xp-company">Université Paris-Dauphine & London School of Economics</div>
-            <p class="xp-desc">Double diplôme d'excellence. Mention Très Bien.</p>
-          </div>
-          {% endfor %}
         </div>
-      </div>
+        {% endif %}
+      {% endfor %}
+      {% for section in sections %}
+        {% if section.type_section == "formation" and section.elements.all %}
+        <div class="inter-section" data-cv-section="formations">
+          <div class="section-title">{{ section.titre_affiche|default:"Formation Académique" }}</div>
+          <div data-cv-list="formations">
+            {% for el in section.elements.all %}
+            <div class="record-box">
+              <div class="record-header">
+                <span class="record-title">{{ el.titre }}</span>
+                {% if el.periode_affiche %}<span class="record-period">{{ el.periode_affiche }}</span>{% endif %}
+              </div>
+              <div class="record-sub">{{ el.sous_titre }}{% if el.lieu %} | {{ el.lieu }}{% endif %}</div>
+              {% if el.description %}<p class="record-text">{{ el.description|linebreaksbr }}</p>{% endif %}
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+      {% endfor %}
     </div>
-
-    <div class="col-right">
+    <div class="col-side">
+      {% if competences %}
       <div class="inter-section" data-cv-section="competences">
         <div class="section-title">Compétences Clés</div>
         <div data-cv-list="competences">
-          {% for comp in cv.competences.all %}
-          <div class="skill-group">
-            <div class="skill-info">
+          {% for comp in competences %}
+          <div class="skill-item">
+            <div class="skill-row">
               <span>{{ comp.nom }}</span>
               <span>{{ comp.niveau }}%</span>
             </div>
-            <div class="bar-slot">
-              <div class="bar-level" style="width: {{ comp.niveau }}%;"></div>
+            <div class="bar-outer">
+              <div class="bar-inner" style="width: {{ comp.niveau }}%;"></div>
             </div>
-          </div>
-          {% empty %}
-          <div class="skill-group">
-            <div class="skill-info"><span>Négociation Multiculturelle</span><span>95%</span></div>
-            <div class="bar-slot"><div class="bar-level" style="width: 95%;"></div></div>
-          </div>
-          <div class="skill-group">
-            <div class="skill-info"><span>Stratégie d'Implantation</span><span>90%</span></div>
-            <div class="bar-slot"><div class="bar-level" style="width: 90%;"></div></div>
-          </div>
-          <div class="skill-group">
-            <div class="skill-info"><span>Alliances Stratégiques & JV</span><span>90%</span></div>
-            <div class="bar-slot"><div class="bar-level" style="width: 90%;"></div></div>
-          </div>
-          <div class="skill-group">
-            <div class="skill-info"><span>Management Transversal</span><span>90%</span></div>
-            <div class="bar-slot"><div class="bar-level" style="width: 90%;"></div></div>
           </div>
           {% endfor %}
         </div>
       </div>
-
+      {% endif %}
+      {% if langues %}
       <div class="inter-section" data-cv-section="langues">
         <div class="section-title">Langues</div>
         <div data-cv-list="langues">
-          {% for lang in cv.langues.all %}
-          <div class="lang-item">
+          {% for lang in langues %}
+          <div class="lang-row">
             <strong>{{ lang.nom }}</strong>
-            <span style="color:var(--accent);">{{ lang.niveau }}</span>
-          </div>
-          {% empty %}
-          <div class="lang-item">
-            <strong>Français</strong>
-            <span style="color:var(--accent);">Langue maternelle</span>
-          </div>
-          <div class="lang-item">
-            <strong>Anglais</strong>
-            <span style="color:var(--accent);">Bilingue parfait (C2)</span>
-          </div>
-          <div class="lang-item">
-            <strong>Arabe</strong>
-            <span style="color:var(--accent);">Bilingue d'affaires</span>
-          </div>
-          <div class="lang-item">
-            <strong>Espagnol</strong>
-            <span style="color:var(--accent);">Courant (B2)</span>
+            <span>{{ lang.niveau }}</span>
           </div>
           {% endfor %}
         </div>
       </div>
-
+      {% endif %}
+      {% if hobbies %}
       <div class="inter-section" data-cv-section="loisirs">
         <div class="section-title">Centres d'intérêt</div>
-        <div style="font-size: 8pt; color: #64748b; line-height: 1.4;" data-cv-list="loisirs">
-          {% for c in cv.centres_interet.all %}
+        <div style="font-size: 8.5pt; color: #57606f; line-height: 1.5;" data-cv-list="loisirs">
+          {% for c in hobbies %}
           <div>• {{ c.nom }}</div>
-          {% empty %}
-          <div>• Relations diplomatiques & Géopolitique</div>
-          <div>• Plongée sous-marine (PADI Rescue Diver)</div>
-          <div>• Randonnée d'altitude</div>
           {% endfor %}
         </div>
       </div>
+      {% endif %}
     </div>
   </div>
 </div>

@@ -1,10 +1,10 @@
-{% load static %}
+﻿{% load static %}
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CV Stage — {{ cv.prenom|default:'Inès' }} {{ cv.nom|default:'Moreau' }}</title>
+<title>CV Stage — {{ cv.prenom|default:'' }} {{ cv.nom|default:'' }}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
@@ -250,7 +250,7 @@
         <img src="{{ cv.photo.url }}" alt="Photo" class="user-photo">
       {% else %}
         <div class="monogram-box">
-          {{ cv.prenom|default:'I'|slice:':1' }}{{ cv.nom|default:'M'|slice:':1' }}
+          {{ cv.prenom|default:''|slice:':1' }}{{ cv.nom|default:''|slice:':1' }}
         </div>
       {% endif %}
     </div>
@@ -268,7 +268,7 @@
       </div>
       <div class="c-row" data-cv-container="ville" {% if not cv.ville %}style="display:none;"{% endif %}>
         <i class="fa-solid fa-location-dot"></i>
-        <span data-cv="ville">{{ cv.ville|default:'' }}{% if cv.pays %}, {{ cv.pays }}{% endif %}</span>
+        <span data-cv="ville">{{ cv.ville|default:'Conakry' }}{% if cv.pays %}, {{ cv.pays }}{% endif %}</span>
       </div>
       <div class="c-row" data-cv-container="linkedin" {% if not cv.linkedin %}style="display:none;"{% endif %}>
         <i class="fa-brands fa-linkedin"></i>
@@ -327,10 +327,15 @@
   <main class="stage-main">
     <div class="name-header">
       <h1 class="fullname">
-        <span data-cv="prenom">{{ cv.prenom|default:'Inès' }}</span>
-        <span data-cv="nom">{{ cv.nom|default:'Moreau' }}</span>
+        {% if cv.prenom or cv.nom %}
+          <span data-cv="prenom">{{ cv.prenom }}</span> <span data-cv="nom">{{ cv.nom }}</span>
+        {% else %}
+          <span data-cv="placeholder-titre">Curriculum vitae</span>
+          <span data-cv="prenom" style="display:none;"></span>
+          <span data-cv="nom" style="display:none;"></span>
+        {% endif %}
       </h1>
-      <div class="target-role" data-cv="poste">{{ cv.poste_recherche|default:'Étudiante en Recherche de Stage de Fin d’Études' }}</div>
+      <div class="target-role" data-cv="poste">{{ cv.poste_recherche|default:'' }}</div>
     </div>
 
     <!-- Profil -->

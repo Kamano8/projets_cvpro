@@ -2,3 +2,6 @@ Django>=5.0,<5.1
 openpyxl>=3.1.2
 xhtml2pdf>=0.2.11
 PyPDF2>=3.0.0
+django-axes>=8.3.1
+pyotp>=2.10.0
+qrcode>=8.2

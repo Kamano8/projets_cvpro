@@ -182,104 +182,117 @@
 
   <div class="consultant-top">
     <div class="consultant-id">
-      <h1 class="consultant-name"><span data-cv="prenom">{{ cv.prenom|default:"Patrick" }}</span> <span data-cv="nom">{{ cv.nom|default:"Gauthier" }}</span></h1>
-      <div class="consultant-title" data-cv="titre">{{ cv.titre|default:"Consultant Indépendant en Transformation Digitale" }}</div>
-      <div class="consultant-contact">
-        <span class="contact-item" data-cv-container="email">
+      <h1 class="consultant-name">
+        {% if cv.prenom or cv.nom %}
+          <span data-cv="prenom">{{ cv.prenom }}</span> <span data-cv="nom">{{ cv.nom }}</span>
+        {% else %}
+          <span data-cv="placeholder-titre">Curriculum vitae</span>
+          <span data-cv="prenom" style="display:none;"></span>
+          <span data-cv="nom" style="display:none;"></span>
+        {% endif %}
+      </h1>
+      <div class="consultant-title" data-cv="titre" {% if not cv.poste_recherche and not cv.poste_recherche %}style="display:none;"{% endif %}>{{ cv.poste_recherche|default:cv.poste_recherche|default:"" }}</div>
+      {% if cv.email or cv.telephone or cv.adresse or cv.ville %}
+      <div class="contact-row">
+        <span class="contact-item" data-cv-container="email" {% if not cv.email %}style="display:none;"{% endif %}>
           <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
-          <span data-cv="email">{{ cv.email|default:"p.gauthier@advisory-digital.com" }}</span>
+          <span data-cv="email">{{ cv.email|default:"" }}</span>
         </span>
-        <span class="contact-item" data-cv-container="telephone">
+        <span class="contact-item" data-cv-container="telephone" {% if not cv.telephone %}style="display:none;"{% endif %}>
           <svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
-          <span data-cv="telephone">{{ cv.telephone|default:"+33 6 88 99 00 11" }}</span>
+          <span data-cv="telephone">{{ cv.telephone|default:"" }}</span>
         </span>
-        <span class="contact-item" data-cv-container="adresse">
+        <span class="contact-item" data-cv-container="adresse" {% if not cv.adresse and not cv.ville %}style="display:none;"{% endif %}>
           <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
-          <span data-cv="adresse">{{ cv.adresse|default:"Toulouse, France" }}</span>
+          <span data-cv="adresse">{{ cv.adresse|default:cv.ville|default:"" }}</span>
         </span>
       </div>
+      {% endif %}
     </div>
-    <div class="photo-wrap">
+    {% if cv.photo or cv.prenom or cv.nom %}
+    <div class="photo-container">
       {% if cv.photo %}
         <img class="user-photo consultant-photo" src="{{ cv.photo.url }}" alt="{{ cv.prenom }} {{ cv.nom }}">
-      {% else %}
+      {% elif cv.prenom or cv.nom %}
         <div class="consultant-monogram">{{ cv.prenom|slice:":1" }}{{ cv.nom|slice:":1" }}</div>
       {% endif %}
     </div>
+    {% endif %}
   </div>
 
   <div class="consultant-grid">
     <div class="main-pane">
-      <div class="consultant-section" data-cv-section="profil">
-        <div class="section-title">Positionnement & Valeur Ajoutée</div>
-        <p class="profile-desc" data-cv="resume">{{ cv.resume|default:"Expert en architecture d'entreprise et gouvernance numérique avec 15 années d'accompagnement de grands comptes dans leur modernisation. Approche pragmatique alliant maîtrise des nouvelles technologies cloud/data et adhésion des équipes opérationnelles." }}</p>
+      {% if cv.description or cv.description %}
+      <div class="consultant-section" data-cv-section="profil" data-cv-container="description">
+        <div class="section-title">Positionnement &amp; Valeur Ajoutée</div>
+        <p class="profile-text" data-cv="description">{{ cv.description|default:cv.description|default:""|linebreaksbr }}</p>
       </div>
-
-      <div class="consultant-section" data-cv-section="experiences">
-        <div class="section-title">Missions Récentes & Réalisations</div>
-        <div data-cv-list="experiences">
-          {% for exp in cv.experiences.all %}
-          <div class="mission-item">
-            <div class="mission-header">
-              <span class="mission-role">{{ exp.poste }}</span>
-              <span class="mission-dates">{{ exp.date_debut|date:"Y" }} – {% if exp.actuel %}Présent{% else %}{{ exp.date_fin|date:"Y" }}{% endif %}</span>
+      {% endif %}
+      {% for section in sections %}
+        {% if section.type_section == "experience" and section.elements.all %}
+        <div class="consultant-section" data-cv-section="experiences">
+          <div class="section-title">{{ section.titre_affiche|default:"Missions Récentes &amp; Réalisations" }}</div>
+          <div data-cv-list="experiences">
+            {% for el in section.elements.all %}
+            <div class="mission-item">
+              <div class="mission-header">
+                <span class="mission-role">{{ el.titre }}</span>
+                {% if el.periode_affiche %}<span class="mission-dates">{{ el.periode_affiche }}</span>{% endif %}
+              </div>
+              <div class="mission-company">{{ el.sous_titre }}{% if el.lieu %} | {{ el.lieu }}{% endif %}</div>
+              {% if el.description %}<p class="mission-desc">{{ el.description|linebreaksbr }}</p>{% endif %}
             </div>
-            <div class="mission-company">{{ exp.entreprise }}{% if exp.lieu %} | {{ exp.lieu }}{% endif %}</div>
-            <p class="mission-desc">{{ exp.description }}</p>
+            {% endfor %}
           </div>
-          {% empty %}
-          <div class="mission-item">
-            <div class="mission-header">
-              <span class="mission-role">Senior Consultant Transformation Cloud</span>
-              <span class="mission-dates">2020 – Présent</span>
-            </div>
-            <div class="mission-company">Gauthier Digital Consulting | Toulouse</div>
-            <p class="mission-desc">Accompagnement du secteur aérospatial dans la migration sécurisée vers le cloud souverain. Cadrage budgétaire, sélection des éditeurs et sécurisation de la conformité DORA/NIS2.</p>
-          </div>
-          <div class="mission-item">
-            <div class="mission-header">
-              <span class="mission-role">Architecte Solution & Directeur de Projet SI</span>
-              <span class="mission-dates">2014 – 2020</span>
-            </div>
-            <div class="mission-company">Capgemini Invent | Toulouse</div>
-            <p class="mission-desc">Gestion de programmes de refonte applicative pour des clients de l'énergie et des transports. Pilotage de squads agiles de 15 personnes.</p>
-          </div>
-          {% endfor %}
         </div>
-      </div>
-
-      <div class="consultant-section" data-cv-section="formations">
-        <div class="section-title">Diplômes & Certifications</div>
-        <div data-cv-list="formations">
-          {% for form in cv.formations.all %}
-          <div class="mission-item">
-            <div class="mission-header">
-              <span class="mission-role">{{ form.diplome }}</span>
-              <span class="mission-dates">{{ form.date_debut|date:"Y" }} – {{ form.date_fin|date:"Y" }}</span>
+        {% endif %}
+      {% endfor %}
+      {% for section in sections %}
+        {% if section.type_section == "projet" and section.elements.all %}
+        <div class="consultant-section" data-cv-section="projets">
+          <div class="section-title">{{ section.titre_affiche|default:"Projets &amp; Interventions Clés" }}</div>
+          <div data-cv-list="projets">
+            {% for el in section.elements.all %}
+            <div class="mission-item">
+              <div class="mission-header">
+                <span class="mission-role">{{ el.titre }}</span>
+                {% if el.periode_affiche %}<span class="mission-dates">{{ el.periode_affiche }}</span>{% endif %}
+              </div>
+              <div class="mission-company">{{ el.sous_titre }}{% if el.lieu %} | {{ el.lieu }}{% endif %}</div>
+              {% if el.description %}<p class="mission-desc">{{ el.description|linebreaksbr }}</p>{% endif %}
             </div>
-            <div class="mission-company">{{ form.etablissement }}{% if form.lieu %} | {{ form.lieu }}{% endif %}</div>
-            <p class="mission-desc">{{ form.description }}</p>
+            {% endfor %}
           </div>
-          {% empty %}
-          <div class="mission-item">
-            <div class="mission-header">
-              <span class="mission-role">Master 2 Systèmes d'Information & Réseaux</span>
-              <span class="mission-dates">2006 – 2009</span>
-            </div>
-            <div class="mission-company">Université Paul Sabatier | Toulouse</div>
-            <p class="mission-desc">Certifié TOGAF 9.2, ITIL 4 et AWS Certified Solutions Architect Professional.</p>
-          </div>
-          {% endfor %}
         </div>
-      </div>
+        {% endif %}
+      {% endfor %}
+      {% for section in sections %}
+        {% if section.type_section == "formation" and section.elements.all %}
+        <div class="consultant-section" data-cv-section="formations">
+          <div class="section-title">{{ section.titre_affiche|default:"Diplômes &amp; Certifications" }}</div>
+          <div data-cv-list="formations">
+            {% for el in section.elements.all %}
+            <div class="mission-item">
+              <div class="mission-header">
+                <span class="mission-role">{{ el.titre }}</span>
+                {% if el.periode_affiche %}<span class="mission-dates">{{ el.periode_affiche }}</span>{% endif %}
+              </div>
+              <div class="mission-company">{{ el.sous_titre }}{% if el.lieu %} | {{ el.lieu }}{% endif %}</div>
+              {% if el.description %}<p class="mission-desc">{{ el.description|linebreaksbr }}</p>{% endif %}
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+      {% endfor %}
     </div>
-
     <div class="side-pane">
+      {% if competences %}
       <div class="consultant-section" data-cv-section="competences">
         <div class="section-title">Compétences Clés</div>
         <div data-cv-list="competences">
-          {% for comp in cv.competences.all %}
-          <div class="skill-bar-block">
+          {% for comp in competences %}
+          <div class="skill-item">
             <div class="skill-row">
               <span>{{ comp.nom }}</span>
               <span>{{ comp.niveau }}%</span>
@@ -288,55 +301,33 @@
               <div class="bar-progress" style="width: {{ comp.niveau }}%;"></div>
             </div>
           </div>
-          {% empty %}
-          <div class="skill-bar-block">
-            <div class="skill-row"><span>Architecture Cloud & SI</span><span>95%</span></div>
-            <div class="bar-track"><div class="bar-progress" style="width: 95%;"></div></div>
-          </div>
-          <div class="skill-bar-block">
-            <div class="skill-row"><span>Gouvernance & Sécurité</span><span>90%</span></div>
-            <div class="bar-track"><div class="bar-progress" style="width: 90%;"></div></div>
-          </div>
-          <div class="skill-bar-block">
-            <div class="skill-row"><span>Audit & Schéma Directeur</span><span>90%</span></div>
-            <div class="bar-track"><div class="bar-progress" style="width: 90%;"></div></div>
-          </div>
-          <div class="skill-bar-block">
-            <div class="skill-row"><span>Méthodologies Agiles</span><span>85%</span></div>
-            <div class="bar-track"><div class="bar-progress" style="width: 85%;"></div></div>
-          </div>
           {% endfor %}
         </div>
       </div>
-
+      {% endif %}
+      {% if langues %}
       <div class="consultant-section" data-cv-section="langues">
         <div class="section-title">Langues</div>
-        <div style="font-size: 8.5pt;" data-cv-list="langues">
-          {% for lang in cv.langues.all %}
-          <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
+        <div data-cv-list="langues">
+          {% for lang in langues %}
+          <div class="lang-row">
             <strong>{{ lang.nom }}</strong>
-            <span style="color:var(--primary);">{{ lang.niveau }}</span>
+            <span>{{ lang.niveau }}</span>
           </div>
-          {% empty %}
-          <div style="display:flex; justify-content:space-between; margin-bottom:5px;"><strong>Français</strong><span style="color:var(--primary);">Natif</span></div>
-          <div style="display:flex; justify-content:space-between; margin-bottom:5px;"><strong>Anglais</strong><span style="color:var(--primary);">Professionnel (C1)</span></div>
-          <div style="display:flex; justify-content:space-between; margin-bottom:5px;"><strong>Espagnol</strong><span style="color:var(--primary);">Technique (B2)</span></div>
           {% endfor %}
         </div>
       </div>
-
+      {% endif %}
+      {% if hobbies %}
       <div class="consultant-section" data-cv-section="loisirs">
         <div class="section-title">Centres d'intérêt</div>
-        <div style="font-size: 8pt; color: #6b7280; line-height: 1.4;" data-cv-list="loisirs">
-          {% for c in cv.centres_interet.all %}
+        <div style="font-size: 8.5pt; color: #57606f; line-height: 1.5;" data-cv-list="loisirs">
+          {% for c in hobbies %}
           <div>• {{ c.nom }}</div>
-          {% empty %}
-          <div>• Astronomie & Astrophotographie</div>
-          <div>• Speaker régulier aux conférences tech</div>
-          <div>• Cyclisme sur route longue distance</div>
           {% endfor %}
         </div>
       </div>
+      {% endif %}
     </div>
   </div>
 </div>

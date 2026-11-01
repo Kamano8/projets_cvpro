@@ -1,10 +1,10 @@
-{% load static %}
+﻿{% load static %}
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CV Avenir — {{ cv.prenom|default:'Lucas' }} {{ cv.nom|default:'Bernard' }}</title>
+<title>CV Avenir — {{ cv.prenom|default:'' }} {{ cv.nom|default:'' }}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -231,16 +231,21 @@
       <img src="{{ cv.photo.url }}" alt="Photo" class="photo-circle user-photo">
     {% else %}
       <div class="monogram-circle">
-        {{ cv.prenom|default:'L'|slice:':1' }}{{ cv.nom|default:'B'|slice:':1' }}
+        {{ cv.prenom|default:''|slice:':1' }}{{ cv.nom|default:''|slice:':1' }}
       </div>
     {% endif %}
 
     <div class="header-info">
       <h1 class="name-title">
-        <span data-cv="prenom">{{ cv.prenom|default:'Lucas' }}</span>
-        <span data-cv="nom">{{ cv.nom|default:'Bernard' }}</span>
+        {% if cv.prenom or cv.nom %}
+          <span data-cv="prenom">{{ cv.prenom }}</span> <span data-cv="nom">{{ cv.nom }}</span>
+        {% else %}
+          <span data-cv="placeholder-titre">Curriculum vitae</span>
+          <span data-cv="prenom" style="display:none;"></span>
+          <span data-cv="nom" style="display:none;"></span>
+        {% endif %}
       </h1>
-      <div class="role-badge" data-cv="poste">{{ cv.poste_recherche|default:'Étudiant Ingénieur en Génie Logiciel' }}</div>
+      <div class="role-badge" data-cv="poste">{{ cv.poste_recherche|default:'' }}</div>
 
       <div class="contact-pills">
         <div class="c-item" data-cv-container="email" {% if not cv.email %}style="display:none;"{% endif %}>
@@ -253,7 +258,7 @@
         </div>
         <div class="c-item" data-cv-container="ville" {% if not cv.ville %}style="display:none;"{% endif %}>
           <i class="fa-solid fa-location-dot"></i>
-          <span data-cv="ville">{{ cv.ville|default:'' }}{% if cv.pays %}, {{ cv.pays }}{% endif %}</span>
+          <span data-cv="ville">{{ cv.ville|default:'Conakry' }}{% if cv.pays %}, {{ cv.pays }}{% endif %}</span>
         </div>
         <div class="c-item" data-cv-container="linkedin" {% if not cv.linkedin %}style="display:none;"{% endif %}>
           <i class="fa-brands fa-linkedin"></i>

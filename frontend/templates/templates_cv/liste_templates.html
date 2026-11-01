@@ -176,7 +176,7 @@
             {% for template in templates %}
                 <div class="template-card" data-category="{{ template.categorie }}">
                     <div class="template-preview-wrap">
-                        <img src="{% if template.image_preview %}{{ template.image_preview.url }}{% else %}/media/templates_previews/preview_{{ template.slug }}.png{% endif %}" alt="{{ template.nom }}" loading="lazy">
+                        <img src="{% if template.image_preview %}{{ template.image_preview.url }}?v=3{% else %}/media/templates_previews/preview_{{ template.slug }}.png?v=3{% endif %}" alt="{{ template.nom }}" loading="lazy">
                     </div>
                     <div class="template-info">
                         <div>

@@ -412,9 +412,11 @@
         });
     </script>
 
-    <!-- Widget Universel Aide, Support & Signalement (Phase 3) -->
-    {% if not '/gestion/' in request.path %}
-    {% include 'partials/widget_support.html' %}
+    <!-- Widget Universel Aide, Support & Signalement (Affiché uniquement sur le tableau de bord utilisateur / formateur) -->
+    {% if user.is_authenticated %}
+        {% if request.resolver_match.url_name == 'tableau_de_bord' or request.resolver_match.url_name == 'dashboard_stats' or '/tableau-de-bord/' in request.path or '/certificats/dashboard/' in request.path %}
+            {% include 'partials/widget_support.html' %}
+        {% endif %}
     {% endif %}
 
     {% block extra_js %}{% endblock %}

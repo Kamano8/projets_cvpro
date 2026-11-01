@@ -344,9 +344,9 @@ def api_assistant_recommander_modeles(request, brouillon_id):
 
     # Données réelles du premier étudiant pour l'aperçu
     premier_etudiant = {
-        'prenom': 'Jean',
-        'nom': 'DUPONT',
-        'email': 'jean.dupont@email.com'
+        'prenom': 'Tamba Amadou',
+        'nom': 'KAMANO',
+        'email': 'amadoukamano224@gmail.com'
     }
     if rows:
         row0 = rows[0]
@@ -354,9 +354,9 @@ def api_assistant_recommander_modeles(request, brouillon_id):
         idx_n = mapping.get('nom')
         idx_e = mapping.get('email')
         premier_etudiant = {
-            'prenom': str(row0[idx_p]) if (idx_p is not None and idx_p < len(row0)) else 'Jean',
-            'nom': str(row0[idx_n]) if (idx_n is not None and idx_n < len(row0)) else 'DUPONT',
-            'email': str(row0[idx_e]) if (idx_e is not None and idx_e < len(row0)) else 'jean.dupont@email.com'
+            'prenom': str(row0[idx_p]) if (idx_p is not None and idx_p < len(row0)) else 'Tamba Amadou',
+            'nom': str(row0[idx_n]) if (idx_n is not None and idx_n < len(row0)) else 'KAMANO',
+            'email': str(row0[idx_e]) if (idx_e is not None and idx_e < len(row0)) else 'amadoukamano224@gmail.com'
         }
 
     return JsonResponse({

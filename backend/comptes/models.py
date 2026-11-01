@@ -48,6 +48,11 @@ class Utilisateur(AbstractUser):
     totp_secret = models.CharField(max_length=64, blank=True, null=True, verbose_name="Secret TOTP 2FA")
     totp_active = models.BooleanField(default=False, verbose_name="2FA TOTP activé")
     backup_codes = models.JSONField(default=list, blank=True, verbose_name="Codes de secours 2FA")
+
+    # OTP email temporaire : généré à chaque envoi, valable 10 minutes seulement
+    otp_email_code = models.CharField(max_length=16, blank=True, null=True, verbose_name="Code OTP email temporaire")
+    otp_email_expires = models.DateTimeField(null=True, blank=True, verbose_name="Expiration OTP email")
+
     derniere_ip = models.GenericIPAddressField(null=True, blank=True, verbose_name="Dernière IP connue")
     
     # Gestion des comptes (Suspension / Modération)

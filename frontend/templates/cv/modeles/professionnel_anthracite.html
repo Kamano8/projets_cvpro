@@ -189,148 +189,140 @@
   </style>
 
   <div class="anthra-sidebar">
+    {% if cv.photo or cv.prenom or cv.nom %}
     <div class="photo-container">
       {% if cv.photo %}
         <img class="user-photo profile-photo" src="{{ cv.photo.url }}" alt="{{ cv.prenom }} {{ cv.nom }}">
-      {% else %}
+      {% elif cv.prenom or cv.nom %}
         <div class="profile-monogram">{{ cv.prenom|slice:":1" }}{{ cv.nom|slice:":1" }}</div>
       {% endif %}
     </div>
-
+    {% endif %}
+    {% if cv.email or cv.telephone or cv.adresse or cv.ville %}
     <div class="side-block" data-cv-section="contact">
       <div class="side-heading">Coordonnées</div>
       <div class="contact-list">
-        <div class="contact-item" data-cv-container="email">
-          <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
-          <span data-cv="email">{{ cv.email|default:"guillaume.morin@executive.fr" }}</span>
-        </div>
-        <div class="contact-item" data-cv-container="telephone">
-          <svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
-          <span data-cv="telephone">{{ cv.telephone|default:"+33 6 12 34 56 78" }}</span>
-        </div>
-        <div class="contact-item" data-cv-container="adresse">
-          <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
-          <span data-cv="adresse">{{ cv.adresse|default:"Nantes, France" }}</span>
-        </div>
+        <div class="contact-item" data-cv-container="email" {% if not cv.email %}style="display:none;"{% endif %}>
+          <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg><span data-cv="email">{{ cv.email|default:"" }}</span></div>
+        <div class="contact-item" data-cv-container="telephone" {% if not cv.telephone %}style="display:none;"{% endif %}>
+          <svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg><span data-cv="telephone">{{ cv.telephone|default:"" }}</span></div>
+        <div class="contact-item" data-cv-container="adresse" {% if not cv.adresse and not cv.ville %}style="display:none;"{% endif %}>
+          <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg><span data-cv="adresse">{{ cv.adresse|default:cv.ville|default:"" }}</span></div>
       </div>
     </div>
-
+    {% endif %}
+    {% if competences %}
     <div class="side-block" data-cv-section="competences">
       <div class="side-heading">Compétences</div>
       <div data-cv-list="competences">
-        {% for comp in cv.competences.all %}
+        {% for comp in competences %}
         <div class="skill-bar-item">
-          <div class="skill-label-row">
-            <span>{{ comp.nom }}</span>
-            <span>{{ comp.niveau }}%</span>
-          </div>
+          <div class="skill-label-row"><span>{{ comp.nom }}</span><span>{{ comp.niveau }}%</span></div>
           <div class="skill-track"><div class="skill-value" style="width: {{ comp.niveau }}%;"></div></div>
         </div>
-        {% empty %}
-        <div class="skill-bar-item"><div class="skill-label-row"><span>Pilotage Commercial B2B</span><span>95%</span></div><div class="skill-track"><div class="skill-value" style="width: 95%;"></div></div></div>
-        <div class="skill-bar-item"><div class="skill-label-row"><span>Négociation Grands Comptes</span><span>90%</span></div><div class="skill-track"><div class="skill-value" style="width: 90%;"></div></div></div>
-        <div class="skill-bar-item"><div class="skill-label-row"><span>Stratégie Go-to-Market</span><span>85%</span></div><div class="skill-track"><div class="skill-value" style="width: 85%;"></div></div></div>
-        <div class="skill-bar-item"><div class="skill-label-row"><span>Recrutement & Management</span><span>90%</span></div><div class="skill-track"><div class="skill-value" style="width: 90%;"></div></div></div>
         {% endfor %}
       </div>
     </div>
-
+    {% endif %}
+    {% if langues %}
     <div class="side-block" data-cv-section="langues">
       <div class="side-heading">Langues</div>
       <div style="font-size: 8.5pt;" data-cv-list="langues">
-        {% for lang in cv.langues.all %}
-        <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
-          <span>{{ lang.nom }}</span>
-          <span style="color:var(--accent);">{{ lang.niveau }}</span>
+        {% for lang in langues %}
+        <div style="display:flex;justify-content:space-between;margin-bottom:5px;">
+          <span>{{ lang.nom }}</span><span style="color:var(--accent);">{{ lang.niveau }}</span>
         </div>
-        {% empty %}
-        <div style="display:flex; justify-content:space-between; margin-bottom:5px;"><span>Français</span><span style="color:var(--accent);">Maternelle</span></div>
-        <div style="display:flex; justify-content:space-between; margin-bottom:5px;"><span>Anglais</span><span style="color:var(--accent);">Courant (C1)</span></div>
-        <div style="display:flex; justify-content:space-between; margin-bottom:5px;"><span>Espagnol</span><span style="color:var(--accent);">B1</span></div>
         {% endfor %}
       </div>
     </div>
-
+    {% endif %}
+    {% if hobbies %}
     <div class="side-block" data-cv-section="loisirs">
       <div class="side-heading">Loisirs</div>
       <div style="font-size: 8pt; color: #9ca3af; line-height: 1.4;" data-cv-list="loisirs">
-        {% for c in cv.centres_interet.all %}
+        {% for c in hobbies %}
         <div>• {{ c.nom }}</div>
-        {% empty %}
-        <div>• Navigation à voile côtière</div>
-        <div>• Membre d'un réseau de Business Angels</div>
         {% endfor %}
       </div>
     </div>
+    {% endif %}
   </div>
 
   <div class="anthra-main">
     <div class="name-header">
-      <h1 class="main-name"><span data-cv="prenom">{{ cv.prenom|default:"Guillaume" }}</span> <span data-cv="nom">{{ cv.nom|default:"Morin" }}</span></h1>
-      <div class="main-role" data-cv="titre">{{ cv.titre|default:"Directeur du Développement Commercial & Grands Comptes" }}</div>
+      <h1 class="main-name">
+        {% if cv.prenom or cv.nom %}
+          <span data-cv="prenom">{{ cv.prenom }}</span> <span data-cv="nom">{{ cv.nom }}</span>
+        {% else %}
+          <span data-cv="placeholder-titre">Curriculum vitae</span>
+          <span data-cv="prenom" style="display:none;"></span>
+          <span data-cv="nom" style="display:none;"></span>
+        {% endif %}
+      </h1>
+      <div class="main-role" data-cv="titre" {% if not cv.poste_recherche and not cv.poste_recherche %}style="display:none;"{% endif %}>{{ cv.poste_recherche|default:cv.poste_recherche|default:"" }}</div>
     </div>
-
-    <div class="main-block" data-cv-section="profil">
+    {% if cv.description or cv.description %}
+    <div class="main-block" data-cv-section="profil" data-cv-container="description">
       <div class="main-section-title">Profil Professionnel</div>
-      <p class="profile-text" data-cv="resume">{{ cv.resume|default:"Dirigeant commercial doté de 14 ans de succès dans le développement d'activités B2B complexes et l'accélération des ventes. Expert en fidélisation de grands comptes stratégiques, animation de forces de vente pluridisciplinaires et dépassement continu des objectifs budgétaires." }}</p>
+      <p class="profile-text" data-cv="description">{{ cv.description|default:cv.description|default:""|linebreaksbr }}</p>
     </div>
-
-    <div class="main-block" data-cv-section="experiences">
-      <div class="main-section-title">Parcours & Résultats Professionnels</div>
-      <div data-cv-list="experiences">
-        {% for exp in cv.experiences.all %}
-        <div class="timeline-row">
-          <div class="row-head">
-            <span class="row-role">{{ exp.poste }}</span>
-            <span class="row-dates">{{ exp.date_debut|date:"Y" }} – {% if exp.actuel %}Présent{% else %}{{ exp.date_fin|date:"Y" }}{% endif %}</span>
+    {% endif %}
+    {% for section in sections %}
+      {% if section.type_section == "experience" and section.elements.all %}
+      <div class="main-block" data-cv-section="experiences">
+        <div class="main-section-title">{{ section.titre_affiche|default:"Parcours &amp; Résultats Professionnels" }}</div>
+        <div data-cv-list="experiences">
+          {% for el in section.elements.all %}
+          <div class="experience-card">
+            <div class="exp-header-row">
+              <span class="exp-post">{{ el.titre }}</span>
+              {% if el.periode_affiche %}<span class="exp-dates">{{ el.periode_affiche }}</span>{% endif %}
+            </div>
+            <div class="exp-corp">{{ el.sous_titre }}{% if el.lieu %} | {{ el.lieu }}{% endif %}</div>
+            {% if el.description %}<p class="exp-detail">{{ el.description|linebreaksbr }}</p>{% endif %}
           </div>
-          <div class="row-company">{{ exp.entreprise }}{% if exp.lieu %} | {{ exp.lieu }}{% endif %}</div>
-          <p class="row-desc">{{ exp.description }}</p>
+          {% endfor %}
         </div>
-        {% empty %}
-        <div class="timeline-row">
-          <div class="row-head">
-            <span class="row-role">Directeur Commercial France</span>
-            <span class="row-dates">2018 – Présent</span>
-          </div>
-          <div class="row-company">Apex Solutions B2B | Nantes</div>
-          <p class="row-desc">Supervision d'une équipe de 18 commerciaux. Croissance du chiffre d'affaires annuel de 22 M€ à 38 M€ en 4 ans. Signature de 6 contrats pluriannuels majeurs auprès d'entreprises du SBF 120.</p>
-        </div>
-        <div class="timeline-row">
-          <div class="row-head">
-            <span class="row-role">Responsable Grands Comptes Stratégiques</span>
-            <span class="row-dates">2012 – 2018</span>
-          </div>
-          <div class="row-company">Atlantic Business Services | Rennes</div>
-          <p class="row-desc">Gestion directe d'un portefeuille de 15 comptes clés (CA géré : 12 M€). Renouvellement des contrats à 100% et déploiement d'offres logicielles à haute valeur ajoutée.</p>
-        </div>
-        {% endfor %}
       </div>
-    </div>
-
-    <div class="main-block" data-cv-section="formations">
-      <div class="main-section-title">Formation & Diplômes</div>
-      <div data-cv-list="formations">
-        {% for form in cv.formations.all %}
-        <div class="timeline-row">
-          <div class="row-head">
-            <span class="row-role">{{ form.diplome }}</span>
-            <span class="row-dates">{{ form.date_debut|date:"Y" }} – {{ form.date_fin|date:"Y" }}</span>
+      {% endif %}
+    {% endfor %}
+    {% for section in sections %}
+      {% if section.type_section == "projet" and section.elements.all %}
+      <div class="main-block" data-cv-section="projets">
+        <div class="main-section-title">{{ section.titre_affiche|default:"Projets Stratégiques" }}</div>
+        <div data-cv-list="projets">
+          {% for el in section.elements.all %}
+          <div class="experience-card">
+            <div class="exp-header-row">
+              <span class="exp-post">{{ el.titre }}</span>
+              {% if el.periode_affiche %}<span class="exp-dates">{{ el.periode_affiche }}</span>{% endif %}
+            </div>
+            <div class="exp-corp">{{ el.sous_titre }}{% if el.lieu %} | {{ el.lieu }}{% endif %}</div>
+            {% if el.description %}<p class="exp-detail">{{ el.description|linebreaksbr }}</p>{% endif %}
           </div>
-          <div class="row-company">{{ form.etablissement }}{% if form.lieu %} | {{ form.lieu }}{% endif %}</div>
-          <p class="row-desc">{{ form.description }}</p>
+          {% endfor %}
         </div>
-        {% empty %}
-        <div class="timeline-row">
-          <div class="row-head">
-            <span class="row-role">Master 2 Management Commercial & Négociation</span>
-            <span class="row-dates">2008 – 2011</span>
-          </div>
-          <div class="row-company">Audencia Business School | Nantes</div>
-          <p class="row-desc">Spécialisation développement commercial grands comptes et stratégie de négociation complexe.</p>
-        </div>
-        {% endfor %}
       </div>
-    </div>
+      {% endif %}
+    {% endfor %}
+    {% for section in sections %}
+      {% if section.type_section == "formation" and section.elements.all %}
+      <div class="main-block" data-cv-section="formations">
+        <div class="main-section-title">{{ section.titre_affiche|default:"Formation &amp; Diplômes" }}</div>
+        <div data-cv-list="formations">
+          {% for el in section.elements.all %}
+          <div class="experience-card">
+            <div class="exp-header-row">
+              <span class="exp-post">{{ el.titre }}</span>
+              {% if el.periode_affiche %}<span class="exp-dates">{{ el.periode_affiche }}</span>{% endif %}
+            </div>
+            <div class="exp-corp">{{ el.sous_titre }}{% if el.lieu %} | {{ el.lieu }}{% endif %}</div>
+            {% if el.description %}<p class="exp-detail">{{ el.description|linebreaksbr }}</p>{% endif %}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    {% endfor %}
   </div>
 </div>

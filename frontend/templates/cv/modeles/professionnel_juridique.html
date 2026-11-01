@@ -184,178 +184,152 @@
 
   <div class="juridique-header">
     <div class="header-main">
-      <h1 class="juridique-name"><span data-cv="prenom">{{ cv.prenom|default:"Claire" }}</span> <span data-cv="nom">{{ cv.nom|default:"Montesquieu" }}</span></h1>
-      <div class="juridique-title" data-cv="titre">{{ cv.titre|default:"Avocate Associée & Directrice Juridique" }}</div>
-      <div class="juridique-contacts">
-        <span class="contact-item" data-cv-container="email">
+      <h1 class="juridique-name">
+        {% if cv.prenom or cv.nom %}
+          <span data-cv="prenom">{{ cv.prenom }}</span> <span data-cv="nom">{{ cv.nom }}</span>
+        {% else %}
+          <span data-cv="placeholder-titre">Curriculum vitae</span>
+          <span data-cv="prenom" style="display:none;"></span>
+          <span data-cv="nom" style="display:none;"></span>
+        {% endif %}
+      </h1>
+      <div class="juridique-title" data-cv="titre" {% if not cv.poste_recherche and not cv.poste_recherche %}style="display:none;"{% endif %}>{{ cv.poste_recherche|default:cv.poste_recherche|default:"" }}</div>
+      {% if cv.email or cv.telephone or cv.adresse or cv.ville %}
+      <div class="contact-row">
+        <span class="contact-item" data-cv-container="email" {% if not cv.email %}style="display:none;"{% endif %}>
           <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
-          <span data-cv="email">{{ cv.email|default:"c.montesquieu@cabinet-associes.fr" }}</span>
+          <span data-cv="email">{{ cv.email|default:"" }}</span>
         </span>
-        <span class="contact-item" data-cv-container="telephone">
+        <span class="contact-item" data-cv-container="telephone" {% if not cv.telephone %}style="display:none;"{% endif %}>
           <svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
-          <span data-cv="telephone">{{ cv.telephone|default:"+33 1 44 20 30 40" }}</span>
+          <span data-cv="telephone">{{ cv.telephone|default:"" }}</span>
         </span>
-        <span class="contact-item" data-cv-container="adresse">
+        <span class="contact-item" data-cv-container="adresse" {% if not cv.adresse and not cv.ville %}style="display:none;"{% endif %}>
           <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
-          <span data-cv="adresse">{{ cv.adresse|default:"Paris 7e, France" }}</span>
+          <span data-cv="adresse">{{ cv.adresse|default:cv.ville|default:"" }}</span>
         </span>
       </div>
+      {% endif %}
     </div>
-    <div class="photo-box">
+    {% if cv.photo or cv.prenom or cv.nom %}
+    <div class="photo-container">
       {% if cv.photo %}
-        <img class="user-photo juridique-photo" src="{{ cv.photo.url }}" alt="{{ cv.prenom }} {{ cv.nom }}">
-      {% else %}
+        <img class="user-photo photo-sq" src="{{ cv.photo.url }}" alt="{{ cv.prenom }} {{ cv.nom }}">
+      {% elif cv.prenom or cv.nom %}
         <div class="juridique-monogram">{{ cv.prenom|slice:":1" }}{{ cv.nom|slice:":1" }}</div>
       {% endif %}
     </div>
+    {% endif %}
   </div>
 
-  <div class="juridique-grid">
-    <div class="column-left">
-      <div class="section-wrap" data-cv-section="profil">
-        <div class="section-title">Présentation du Cabinet & Parcours</div>
-        <p class="profile-body" data-cv="resume">{{ cv.resume|default:"Avocate au Barreau de Paris avec 16 ans d'exercice spécialisé en droit des affaires, gouvernance d'entreprise et conformité réglementaire. Conseillère de confiance auprès de comités d'administration et de directions financières dans les négociations transfrontalières et les contentieux complexes." }}</p>
+  <div class="juridique-body">
+    <div class="body-main">
+      {% if cv.description or cv.description %}
+      <div class="section-wrap" data-cv-section="profil" data-cv-container="description">
+        <div class="section-title">Présentation du Cabinet &amp; Parcours</div>
+        <p class="profile-text" data-cv="description">{{ cv.description|default:cv.description|default:""|linebreaksbr }}</p>
       </div>
-
-      <div class="section-wrap" data-cv-section="experiences">
-        <div class="section-title">Exercice Professionnel & Mandats</div>
-        <div data-cv-list="experiences">
-          {% for exp in cv.experiences.all %}
-          <div class="item-record">
-            <div class="item-row">
-              <span class="item-role">{{ exp.poste }}</span>
-              <span class="item-dates">{{ exp.date_debut|date:"Y" }} – {% if exp.actuel %}Présent{% else %}{{ exp.date_fin|date:"Y" }}{% endif %}</span>
+      {% endif %}
+      {% for section in sections %}
+        {% if section.type_section == "experience" and section.elements.all %}
+        <div class="section-wrap" data-cv-section="experiences">
+          <div class="section-title">{{ section.titre_affiche|default:"Exercice Professionnel &amp; Mandats" }}</div>
+          <div data-cv-list="experiences">
+            {% for el in section.elements.all %}
+            <div class="law-item">
+              <div class="item-header">
+                <span class="item-title">{{ el.titre }}</span>
+                {% if el.periode_affiche %}<span class="item-dates">{{ el.periode_affiche }}</span>{% endif %}
+              </div>
+              <div class="item-inst">{{ el.sous_titre }}{% if el.lieu %} | {{ el.lieu }}{% endif %}</div>
+              {% if el.description %}<p class="item-desc">{{ el.description|linebreaksbr }}</p>{% endif %}
             </div>
-            <div class="item-company">{{ exp.entreprise }}{% if exp.lieu %} | {{ exp.lieu }}{% endif %}</div>
-            <p class="item-desc">{{ exp.description }}</p>
+            {% endfor %}
           </div>
-          {% empty %}
-          <div class="item-record">
-            <div class="item-row">
-              <span class="item-role">Avocate Associée - Pôle Fusions & Droit Boursier</span>
-              <span class="item-dates">2016 – Présent</span>
-            </div>
-            <div class="item-company">Cabinet Montesquieu & Partenaires | Paris</div>
-            <p class="item-desc">Conseil juridique lors de transmissions d'entreprises, levées de fonds et structurations capitalistiques. Encadrement de 5 collaborateurs avocats.</p>
-          </div>
-          <div class="item-record">
-            <div class="item-row">
-              <span class="item-role">Directrice Juridique Adjointe</span>
-              <span class="item-dates">2010 – 2016</span>
-            </div>
-            <div class="item-company">Groupe Bancaire Européen | Paris</div>
-            <p class="item-desc">Supervision de la conformité aux directives européennes (MIFID II, RGPD, lutte anti-blanchiment). Gestion des relations avec l'AMF et l'ACPR.</p>
-          </div>
-          {% endfor %}
         </div>
-      </div>
-
-      <div class="section-wrap" data-cv-section="formations">
-        <div class="section-title">Titres & Diplômes Universitaires</div>
-        <div data-cv-list="formations">
-          {% for form in cv.formations.all %}
-          <div class="item-record">
-            <div class="item-row">
-              <span class="item-role">{{ form.diplome }}</span>
-              <span class="item-dates">{{ form.date_debut|date:"Y" }} – {{ form.date_fin|date:"Y" }}</span>
+        {% endif %}
+      {% endfor %}
+      {% for section in sections %}
+        {% if section.type_section == "projet" and section.elements.all %}
+        <div class="section-wrap" data-cv-section="projets">
+          <div class="section-title">{{ section.titre_affiche|default:"Contentieux Notables &amp; Arbitrages" }}</div>
+          <div data-cv-list="projets">
+            {% for el in section.elements.all %}
+            <div class="law-item">
+              <div class="item-header">
+                <span class="item-title">{{ el.titre }}</span>
+                {% if el.periode_affiche %}<span class="item-dates">{{ el.periode_affiche }}</span>{% endif %}
+              </div>
+              <div class="item-inst">{{ el.sous_titre }}{% if el.lieu %} | {{ el.lieu }}{% endif %}</div>
+              {% if el.description %}<p class="item-desc">{{ el.description|linebreaksbr }}</p>{% endif %}
             </div>
-            <div class="item-company">{{ form.etablissement }}{% if form.lieu %} | {{ form.lieu }}{% endif %}</div>
-            <p class="item-desc">{{ form.description }}</p>
+            {% endfor %}
           </div>
-          {% empty %}
-          <div class="item-record">
-            <div class="item-row">
-              <span class="item-role">Certificat d'Aptitude à la Profession d'Avocat (CAPA)</span>
-              <span class="item-dates">2008</span>
-            </div>
-            <div class="item-company">École de Formation du Barreau de Paris (EFB)</div>
-            <p class="item-desc">Prestation de serment au Barreau de Paris.</p>
-          </div>
-          <div class="item-record">
-            <div class="item-row">
-              <span class="item-role">Master 2 Droit des Affaires & Fiscalité (DJCE)</span>
-              <span class="item-dates">2006 – 2007</span>
-            </div>
-            <div class="item-company">Université Paris II Panthéon-Assas</div>
-            <p class="item-desc">Major de promotion. Spécialisation contrats internationaux et fiscalité des fusions.</p>
-          </div>
-          {% endfor %}
         </div>
-      </div>
+        {% endif %}
+      {% endfor %}
+      {% for section in sections %}
+        {% if section.type_section == "formation" and section.elements.all %}
+        <div class="section-wrap" data-cv-section="formations">
+          <div class="section-title">{{ section.titre_affiche|default:"Titres &amp; Diplômes Universitaires" }}</div>
+          <div data-cv-list="formations">
+            {% for el in section.elements.all %}
+            <div class="law-item">
+              <div class="item-header">
+                <span class="item-title">{{ el.titre }}</span>
+                {% if el.periode_affiche %}<span class="item-dates">{{ el.periode_affiche }}</span>{% endif %}
+              </div>
+              <div class="item-inst">{{ el.sous_titre }}{% if el.lieu %} | {{ el.lieu }}{% endif %}</div>
+              {% if el.description %}<p class="item-desc">{{ el.description|linebreaksbr }}</p>{% endif %}
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+      {% endfor %}
     </div>
-
-    <div class="column-right">
+    <div class="body-side">
+      {% if competences %}
       <div class="section-wrap" data-cv-section="competences">
         <div class="section-title">Champs de Compétences</div>
         <div data-cv-list="competences">
-          {% for comp in cv.competences.all %}
-          <div class="skill-unit">
-            <div class="skill-header">
+          {% for comp in competences %}
+          <div class="skill-item">
+            <div class="skill-row">
               <span>{{ comp.nom }}</span>
               <span>{{ comp.niveau }}%</span>
             </div>
-            <div class="skill-track">
-              <div class="skill-fill" style="width: {{ comp.niveau }}%;"></div>
+            <div class="bar-case">
+              <div class="bar-fill" style="width: {{ comp.niveau }}%;"></div>
             </div>
-          </div>
-          {% empty %}
-          <div class="skill-unit">
-            <div class="skill-header"><span>Droit des Sociétés & M&A</span><span>95%</span></div>
-            <div class="skill-track"><div class="skill-fill" style="width: 95%;"></div></div>
-          </div>
-          <div class="skill-unit">
-            <div class="skill-header"><span>Conformité & Régulation</span><span>90%</span></div>
-            <div class="skill-track"><div class="skill-fill" style="width: 90%;"></div></div>
-          </div>
-          <div class="skill-unit">
-            <div class="skill-header"><span>Contrats Internationaux</span><span>95%</span></div>
-            <div class="skill-track"><div class="skill-fill" style="width: 95%;"></div></div>
-          </div>
-          <div class="skill-unit">
-            <div class="skill-header"><span>Contentieux Commercial</span><span>85%</span></div>
-            <div class="skill-track"><div class="skill-fill" style="width: 85%;"></div></div>
           </div>
           {% endfor %}
         </div>
       </div>
-
+      {% endif %}
+      {% if langues %}
       <div class="section-wrap" data-cv-section="langues">
         <div class="section-title">Langues</div>
         <div data-cv-list="langues">
-          {% for lang in cv.langues.all %}
+          {% for lang in langues %}
           <div class="lang-row">
             <strong>{{ lang.nom }}</strong>
             <span>{{ lang.niveau }}</span>
           </div>
-          {% empty %}
-          <div class="lang-row">
-            <strong>Français</strong>
-            <span>Langue maternelle</span>
-          </div>
-          <div class="lang-row">
-            <strong>Anglais Juridique</strong>
-            <span>Bilingue (TOLES Advanced)</span>
-          </div>
-          <div class="lang-row">
-            <strong>Allemand</strong>
-            <span>Pratique professionnelle</span>
-          </div>
           {% endfor %}
         </div>
       </div>
-
+      {% endif %}
+      {% if hobbies %}
       <div class="section-wrap" data-cv-section="loisirs">
         <div class="section-title">Engagements</div>
-        <div style="font-size: 8.5pt; color: #555; line-height: 1.5; font-family: 'Inter', sans-serif;" data-cv-list="loisirs">
-          {% for c in cv.centres_interet.all %}
+        <div style="font-size: 8.5pt; color: #57606f; line-height: 1.5;" data-cv-list="loisirs">
+          {% for c in hobbies %}
           <div>• {{ c.nom }}</div>
-          {% empty %}
-          <div>• Membre de l'Association Française des Juristes d'Entreprise</div>
-          <div>• Chargée d'enseignement vacataire à Panthéon-Assas</div>
-          <div>• Philatélie & Histoire du droit</div>
           {% endfor %}
         </div>
       </div>
+      {% endif %}
     </div>
   </div>
 </div>

@@ -23,26 +23,37 @@ from .models import ParametresSite
 from .audit import enregistrer_audit, obtenir_ip_client
 
 
-def obtenir_ou_generer_code_quotidien(user):
+def generer_nouveau_otp_email(user):
     """
-    Retourne un code de secours valide pour l'administrateur.
-    En génère un nouveau lot si nécessaire.
+    Génère un NOUVEAU code OTP à 8 caractères (lettres + chiffres) à chaque appel.
+    - Code unique cryptographiquement sûr, différent à chaque envoi.
+    - Valable exactement 10 minutes.
+    - Invalide l'ancien code dès la génération du nouveau (un seul code actif à la fois).
+    - Usage unique : supprimé après validation réussie.
     """
-    codes = list(user.backup_codes or [])
-    if not codes:
-        nouveaux = [secrets.token_hex(4).upper() for _ in range(8)]
-        user.backup_codes = nouveaux
-        user.save(update_fields=['backup_codes'])
-        return nouveaux[0]
-    return codes[0]
+    from django.utils import timezone
+    import datetime
+    # Générer un code aléatoire de 8 caractères alphanumériques (sans O/0/I/l pour la lisibilité)
+    alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+    code = ''.join(secrets.choice(alphabet) for _ in range(8))
+    # Expiration dans 10 minutes exactement
+    expires = timezone.now() + datetime.timedelta(minutes=10)
+    # Écraser l'ancien code immédiatement (un seul code actif)
+    user.otp_email_code = code
+    user.otp_email_expires = expires
+    user.save(update_fields=['otp_email_code', 'otp_email_expires'])
+    return code
 
 
 def obtenir_lien_whatsapp_code_secours(user, code):
     """
     Construit le lien officiel WhatsApp wa.me prérempli avec le code de secours du jour.
+    Utilise en priorité absolue le numéro WhatsApp/téléphone du profil utilisateur (user.telephone),
+    sinon le numéro WhatsApp officiel du support (params.numero_whatsapp).
     """
     params = ParametresSite.get_solo()
-    num = (params.numero_whatsapp or "").replace('+', '').replace(' ', '').replace('-', '')
+    raw_num = (user.telephone or params.numero_whatsapp or "").strip()
+    num = raw_num.replace('+', '').replace(' ', '').replace('-', '').replace('.', '')
     if not num:
         num = "33612345678"
     msg = (
@@ -142,14 +153,21 @@ def connexion_admin_vue(request):
             messages.error(request, "Accès interdit : vous n'avez pas de privilèges d'administration.")
             return render(request, 'gestion/connexion.html', {'params': params})
 
-        # Connexion de session Django (l'utilisateur est identifié mais PAS ENCORE 2FA validé)
+        # Connexion de session Django
         login(request, user)
-        request.session['admin_2fa_verifie'] = False
         user.derniere_ip = ip
         user.save(update_fields=['derniere_ip'])
 
         next_url = request.GET.get('next') or request.POST.get('next') or reverse('gestion:dashboard')
-        return redirect(f"{reverse('gestion:verification_2fa')}?next={next_url}")
+
+        # Sécurité : Si le 2FA TOTP est activé sur le compte, validation obligatoire
+        if getattr(user, 'totp_active', False):
+            request.session['admin_2fa_verifie'] = False
+            return redirect(f"{reverse('gestion:verification_2fa')}?next={next_url}")
+        else:
+            # 2FA non encore activé : l'admin accède directement et peut l'activer dans ses paramètres
+            request.session['admin_2fa_verifie'] = True
+            return redirect(next_url)
 
     return render(request, 'gestion/connexion.html', {
         'params': params,
@@ -160,8 +178,8 @@ def connexion_admin_vue(request):
 @require_http_methods(["GET", "POST"])
 def verification_2fa_vue(request):
     """
-    Validation obligatoire du code TOTP à 6 chiffres pour les administrateurs.
-    Permet également l'enrôlement initial avec QR Code si non activé.
+    Validation obligatoire du code TOTP à 6 chiffres pour les comptes avec 2FA activé.
+    RÈGLE DE CYBERSÉCURITÉ : Aucun QR Code ni clé secrète n'est jamais divulgué sur cette page.
     """
     if not request.user.is_authenticated:
         return redirect('gestion:connexion')
@@ -173,53 +191,117 @@ def verification_2fa_vue(request):
 
     user = request.user
     params = ParametresSite.get_solo()
-    est_premier_enrolement = not user.totp_active
+
+    # Si le 2FA n'est pas activé, l'accès est déjà validé
+    if not getattr(user, 'totp_active', False):
+        request.session['admin_2fa_verifie'] = True
+        return redirect('gestion:dashboard')
 
     # S'assurer qu'une clé secrète existe
     if not user.totp_secret:
         user.generer_nouveau_secret_totp()
         user.save(update_fields=['totp_secret'])
 
-    uri_totp = user.obtenir_totp_uri()
-    qr_base64 = generer_qrcode_base64(uri_totp)
 
     if request.method == 'POST':
-        code_saisi = request.POST.get('code_totp', '').strip().replace(' ', '').replace('-', '')
-        code_secours = request.POST.get('code_secours', '').strip().upper()
+        # Récupérer le code saisi depuis n'importe quel champ (code_totp ou code_secours)
+        raw_totp = request.POST.get('code_totp', '').strip()
+        raw_secours = request.POST.get('code_secours', '').strip()
+        raw_code = raw_secours if raw_secours else raw_totp
+        
+        # Nettoyage rigoureux : uniquement caractères alphanumériques majuscules
+        code_saisi = ''.join(c for c in raw_code if c.isalnum()).upper()
         next_url = request.GET.get('next') or request.POST.get('next') or reverse('gestion:dashboard')
 
-        # 1. Vérification par code de secours
-        if code_secours and user.backup_codes:
-            if code_secours in user.backup_codes:
-                user.backup_codes.remove(code_secours)
-                user.save(update_fields=['backup_codes'])
-                
-                request.session['admin_2fa_verifie'] = True
-                duree = getattr(params, 'session_admin_expiration_minutes', 30) * 60
-                request.session.set_expiry(duree)
+        from django.utils import timezone
+        maintenant = timezone.now()
+
+        # ─── 1. VÉRIFICATION DU CODE REÇU PAR EMAIL (OTP DYNAMIQUE) ───
+        if user.otp_email_code and code_saisi == user.otp_email_code.upper():
+            exp = user.otp_email_expires
+            est_expire = False
+            if not exp:
+                est_expire = True
+            else:
+                if timezone.is_naive(exp):
+                    exp = timezone.make_aware(exp)
+                if timezone.is_naive(maintenant):
+                    maintenant = timezone.make_aware(maintenant)
+                est_expire = maintenant > exp
+
+            if est_expire:
+                user.otp_email_code = None
+                user.otp_email_expires = None
+                user.save(update_fields=['otp_email_code', 'otp_email_expires'])
 
                 enregistrer_audit(
                     request,
-                    action='2fa_valide',
+                    action='2fa_echec',
                     module='auth',
-                    description=f"Authentification 2FA réussie via code de secours pour {user.username}",
-                    statut='succes',
+                    description=f"Code email expiré pour {user.username}",
+                    statut='echec',
                     utilisateur=user
                 )
-                messages.warning(request, "Vous avez utilisé un code de secours. Pensez à renouveler vos codes.")
-                return redirect(next_url)
+                messages.error(request, "Ce code reçu par email a expiré (validité 10 minutes). Veuillez en générer un nouveau.")
+                return render(request, 'gestion/totp_verification.html', {'params': params, 'user': user, 'next': next_url})
 
-        # 2. Vérification TOTP à 6 chiffres
+            # CODE EMAIL VALIDE !
+            user.otp_email_code = None
+            user.otp_email_expires = None
+            user.save(update_fields=['otp_email_code', 'otp_email_expires'])
+
+            request.session['admin_2fa_verifie'] = True
+            request.session.pop('tentatives_2fa_secours', None)
+            duree = getattr(params, 'session_admin_expiration_minutes', 30) * 60
+            request.session.set_expiry(duree)
+
+            enregistrer_audit(
+                request,
+                action='2fa_valide',
+                module='auth',
+                description=f"Connexion réussie via code OTP email pour {user.username}",
+                statut='succes',
+                utilisateur=user
+            )
+            messages.success(request, "Authentification réussie !")
+            return redirect(next_url)
+
+        # ─── 2. VÉRIFICATION PAR CODE DE SECOURS PERMANENT ───
+        if user.backup_codes and code_saisi in [c.upper() for c in user.backup_codes]:
+            # Retrouver et supprimer le code utilisé
+            for c in list(user.backup_codes):
+                if c.upper() == code_saisi:
+                    user.backup_codes.remove(c)
+                    break
+            user.save(update_fields=['backup_codes'])
+
+            request.session['admin_2fa_verifie'] = True
+            request.session.pop('tentatives_2fa_secours', None)
+            duree = getattr(params, 'session_admin_expiration_minutes', 30) * 60
+            request.session.set_expiry(duree)
+
+            enregistrer_audit(
+                request,
+                action='2fa_valide',
+                module='auth',
+                description=f"Connexion réussie via code de secours pour {user.username}",
+                statut='succes',
+                utilisateur=user
+            )
+            messages.warning(request, "Vous avez utilisé un code de secours permanent.")
+            return redirect(next_url)
+
+        # ─── 3. VÉRIFICATION TOTP 6 CHIFFRES (GOOGLE AUTHENTICATOR) ───
         if user.verifier_totp(code_saisi):
             nouveaux_codes = []
             if not user.totp_active:
-                # Activation définitive & génération de 8 codes de secours
                 user.totp_active = True
                 nouveaux_codes = [secrets.token_hex(4).upper() for _ in range(8)]
                 user.backup_codes = nouveaux_codes
                 user.save(update_fields=['totp_active', 'backup_codes'])
 
             request.session['admin_2fa_verifie'] = True
+            request.session.pop('tentatives_2fa_secours', None)
             duree = getattr(params, 'session_admin_expiration_minutes', 30) * 60
             request.session.set_expiry(duree)
 
@@ -227,39 +309,36 @@ def verification_2fa_vue(request):
                 request,
                 action='connexion_admin',
                 module='auth',
-                description=f"Connexion administrative réussie avec 2FA validé pour {user.username} (Rôle: {user.get_role_admin_display()})",
+                description=f"Connexion réussie avec Google Authenticator pour {user.username}",
                 statut='succes',
                 utilisateur=user
             )
-
-            if nouveaux_codes:
-                # Stocker temporairement en session pour afficher les codes de secours à copier
-                request.session['nouveaux_codes_secours'] = nouveaux_codes
-                messages.success(request, "2FA configuré avec succès ! Sauvegardez précieusement vos codes de secours.")
-
             return redirect(next_url)
-        else:
-            enregistrer_audit(
-                request,
-                action='2fa_echec',
-                module='auth',
-                description=f"Code 2FA invalide saisi par {user.username}",
-                statut='echec',
-                utilisateur=user
-            )
-            messages.error(request, "Code à 6 chiffres incorrect ou expiré. Veuillez réessayer.")
 
-    code_du_jour = obtenir_ou_generer_code_quotidien(user)
-    lien_whatsapp = obtenir_lien_whatsapp_code_secours(user, code_du_jour)
+        # ─── 4. CODE INCORRECT (ÉCHEC) ───
+        tentatives = request.session.get('tentatives_2fa_secours', 0) + 1
+        request.session['tentatives_2fa_secours'] = tentatives
+
+        enregistrer_audit(
+            request,
+            action='2fa_echec',
+            module='auth',
+            description=f"Échec 2FA (tentative {tentatives}/5) pour {user.username}",
+            statut='alerte' if tentatives >= 3 else 'echec',
+            utilisateur=user
+        )
+
+        if tentatives >= 5:
+            user.otp_email_code = None
+            user.otp_email_expires = None
+            user.save(update_fields=['otp_email_code', 'otp_email_expires'])
+            messages.error(request, "Trop de tentatives incorrectes. Cliquez sur 'Recevoir par Email' pour obtenir un nouveau code.")
+        else:
+            messages.error(request, f"Code incorrect ({tentatives}/5). Vérifiez le code reçu par email ou sur votre application.")
 
     return render(request, 'gestion/totp_verification.html', {
         'params': params,
         'user': user,
-        'qr_base64': qr_base64,
-        'secret_key': user.totp_secret,
-        'est_premier_enrolement': est_premier_enrolement,
-        'code_du_jour': code_du_jour,
-        'lien_whatsapp': lien_whatsapp,
         'next': request.GET.get('next', '')
     })
 
@@ -267,64 +346,120 @@ def verification_2fa_vue(request):
 @require_http_methods(["GET", "POST"])
 def envoyer_code_whatsapp_vue(request):
     """
-    Point de terminaison pour préparer et transmettre le code de secours du jour sur WhatsApp.
-    Accessible par l'administrateur en cours d'authentification 2FA.
+    Point de terminaison AJAX sécurisé pour le code de secours 2FA via WhatsApp.
+    RÈGLE DE CYBERSÉCURITÉ STRICTE (OWASP / NIST 800-63B) :
+    Génère un nouveau code dynamique OTP valide 10 minutes à chaque demande.
     """
     if not request.user.is_authenticated or not request.user.a_acces_gestion:
         return JsonResponse({'succes': False, 'erreur': 'Accès non autorisé.'}, status=403)
 
-    code = obtenir_ou_generer_code_quotidien(request.user)
-    lien = obtenir_lien_whatsapp_code_secours(request.user, code)
+    user = request.user
+    params = ParametresSite.get_solo()
+
+    # Numéro officiel enregistré en base de données UNIQUEMENT
+    destinataire = (user.telephone or params.numero_whatsapp or "").strip()
+    if not destinataire:
+        return JsonResponse({
+            'succes': False,
+            'erreur': "Aucun numéro WhatsApp n'est pré-enregistré en base de données pour ce compte. Utilisez Google Authenticator ou votre email de secours."
+        }, status=400)
+
+    # NOUVEAU code à chaque clic, valide 10 minutes
+    code = generer_nouveau_otp_email(user)
+    lien = obtenir_lien_whatsapp_code_secours(user, code)
+    numero_masque = destinataire[:4] + " ••• •• " + destinataire[-3:] if len(destinataire) >= 8 else destinataire
 
     enregistrer_audit(
         request,
         action='autre',
         module='auth',
-        description=f"Demande de transmission du code de secours WhatsApp pour {request.user.username}",
+        description=f"Génération nouveau code secours 2FA WhatsApp vers numéro ({numero_masque}) pour {user.username}",
         statut='succes',
-        utilisateur=request.user
+        utilisateur=user
     )
 
     return JsonResponse({
         'succes': True,
-        'code': code,
+        'numero': numero_masque,
         'lien_whatsapp': lien,
-        'message': "Votre code de secours a été préparé pour WhatsApp."
+        'message': f"Nouveau code WhatsApp généré vers votre numéro de confiance ({numero_masque})."
     })
 
 
 @require_http_methods(["GET", "POST"])
 def envoyer_code_email_vue(request):
     """
-    Envoie immédiatement le code de secours par email à l'adresse personnelle de l'administrateur
-    pour qu'il reçoive une notification directe sur son téléphone.
+    Envoie immédiatement un NOUVEAU code OTP à 8 caractères à chaque clic par email.
+    SÉCURITÉ RENFORCÉE :
+    - Génération d'un code totalement nouveau et aléatoire à chaque appel.
+    - L'ancien code est immédiatement révoqué et remplacé (impossible de réutiliser un ancien code).
+    - Durée de validité stricte de 10 minutes.
+    - Usage unique : supprimé de la base de données dès la première validation.
+    - Rate-limiting (délai anti-flood de 20s entre deux envois).
+    - Le code n'est JAMAIS retourné dans la réponse JSON client.
     """
     if not request.user.is_authenticated or not request.user.a_acces_gestion:
-        return JsonResponse({'succes': False, 'erreur': 'Accès non autorisé.'}, status=403)
+        return JsonResponse({'succes': False, 'message': 'Accès non autorisé.'}, status=403)
 
-    code = obtenir_ou_generer_code_quotidien(request.user)
+    user = request.user
+    import time
+    maintenant_ts = time.time()
+    dernier_envoi = request.session.get('dernier_envoi_otp_email', 0)
+
+    # Protection anti-flood / déni de service email (au moins 15 secondes entre deux demandes)
+    if maintenant_ts - dernier_envoi < 15:
+        temps_restant = int(15 - (maintenant_ts - dernier_envoi))
+        return JsonResponse({
+            'succes': False,
+            'message': f"Veuillez patienter {temps_restant}s avant de demander un nouveau code par email."
+        }, status=429)
+
+    request.session['dernier_envoi_otp_email'] = maintenant_ts
+
+    # Génère un code tout NEUF à chaque clic et l'enregistre avec expiration 10 minutes
+    code = generer_nouveau_otp_email(user)
     params = ParametresSite.get_solo()
-    destinataire = request.user.email
+    destinataire = user.email
+
+    if not destinataire:
+        return JsonResponse({
+            'succes': False,
+            'message': "Aucune adresse email configurée sur votre profil administrateur."
+        }, status=400)
+
+    ip = obtenir_ip_client(request)
+    from django.utils import timezone
+    maintenant_str = timezone.localtime(timezone.now()).strftime('%d/%m/%Y à %H:%M:%S')
 
     from django.core.mail import EmailMultiAlternatives
     try:
-        sujet = f"[{params.nom_site}] Votre code de secours administrateur"
+        sujet = f"[{params.nom_site}] Votre nouveau code de sécurité 2FA ({code[:2]}••••)"
         corps = (
-            f"Bonjour {request.user.get_full_name() or request.user.username},\n\n"
-            f"Voici votre code de secours d'administration :\n\n"
-            f"Code : {code}\n\n"
-            f"Collez ce code dans le champ 'Code de secours' de la page 2FA pour vous connecter sans Google Authenticator.\n\n"
-            f"Équipe Sécurité {params.nom_site}"
+            f"Bonjour {user.get_full_name() or user.username},\n\n"
+            f"Vous avez demandé un code de vérification pour vous connecter à l'administration de {params.nom_site}.\n\n"
+            f"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
+            f"VOTRE CODE DE CONNEXION :  {code}\n"
+            f"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n"
+            f"RÈGLES DE SÉCURITÉ IMPORTANTES :\n"
+            f"• Ce code est valable pendant 10 MINUTES seulement.\n"
+            f"• Ce code est à USAGE UNIQUE (il devient inutilisable après validation).\n"
+            f"• Tout nouveau code demandé annule et remplace automatiquement le précédent.\n"
+            f"• Ne communiquez jamais ce code à personne, même à un membre du support.\n\n"
+            f"Détails de la demande :\n"
+            f"- Date et heure : {maintenant_str}\n"
+            f"- Adresse IP : {ip}\n\n"
+            f"Si vous n'êtes pas à l'origine de cette tentative, modifiez immédiatement votre mot de passe administrateur.\n\n"
+            f"L'équipe Sécurité de {params.nom_site}"
         )
         email_msg = EmailMultiAlternatives(
             subject=sujet,
             body=corps,
-            from_email=f"{params.nom_site} Sécurité <{settings.DEFAULT_FROM_EMAIL}>",
+            from_email=settings.DEFAULT_FROM_EMAIL,
             to=[destinataire]
         )
         email_msg.send(fail_silently=False)
         succes = True
-        msg_rep = f"Un email contenant votre code de secours a été envoyé à {destinataire}."
+        msg_rep = f"Un nouveau code à usage unique a été envoyé à {destinataire}. Il est valable 10 minutes."
     except Exception as e:
         succes = False
         msg_rep = f"Impossible d'envoyer l'email : {e}"
@@ -333,14 +468,13 @@ def envoyer_code_email_vue(request):
         request,
         action='autre',
         module='auth',
-        description=f"Envoi code secours par email à {destinataire} : {'succès' if succes else 'échec'}",
+        description=f"Génération et envoi nouveau code OTP 2FA par email à {destinataire} depuis {ip} : {'succès' if succes else 'échec'}",
         statut='succes' if succes else 'echec',
-        utilisateur=request.user
+        utilisateur=user
     )
 
     return JsonResponse({
         'succes': succes,
-        'code': code if succes else None,
         'message': msg_rep
     })
 

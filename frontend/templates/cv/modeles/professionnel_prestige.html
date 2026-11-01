@@ -194,111 +194,116 @@
   </style>
 
   <div class="prestige-header">
-    <div class="prestige-photo-wrap">
+    {% if cv.photo or cv.prenom or cv.nom %}
+    <div class="photo-container">
       {% if cv.photo %}
         <img class="user-photo prestige-photo" src="{{ cv.photo.url }}" alt="{{ cv.prenom }} {{ cv.nom }}">
-      {% else %}
+      {% elif cv.prenom or cv.nom %}
         <div class="prestige-monogram">{{ cv.prenom|slice:":1" }}{{ cv.nom|slice:":1" }}</div>
       {% endif %}
     </div>
-    <h1 class="prestige-name"><span data-cv="prenom">{{ cv.prenom|default:"Béatrice" }}</span> <span data-cv="nom">{{ cv.nom|default:"De La Tour" }}</span></h1>
-    <div class="prestige-title" data-cv="titre">{{ cv.titre|default:"Directrice de la Communication & Relations Publiques" }}</div>
-    <div class="prestige-contacts">
-      <span class="contact-item" data-cv-container="email">
-        <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
-        <span data-cv="email">{{ cv.email|default:"beatrice.delatour@maison-prestige.fr" }}</span>
-      </span>
-      <span class="contact-item" data-cv-container="telephone">
-        <svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
-        <span data-cv="telephone">{{ cv.telephone|default:"+33 1 40 50 60 70" }}</span>
-      </span>
-      <span class="contact-item" data-cv-container="adresse">
-        <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
-        <span data-cv="adresse">{{ cv.adresse|default:"Paris 16e, France" }}</span>
-      </span>
-    </div>
+    {% endif %}
+      <h1 class="prestige-name">
+        {% if cv.prenom or cv.nom %}
+          <span data-cv="prenom">{{ cv.prenom }}</span> <span data-cv="nom">{{ cv.nom }}</span>
+        {% else %}
+          <span data-cv="placeholder-titre">Curriculum vitae</span>
+          <span data-cv="prenom" style="display:none;"></span>
+          <span data-cv="nom" style="display:none;"></span>
+        {% endif %}
+      </h1>
+      <div class="prestige-title" data-cv="titre" {% if not cv.poste_recherche and not cv.poste_recherche %}style="display:none;"{% endif %}>{{ cv.poste_recherche|default:cv.poste_recherche|default:"" }}</div>
+      {% if cv.email or cv.telephone or cv.adresse or cv.ville %}
+      <div class="contact-row">
+        <span class="contact-item" data-cv-container="email" {% if not cv.email %}style="display:none;"{% endif %}>
+          <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+          <span data-cv="email">{{ cv.email|default:"" }}</span>
+        </span>
+        <span class="contact-item" data-cv-container="telephone" {% if not cv.telephone %}style="display:none;"{% endif %}>
+          <svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+          <span data-cv="telephone">{{ cv.telephone|default:"" }}</span>
+        </span>
+        <span class="contact-item" data-cv-container="adresse" {% if not cv.adresse and not cv.ville %}style="display:none;"{% endif %}>
+          <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+          <span data-cv="adresse">{{ cv.adresse|default:cv.ville|default:"" }}</span>
+        </span>
+      </div>
+      {% endif %}
   </div>
 
   <div class="prestige-body">
     <div class="main-column">
-      <div class="prestige-block" data-cv-section="profil">
-        <div class="section-title">Profil & Philosophie</div>
-        <p class="profile-quote" data-cv="resume">{{ cv.resume|default:"Professionnelle chevronnée de la communication d'influence et de la valorisation de marque dans l'univers du luxe et des institutions de prestige. Expertise reconnue en communication de crise, mécénat culturel et relations presse internationales." }}</p>
+      {% if cv.description or cv.description %}
+      <div class="prestige-block" data-cv-section="profil" data-cv-container="description">
+        <div class="section-title">Profil &amp; Philosophie</div>
+        <p class="profile-text" data-cv="description">{{ cv.description|default:cv.description|default:""|linebreaksbr }}</p>
       </div>
-
-      <div class="prestige-block" data-cv-section="experiences">
-        <div class="section-title">Expériences de Prestige</div>
-        <div data-cv-list="experiences">
-          {% for exp in cv.experiences.all %}
-          <div class="item-box">
-            <div class="item-top">
-              <span class="item-title">{{ exp.poste }}</span>
-              <span class="item-period">{{ exp.date_debut|date:"Y" }} – {% if exp.actuel %}Présent{% else %}{{ exp.date_fin|date:"Y" }}{% endif %}</span>
+      {% endif %}
+      {% for section in sections %}
+        {% if section.type_section == "experience" and section.elements.all %}
+        <div class="prestige-block" data-cv-section="experiences">
+          <div class="section-title">{{ section.titre_affiche|default:"Expériences de Prestige" }}</div>
+          <div data-cv-list="experiences">
+            {% for el in section.elements.all %}
+            <div class="item-box">
+              <div class="item-top">
+                <span class="item-title">{{ el.titre }}</span>
+                {% if el.periode_affiche %}<span class="item-period">{{ el.periode_affiche }}</span>{% endif %}
+              </div>
+              <div class="item-sub">{{ el.sous_titre }}{% if el.lieu %} | {{ el.lieu }}{% endif %}</div>
+              {% if el.description %}<p class="item-text">{{ el.description|linebreaksbr }}</p>{% endif %}
             </div>
-            <div class="item-sub">{{ exp.entreprise }}{% if exp.lieu %} | {{ exp.lieu }}{% endif %}</div>
-            <p class="item-text">{{ exp.description }}</p>
+            {% endfor %}
           </div>
-          {% empty %}
-          <div class="item-box">
-            <div class="item-top">
-              <span class="item-title">Directrice de la Marque & Rayonnement</span>
-              <span class="item-period">2017 – Présent</span>
-            </div>
-            <div class="item-sub">Maison Haute Horlogerie | Paris & Genève</div>
-            <p class="item-text">Définition et orchestration de la stratégie d'image mondiale, gestion d'un portefeuille d'ambassadeurs d'envergure internationale et pilotage des événements de gala annuels.</p>
-          </div>
-          <div class="item-box">
-            <div class="item-top">
-              <span class="item-title">Responsable Relations Extérieures & Mécénat</span>
-              <span class="item-period">2011 – 2017</span>
-            </div>
-            <div class="item-sub">Fondation Patrimoine & Création | Paris</div>
-            <p class="item-text">Développement de partenariats majeurs avec les grands musées nationaux, pilotage de campagnes médias européennes et gestion de l'image institutionnelle.</p>
-          </div>
-          {% endfor %}
         </div>
-      </div>
-
-      <div class="prestige-block" data-cv-section="formations">
-        <div class="section-title">Formation & Titres Académiques</div>
-        <div data-cv-list="formations">
-          {% for form in cv.formations.all %}
-          <div class="item-box">
-            <div class="item-top">
-              <span class="item-title">{{ form.diplome }}</span>
-              <span class="item-period">{{ form.date_debut|date:"Y" }} – {{ form.date_fin|date:"Y" }}</span>
+        {% endif %}
+      {% endfor %}
+      {% for section in sections %}
+        {% if section.type_section == "projet" and section.elements.all %}
+        <div class="prestige-block" data-cv-section="projets">
+          <div class="section-title">{{ section.titre_affiche|default:"Projets &amp; Réalisations" }}</div>
+          <div data-cv-list="projets">
+            {% for el in section.elements.all %}
+            <div class="item-box">
+              <div class="item-top">
+                <span class="item-title">{{ el.titre }}</span>
+                {% if el.periode_affiche %}<span class="item-period">{{ el.periode_affiche }}</span>{% endif %}
+              </div>
+              <div class="item-sub">{{ el.sous_titre }}{% if el.lieu %} | {{ el.lieu }}{% endif %}</div>
+              {% if el.description %}<p class="item-text">{{ el.description|linebreaksbr }}</p>{% endif %}
             </div>
-            <div class="item-sub">{{ form.etablissement }}{% if form.lieu %} | {{ form.lieu }}{% endif %}</div>
-            <p class="item-text">{{ form.description }}</p>
+            {% endfor %}
           </div>
-          {% empty %}
-          <div class="item-box">
-            <div class="item-top">
-              <span class="item-title">Master 2 Communication des Entreprises & des Institutions</span>
-              <span class="item-period">2009 – 2011</span>
-            </div>
-            <div class="item-sub">CELSA Sorbonne Université | Paris</div>
-            <p class="item-text">Mention Très Bien. Spécialisation stratégie de réputation et gestion des affaires publiques.</p>
-          </div>
-          <div class="item-box">
-            <div class="item-top">
-              <span class="item-title">Licence en Lettres Modernes & Histoire de l'Art</span>
-              <span class="item-period">2006 – 2009</span>
-            </div>
-            <div class="item-sub">Université Paris-Sorbonne (Paris IV)</div>
-            <p class="item-text">Culture humaniste, rhétorique et analyse iconographique.</p>
-          </div>
-          {% endfor %}
         </div>
-      </div>
+        {% endif %}
+      {% endfor %}
+      {% for section in sections %}
+        {% if section.type_section == "formation" and section.elements.all %}
+        <div class="prestige-block" data-cv-section="formations">
+          <div class="section-title">{{ section.titre_affiche|default:"Formation &amp; Titres Académiques" }}</div>
+          <div data-cv-list="formations">
+            {% for el in section.elements.all %}
+            <div class="item-box">
+              <div class="item-top">
+                <span class="item-title">{{ el.titre }}</span>
+                {% if el.periode_affiche %}<span class="item-period">{{ el.periode_affiche }}</span>{% endif %}
+              </div>
+              <div class="item-sub">{{ el.sous_titre }}{% if el.lieu %} | {{ el.lieu }}{% endif %}</div>
+              {% if el.description %}<p class="item-text">{{ el.description|linebreaksbr }}</p>{% endif %}
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+      {% endfor %}
     </div>
-
     <div class="side-column">
+      {% if competences %}
       <div class="prestige-block" data-cv-section="competences">
         <div class="section-title">Expertises Clés</div>
         <div data-cv-list="competences">
-          {% for comp in cv.competences.all %}
-          <div class="skill-box">
+          {% for comp in competences %}
+          <div class="skill-item">
             <div class="skill-row">
               <span>{{ comp.nom }}</span>
               <span>{{ comp.niveau }}%</span>
@@ -307,68 +312,33 @@
               <div class="bar-fill" style="width: {{ comp.niveau }}%;"></div>
             </div>
           </div>
-          {% empty %}
-          <div class="skill-box">
-            <div class="skill-row"><span>Relations Publiques & Médias</span><span>95%</span></div>
-            <div class="bar-container"><div class="bar-fill" style="width: 95%;"></div></div>
-          </div>
-          <div class="skill-box">
-            <div class="skill-row"><span>Communication de Crise</span><span>90%</span></div>
-            <div class="bar-container"><div class="bar-fill" style="width: 90%;"></div></div>
-          </div>
-          <div class="skill-box">
-            <div class="skill-row"><span>Storytelling & Image de Marque</span><span>95%</span></div>
-            <div class="bar-container"><div class="bar-fill" style="width: 95%;"></div></div>
-          </div>
-          <div class="skill-box">
-            <div class="skill-row"><span>Organisation d'Événements VIP</span><span>90%</span></div>
-            <div class="bar-container"><div class="bar-fill" style="width: 90%;"></div></div>
-          </div>
-          <div class="skill-box">
-            <div class="skill-row"><span>Mécénat & Philanthropie</span><span>85%</span></div>
-            <div class="bar-container"><div class="bar-fill" style="width: 85%;"></div></div>
-          </div>
           {% endfor %}
         </div>
       </div>
-
+      {% endif %}
+      {% if langues %}
       <div class="prestige-block" data-cv-section="langues">
         <div class="section-title">Langues</div>
         <div data-cv-list="langues">
-          {% for lang in cv.langues.all %}
-          <div class="lang-line">
+          {% for lang in langues %}
+          <div class="lang-row">
             <strong>{{ lang.nom }}</strong>
             <span>{{ lang.niveau }}</span>
           </div>
-          {% empty %}
-          <div class="lang-line">
-            <strong>Français</strong>
-            <span>Langue maternelle</span>
-          </div>
-          <div class="lang-line">
-            <strong>Anglais</strong>
-            <span>Bilingue (biculturel)</span>
-          </div>
-          <div class="lang-line">
-            <strong>Italien</strong>
-            <span>Maîtrise professionnelle</span>
-          </div>
           {% endfor %}
         </div>
       </div>
-
+      {% endif %}
+      {% if hobbies %}
       <div class="prestige-block" data-cv-section="loisirs">
-        <div class="section-title">Passions & Engagements</div>
-        <div style="font-size: 8.5pt; color: #57606f; line-height: 1.5; font-family: 'Inter', sans-serif;" data-cv-list="loisirs">
-          {% for c in cv.centres_interet.all %}
+        <div class="section-title">Passions &amp; Engagements</div>
+        <div style="font-size: 8.5pt; color: #57606f; line-height: 1.5;" data-cv-list="loisirs">
+          {% for c in hobbies %}
           <div>• {{ c.nom }}</div>
-          {% empty %}
-          <div>• Amis du Musée du Louvre (membre bienfaiteur)</div>
-          <div>• Littérature classique française du XIXe siècle</div>
-          <div>• Pratique du piano à queue</div>
           {% endfor %}
         </div>
       </div>
+      {% endif %}
     </div>
   </div>
 </div>

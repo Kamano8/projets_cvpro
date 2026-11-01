@@ -4,14 +4,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CV Tech — {{ cv.prenom|default:'Arthur' }} {{ cv.nom|default:'Lemoine' }}</title>
+<title>CV Tech — {{ cv.prenom|default:'' }} {{ cv.nom|default:'' }}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <style>
   .cv-tpl--moderne-tech {
-    --accent: var(--cv-color, var(--primary, #0284c7));
+    --accent: var(--cv-color, var(--primary, #15803d));
     --accent-light: color-mix(in srgb, var(--accent) 15%, transparent);
     --dark-bg: var(--sidebar-bg, var(--dark-bg, #090d16));
     --main-text: #0f172a;
@@ -226,7 +226,7 @@
         <img src="{{ cv.photo.url }}" alt="Photo" class="user-photo">
       {% else %}
         <div class="monogram">
-          {{ cv.prenom|default:'A'|slice:':1' }}{{ cv.nom|default:'L'|slice:':1' }}
+          {{ cv.prenom|default:''|slice:':1' }}{{ cv.nom|default:''|slice:':1' }}
         </div>
       {% endif %}
     </div>
@@ -241,7 +241,7 @@
         <i class="fa-solid fa-phone"></i> <span data-cv="telephone">{{ cv.telephone|default:'' }}</span>
       </div>
       <div class="c-row" data-cv-container="ville" {% if not cv.ville %}style="display:none;"{% endif %}>
-        <i class="fa-solid fa-location-dot"></i> <span data-cv="ville">{{ cv.ville|default:'' }}{% if cv.pays %}, {{ cv.pays }}{% endif %}</span>
+        <i class="fa-solid fa-location-dot"></i> <span data-cv="ville">{{ cv.ville|default:'Conakry' }}{% if cv.pays %}, {{ cv.pays }}{% endif %}</span>
       </div>
       <div class="c-row" data-cv-container="linkedin" {% if not cv.linkedin %}style="display:none;"{% endif %}>
         <i class="fa-brands fa-linkedin"></i> <span data-cv="linkedin">{{ cv.linkedin|default:'' }}</span>
@@ -293,10 +293,15 @@
   <main class="tech-main">
     <div>
       <h1 class="fullname">
-        <span data-cv="prenom">{{ cv.prenom|default:'Arthur' }}</span>
-        <span data-cv="nom">{{ cv.nom|default:'Lemoine' }}</span>
+        {% if cv.prenom or cv.nom %}
+          <span data-cv="prenom">{{ cv.prenom }}</span> <span data-cv="nom">{{ cv.nom }}</span>
+        {% else %}
+          <span data-cv="placeholder-titre">Curriculum vitae</span>
+          <span data-cv="prenom" style="display:none;"></span>
+          <span data-cv="nom" style="display:none;"></span>
+        {% endif %}
       </h1>
-      <div class="role" data-cv="poste">{{ cv.poste_recherche|default:'Architecte Cloud & Ingénieur DevOps' }}</div>
+      <div class="role" data-cv="poste">{{ cv.poste_recherche|default:'' }}</div>
     </div>
 
     <!-- Profil -->

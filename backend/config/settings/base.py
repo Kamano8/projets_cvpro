@@ -222,14 +222,21 @@ SPECTACULAR_SETTINGS = {
     'SERVE_INCLUDE_SCHEMA': False,
 }
 
-# CORS par défaut (peut être surchargé en production)
+# CORS & CSRF par défaut
 CORS_ALLOW_ALL_ORIGINS = True
+CSRF_TRUSTED_ORIGINS = [
+    'http://127.0.0.1:8100',
+    'http://localhost:8100',
+    'http://127.0.0.1:8000',
+    'http://localhost:8000',
+]
 
 # ==============================================================================
 # SÉCURITÉ AUTHENTIFICATION & LIMITATION DES TENTATIVES (AXES)
 # ==============================================================================
 AUTHENTICATION_BACKENDS = [
     'axes.backends.AxesStandaloneBackend',
+    'comptes.backends.EmailOrUsernameBackend',
     'django.contrib.auth.backends.ModelBackend',
 ]
 

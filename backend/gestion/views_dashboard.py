@@ -4,7 +4,7 @@ Fournit une vue d'ensemble des métriques de la plateforme et du journal d'audit
 """
 
 from datetime import timedelta
-from django.db.models import Count
+from django.db.models import Count, Q
 from django.shortcuts import render
 from django.utils import timezone
 
@@ -54,6 +54,14 @@ def dashboard_vue(request):
     # Dernier flux d'audit (10 dernières actions)
     flux_audit = JournalAudit.objects.select_related('utilisateur', 'cible_utilisateur')[:10]
 
+    # Derniers clients inscrits (utilisateurs standard uniquement)
+    derniers_clients = Utilisateur.objects.filter(
+        role_admin=Utilisateur.ROLE_UTILISATEUR
+    ).annotate(
+        nb_cvs=Count('cvs', distinct=True),
+        nb_formations=Count('formations', distinct=True)
+    ).order_by('-date_inscription')[:10]
+
     # Codes de secours affichés une seule fois après configuration 2FA
     nouveaux_codes_secours = request.session.pop('nouveaux_codes_secours', None)
 
@@ -74,6 +82,7 @@ def dashboard_vue(request):
             'total_admins': total_admins,
         },
         'flux_audit': flux_audit,
+        'derniers_clients': derniers_clients,
         'nouveaux_codes_secours': nouveaux_codes_secours,
     }
 

@@ -1,10 +1,10 @@
-{% load static %}
+﻿{% load static %}
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CV Éditorial — {{ cv.prenom|default:'Camille' }} {{ cv.nom|default:'Bertrand' }}</title>
+<title>CV Éditorial — {{ cv.prenom|default:'' }} {{ cv.nom|default:'' }}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
@@ -175,10 +175,15 @@
   <header class="edit-top">
     <div>
       <h1 class="fullname">
-        <span data-cv="prenom">{{ cv.prenom|default:'Camille' }}</span>
-        <span data-cv="nom">{{ cv.nom|default:'Bertrand' }}</span>
+        {% if cv.prenom or cv.nom %}
+          <span data-cv="prenom">{{ cv.prenom }}</span> <span data-cv="nom">{{ cv.nom }}</span>
+        {% else %}
+          <span data-cv="placeholder-titre">Curriculum vitae</span>
+          <span data-cv="prenom" style="display:none;"></span>
+          <span data-cv="nom" style="display:none;"></span>
+        {% endif %}
       </h1>
-      <div class="role" data-cv="poste">{{ cv.poste_recherche|default:'Rédactrice en Chef & Responsable Communication' }}</div>
+      <div class="role" data-cv="poste">{{ cv.poste_recherche|default:'' }}</div>
     </div>
 
     <div class="photo-frame">
@@ -186,7 +191,7 @@
         <img src="{{ cv.photo.url }}" alt="Photo" class="user-photo">
       {% else %}
         <div class="monogram">
-          {{ cv.prenom|default:'C'|slice:':1' }}{{ cv.nom|default:'B'|slice:':1' }}
+          {{ cv.prenom|default:''|slice:':1' }}{{ cv.nom|default:''|slice:':1' }}
         </div>
       {% endif %}
     </div>
@@ -201,7 +206,7 @@
       <i class="fa-solid fa-phone"></i> <span data-cv="telephone">{{ cv.telephone|default:'' }}</span>
     </div>
     <div data-cv-container="ville" {% if not cv.ville %}style="display:none;"{% endif %}>
-      <i class="fa-solid fa-location-dot"></i> <span data-cv="ville">{{ cv.ville|default:'' }}{% if cv.pays %}, {{ cv.pays }}{% endif %}</span>
+      <i class="fa-solid fa-location-dot"></i> <span data-cv="ville">{{ cv.ville|default:'Conakry' }}{% if cv.pays %}, {{ cv.pays }}{% endif %}</span>
     </div>
     <div data-cv-container="linkedin" {% if not cv.linkedin %}style="display:none;"{% endif %}>
       <i class="fa-brands fa-linkedin"></i> <span data-cv="linkedin">{{ cv.linkedin|default:'' }}</span>

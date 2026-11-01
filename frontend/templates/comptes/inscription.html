@@ -248,9 +248,10 @@
                 </div>
 
                 <div class="form-field">
-                    <label for="id_email">Adresse e-mail <span style="color:var(--text-muted); font-weight:400">(optionnel)</span></label>
+                    <label for="id_email">Adresse e-mail <span style="color:var(--text-danger); font-weight:700">*</span></label>
                     <input type="email"
                            id="id_email" name="email"
+                           required
                            autocomplete="email"
                            placeholder="exemple@email.com"
                            value="{{ form.email.value|default:'' }}"
@@ -259,6 +260,22 @@
                     <div class="field-error">
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
                         {{ form.email.errors.0 }}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="form-field">
+                    <label for="id_telephone">Numéro WhatsApp / Téléphone <span style="color:var(--text-muted); font-weight:400">(pour codes de sécurité 2FA)</span></label>
+                    <input type="tel"
+                           id="id_telephone" name="telephone"
+                           autocomplete="tel"
+                           placeholder="ex : +224 620 00 00 00 ou +33 6 12 34 56 78"
+                           value="{{ form.telephone.value|default:'' }}"
+                           class="{% if form.telephone.errors %}is-error{% endif %}">
+                    {% if form.telephone.errors %}
+                    <div class="field-error">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                        {{ form.telephone.errors.0 }}
                     </div>
                     {% endif %}
                 </div>

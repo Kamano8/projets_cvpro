@@ -775,8 +775,13 @@
                     Bienvenue sur votre espace de pilotage central. Concevez des CV professionnels haute fidélité, pilotez vos sessions de formation et générez des certificats officiels sécurisés.
                 </p>
             </div>
-            <div class="hero-actions" style="display: flex; align-items: center; gap: 12px;">
+            <div class="hero-actions" style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
                 {% include 'partials/theme_toggle.html' %}
+                {% if request.user.a_acces_gestion %}
+                <a href="{% url 'gestion:dashboard' %}" class="hero-btn" style="background: linear-gradient(135deg, #1E40AF, #2563EB); color: #FFFFFF; border: 1px solid rgba(255,255,255,0.3); box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);" title="Retourner à votre tableau de bord personnel d'administration">
+                    <i class="fa-solid fa-shield-halved"></i> Tableau de bord Admin
+                </a>
+                {% endif %}
                 <a href="{% url 'cv:creer_cv' %}" class="hero-btn hero-btn-white">
                     <i class="fa-solid fa-plus"></i> Créer un CV
                 </a>

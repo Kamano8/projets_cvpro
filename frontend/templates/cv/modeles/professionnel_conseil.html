@@ -185,113 +185,109 @@
 
   <div class="conseil-header">
     <div class="conseil-title-block">
-      <h1 class="conseil-name"><span data-cv="prenom">{{ cv.prenom|default:"Hélène" }}</span> <span data-cv="nom">{{ cv.nom|default:"Vandamme" }}</span></h1>
-      <div class="conseil-subtitle" data-cv="titre">{{ cv.titre|default:"Consultante Senior en Stratégie & Organisation" }}</div>
-      <div class="conseil-contacts">
-        <span class="contact-item" data-cv-container="email">
+      <h1 class="conseil-name">
+        {% if cv.prenom or cv.nom %}
+          <span data-cv="prenom">{{ cv.prenom }}</span> <span data-cv="nom">{{ cv.nom }}</span>
+        {% else %}
+          <span data-cv="placeholder-titre">Curriculum vitae</span>
+          <span data-cv="prenom" style="display:none;"></span>
+          <span data-cv="nom" style="display:none;"></span>
+        {% endif %}
+      </h1>
+      <div class="conseil-subtitle" data-cv="titre" {% if not cv.poste_recherche and not cv.poste_recherche %}style="display:none;"{% endif %}>{{ cv.poste_recherche|default:cv.poste_recherche|default:"" }}</div>
+      {% if cv.email or cv.telephone or cv.adresse or cv.ville %}
+      <div class="contact-row">
+        <span class="contact-item" data-cv-container="email" {% if not cv.email %}style="display:none;"{% endif %}>
           <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
-          <span data-cv="email">{{ cv.email|default:"h.vandamme@strategy-advisory.fr" }}</span>
+          <span data-cv="email">{{ cv.email|default:"" }}</span>
         </span>
-        <span class="contact-item" data-cv-container="telephone">
+        <span class="contact-item" data-cv-container="telephone" {% if not cv.telephone %}style="display:none;"{% endif %}>
           <svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
-          <span data-cv="telephone">{{ cv.telephone|default:"+33 1 42 68 90 12" }}</span>
+          <span data-cv="telephone">{{ cv.telephone|default:"" }}</span>
         </span>
-        <span class="contact-item" data-cv-container="adresse">
+        <span class="contact-item" data-cv-container="adresse" {% if not cv.adresse and not cv.ville %}style="display:none;"{% endif %}>
           <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
-          <span data-cv="adresse">{{ cv.adresse|default:"Paris 8e, France" }}</span>
+          <span data-cv="adresse">{{ cv.adresse|default:cv.ville|default:"" }}</span>
         </span>
       </div>
+      {% endif %}
     </div>
-    <div class="conseil-photo-box">
+    {% if cv.photo or cv.prenom or cv.nom %}
+    <div class="photo-container">
       {% if cv.photo %}
         <img class="user-photo conseil-photo" src="{{ cv.photo.url }}" alt="{{ cv.prenom }} {{ cv.nom }}">
-      {% else %}
+      {% elif cv.prenom or cv.nom %}
         <div class="conseil-monogram">{{ cv.prenom|slice:":1" }}{{ cv.nom|slice:":1" }}</div>
       {% endif %}
     </div>
+    {% endif %}
   </div>
 
   <div class="conseil-layout">
     <div class="main-column">
-      <div class="section-block" data-cv-section="profil">
+      {% if cv.description or cv.description %}
+      <div class="section-block" data-cv-section="profil" data-cv-container="description">
         <div class="section-heading">Synthèse Exécutive</div>
-        <p class="profile-summary" data-cv="resume">{{ cv.resume|default:"Consultante expérimentée avec 11 ans de pratique au sein de cabinets de conseil de premier plan. Spécialiste de la transformation des modèles opérationnels, de la conduite du changement à grande échelle et de l'alignement stratégique des comités de direction." }}</p>
+        <p class="profile-text" data-cv="description">{{ cv.description|default:cv.description|default:""|linebreaksbr }}</p>
       </div>
-
-      <div class="section-block" data-cv-section="experiences">
-        <div class="section-heading">Missions & Expériences Notables</div>
-        <div data-cv-list="experiences">
-          {% for exp in cv.experiences.all %}
-          <div class="exp-entry">
-            <div class="exp-head">
-              <span class="exp-role">{{ exp.poste }}</span>
-              <span class="exp-date">{{ exp.date_debut|date:"Y" }} – {% if exp.actuel %}Présent{% else %}{{ exp.date_fin|date:"Y" }}{% endif %}</span>
+      {% endif %}
+      {% for section in sections %}
+        {% if section.type_section == "experience" and section.elements.all %}
+        <div class="section-block" data-cv-section="experiences">
+          <div class="section-heading">{{ section.titre_affiche|default:"Missions &amp; Expériences Notables" }}</div>
+          <div data-cv-list="experiences">
+            {% for el in section.elements.all %}
+            <div class="exp-entry">
+              <div class="exp-head"><span class="exp-role">{{ el.titre }}</span>{% if el.periode_affiche %}<span class="exp-date">{{ el.periode_affiche }}</span>{% endif %}</div>
+              <div class="exp-company">{{ el.sous_titre }}{% if el.lieu %} | {{ el.lieu }}{% endif %}</div>
+              {% if el.description %}<p class="exp-desc">{{ el.description|linebreaksbr }}</p>{% endif %}
             </div>
-            <div class="exp-company">{{ exp.entreprise }}{% if exp.lieu %} | {{ exp.lieu }}{% endif %}</div>
-            <p class="exp-desc">{{ exp.description }}</p>
+            {% endfor %}
           </div>
-          {% empty %}
-          <div class="exp-entry">
-            <div class="exp-head">
-              <span class="exp-role">Manager Conseil Stratégie & Organisation</span>
-              <span class="exp-date">2020 – Présent</span>
-            </div>
-            <div class="exp-company">Aura Consulting Group | Paris</div>
-            <p class="exp-desc">Direction de missions de transformation pour des groupes du CAC40. Encadrement d'équipes de 6 à 10 consultants et gestion de la relation client au niveau exécutif.</p>
-          </div>
-          <div class="exp-entry">
-            <div class="exp-head">
-              <span class="exp-role">Consultante Senior Performance Opérationnelle</span>
-              <span class="exp-date">2016 – 2020</span>
-            </div>
-            <div class="exp-company">Kalliste Advisory | Lyon</div>
-            <p class="exp-desc">Optimisation de processus métiers, déploiement de programmes de réduction des coûts de structures (-15% moyen) et alignement des SI métiers.</p>
-          </div>
-          {% endfor %}
         </div>
-      </div>
-
-      <div class="section-block" data-cv-section="formations">
-        <div class="section-heading">Cursus Académique</div>
-        <div data-cv-list="formations">
-          {% for form in cv.formations.all %}
-          <div class="exp-entry">
-            <div class="exp-head">
-              <span class="exp-role">{{ form.diplome }}</span>
-              <span class="exp-date">{{ form.date_debut|date:"Y" }} – {{ form.date_fin|date:"Y" }}</span>
+        {% endif %}
+      {% endfor %}
+      {% for section in sections %}
+        {% if section.type_section == "projet" and section.elements.all %}
+        <div class="section-block" data-cv-section="projets">
+          <div class="section-heading">{{ section.titre_affiche|default:"Projets d'Envergure" }}</div>
+          <div data-cv-list="projets">
+            {% for el in section.elements.all %}
+            <div class="exp-entry">
+              <div class="exp-head"><span class="exp-role">{{ el.titre }}</span>{% if el.periode_affiche %}<span class="exp-date">{{ el.periode_affiche }}</span>{% endif %}</div>
+              {% if el.sous_titre %}<div class="exp-company">{{ el.sous_titre }}</div>{% endif %}
+              {% if el.description %}<p class="exp-desc">{{ el.description|linebreaksbr }}</p>{% endif %}
             </div>
-            <div class="exp-company">{{ form.etablissement }}{% if form.lieu %} | {{ form.lieu }}{% endif %}</div>
-            <p class="exp-desc">{{ form.description }}</p>
+            {% endfor %}
           </div>
-          {% empty %}
-          <div class="exp-entry">
-            <div class="exp-head">
-              <span class="exp-role">Master Grande École - Management Stratégique</span>
-              <span class="exp-date">2013 – 2016</span>
-            </div>
-            <div class="exp-company">ESSEC Business School | Cergy</div>
-            <p class="exp-desc">Majeure Conseil & Conduite du Changement. Échange universitaire à l'Université de Columbia (New York).</p>
-          </div>
-          <div class="exp-entry">
-            <div class="exp-head">
-              <span class="exp-role">Licence en Sciences Économiques & Gestion</span>
-              <span class="exp-date">2010 – 2013</span>
-            </div>
-            <div class="exp-company">Université Paris-Dauphine | Paris</div>
-            <p class="exp-desc">Mention Bien. Fondamentaux microéconomie, économétrie et finance d'entreprise.</p>
-          </div>
-          {% endfor %}
         </div>
-      </div>
+        {% endif %}
+      {% endfor %}
+      {% for section in sections %}
+        {% if section.type_section == "formation" and section.elements.all %}
+        <div class="section-block" data-cv-section="formations">
+          <div class="section-heading">{{ section.titre_affiche|default:"Cursus Académique" }}</div>
+          <div data-cv-list="formations">
+            {% for el in section.elements.all %}
+            <div class="exp-entry">
+              <div class="exp-head"><span class="exp-role">{{ el.titre }}</span>{% if el.periode_affiche %}<span class="exp-date">{{ el.periode_affiche }}</span>{% endif %}</div>
+              <div class="exp-company">{{ el.sous_titre }}{% if el.lieu %} | {{ el.lieu }}{% endif %}</div>
+              {% if el.description %}<p class="exp-desc">{{ el.description|linebreaksbr }}</p>{% endif %}
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+      {% endfor %}
     </div>
-
     <div class="side-column">
+      {% if competences %}
       <div class="section-block" data-cv-section="competences">
         <div class="section-heading">Domaines d'Expertise</div>
         <div data-cv-list="competences">
-          {% for comp in cv.competences.all %}
+          {% for comp in competences %}
           <div class="skill-item">
-            <div class="skill-info">
+            <div class="skill-row">
               <span>{{ comp.nom }}</span>
               <span>{{ comp.niveau }}%</span>
             </div>
@@ -299,68 +295,33 @@
               <div class="skill-bar-val" style="width: {{ comp.niveau }}%;"></div>
             </div>
           </div>
-          {% empty %}
-          <div class="skill-item">
-            <div class="skill-info"><span>Cadrage Stratégique</span><span>95%</span></div>
-            <div class="skill-bar-wrap"><div class="skill-bar-val" style="width: 95%;"></div></div>
-          </div>
-          <div class="skill-item">
-            <div class="skill-info"><span>Conduite du Changement</span><span>90%</span></div>
-            <div class="skill-bar-wrap"><div class="skill-bar-val" style="width: 90%;"></div></div>
-          </div>
-          <div class="skill-item">
-            <div class="skill-info"><span>Reengineering des Processus</span><span>85%</span></div>
-            <div class="skill-bar-wrap"><div class="skill-bar-val" style="width: 85%;"></div></div>
-          </div>
-          <div class="skill-item">
-            <div class="skill-info"><span>Gouvernance & PMO</span><span>90%</span></div>
-            <div class="skill-bar-wrap"><div class="skill-bar-val" style="width: 90%;"></div></div>
-          </div>
-          <div class="skill-item">
-            <div class="skill-info"><span>Animation de Comités Exécutifs</span><span>95%</span></div>
-            <div class="skill-bar-wrap"><div class="skill-bar-val" style="width: 95%;"></div></div>
-          </div>
           {% endfor %}
         </div>
       </div>
-
+      {% endif %}
+      {% if langues %}
       <div class="section-block" data-cv-section="langues">
-        <div class="section-heading">Langues</div>
+        <div class="section-heading">Langues de Travail</div>
         <div data-cv-list="langues">
-          {% for lang in cv.langues.all %}
+          {% for lang in langues %}
           <div class="lang-row">
             <strong>{{ lang.nom }}</strong>
             <span>{{ lang.niveau }}</span>
           </div>
-          {% empty %}
-          <div class="lang-row">
-            <strong>Français</strong>
-            <span>Langue maternelle</span>
-          </div>
-          <div class="lang-row">
-            <strong>Anglais</strong>
-            <span>Bilingue (TOEIC 990)</span>
-          </div>
-          <div class="lang-row">
-            <strong>Espagnol</strong>
-            <span>Professionnel (B2)</span>
-          </div>
           {% endfor %}
         </div>
       </div>
-
+      {% endif %}
+      {% if hobbies %}
       <div class="section-block" data-cv-section="loisirs">
-        <div class="section-heading">Affiliations & Engagements</div>
-        <div style="font-size: 8.5pt; color: #555; line-height: 1.5; font-family: 'Inter', sans-serif;" data-cv-list="loisirs">
-          {% for c in cv.centres_interet.all %}
+        <div class="section-heading">Intérêts &amp; Engagements</div>
+        <div style="font-size: 8.5pt; color: #57606f; line-height: 1.5;" data-cv-list="loisirs">
+          {% for c in hobbies %}
           <div>• {{ c.nom }}</div>
-          {% empty %}
-          <div>• Mentorat de jeunes entrepreneures (Women in Consulting)</div>
-          <div>• Membre du think tank Économie & Territoires</div>
-          <div>• Pratique du violon classique (Conservatoire régional)</div>
           {% endfor %}
         </div>
       </div>
+      {% endif %}
     </div>
   </div>
 </div>

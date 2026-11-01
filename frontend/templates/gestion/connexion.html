@@ -150,13 +150,8 @@
 <body>
 
     <div class="auth-container-card">
-        <div class="auth-brand-badge">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            Portail Sécurisé
-        </div>
-
-        <h1>Espace de Gestion</h1>
-        <p class="subtitle">Connexion réservée au personnel habilité de ValoraPro. Authentification à deux facteurs requise.</p>
+        <h1 style="text-align: center; margin-bottom: 0.35rem;">{{ params.nom_site|default:"Administration" }}</h1>
+        <p class="subtitle" style="text-align: center; margin-bottom: 1.5rem;">Connectez-vous pour accéder à votre tableau de bord</p>
 
         {% if messages %}
             {% for message in messages %}
@@ -171,25 +166,20 @@
             <input type="hidden" name="next" value="{{ next }}">
 
             <div class="form-group">
-                <label for="identifiant">Identifiant ou Email</label>
-                <input type="text" id="identifiant" name="identifiant" class="input-dark" value="{{ identifiant|default:'' }}" required autocomplete="username" placeholder="ex. admin@valorapro.com" autofocus>
+                <label for="identifiant">Nom d'utilisateur ou Adresse Email</label>
+                <input type="text" id="identifiant" name="identifiant" class="input-dark" value="{{ identifiant|default:'' }}" required autocomplete="username" placeholder="Nom d'utilisateur ou Email" autofocus>
             </div>
 
             <div class="form-group">
                 <label for="mot_de_passe">Mot de passe</label>
-                <input type="password" id="mot_de_passe" name="mot_de_passe" class="input-dark" required autocomplete="current-password" placeholder="••••••••••••">
+                <input type="password" id="mot_de_passe" name="mot_de_passe" class="input-dark" required autocomplete="current-password" placeholder="Mot de passe">
             </div>
 
             <button type="submit" class="btn-submit-secure">
-                <span>Vérifier l'accès</span>
+                <span>Se connecter</span>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
             </button>
         </form>
-
-        <div class="security-footer-note">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            <span>Protection anti-intrusion active : Détection de force brute, verrouillage automatique et journalisation IP.</span>
-        </div>
     </div>
 
 </body>

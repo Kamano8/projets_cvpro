@@ -565,8 +565,16 @@
                 {% endif %}
             </div>
             
-            <!-- Switch d'affichage Grille / Liste -->
-            <div class="view-toggle" role="group" aria-label="Mode d'affichage">
+            <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                {% if user.a_acces_gestion %}
+                <a href="{% url 'gestion:dashboard' %}" style="display: inline-flex; align-items: center; gap: 6px; padding: 0.5rem 0.95rem; border-radius: 10px; background: rgba(37, 99, 235, 0.12); color: #2563EB; border: 1px solid rgba(59, 130, 246, 0.35); text-decoration: none; font-size: 0.85rem; font-weight: 700; transition: all 0.2s;" title="Retourner à votre tableau de bord personnel d'administration">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                    <span>Tableau de bord Admin</span>
+                </a>
+                {% endif %}
+
+                <!-- Switch d'affichage Grille / Liste -->
+                <div class="view-toggle" role="group" aria-label="Mode d'affichage">
                 <button type="button" class="view-btn active" id="btn-view-grid" onclick="switchCvView('grid')" title="Vue en grille">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                         <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>

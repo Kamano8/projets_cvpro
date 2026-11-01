@@ -282,15 +282,9 @@
 <body>
 
     <div class="auth-container-card">
-        <div class="auth-brand-badge">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            Accès Administrateur Vérifié
-        </div>
-
-        <h1>Double Authentification (2FA)</h1>
-        
-        <p class="subtitle" id="label-subtitle">
-            Saisissez le code temporaire à 6 chiffres généré par votre application Google Authenticator pour <strong>{{ user.username }}</strong>.
+        <h1 style="text-align: center; margin-bottom: 0.35rem;">{{ params.nom_site|default:"Vérification" }}</h1>
+        <p class="subtitle" id="label-subtitle" style="text-align: center; margin-bottom: 1.5rem;">
+            Saisissez votre code de connexion pour continuer.
         </p>
 
         {% if messages %}
@@ -305,66 +299,46 @@
             {% csrf_token %}
             <input type="hidden" name="next" value="{{ next }}">
 
-            <!-- 1. Champ principal : Code à 6 chiffres (Google Authenticator) -->
+            <!-- Champ universel : Code de connexion (Email, Authenticator ou Secours) -->
             <div id="section-totp">
-                <label for="code_totp" style="display: block; font-size: 0.82rem; font-weight: 600; color: #94A3B8; margin-bottom: 0.5rem; text-align: center;">
-                    Code à 6 chiffres
+                <label id="label-code" for="code_totp" style="display: block; font-size: 0.85rem; font-weight: 600; color: #94A3B8; margin-bottom: 0.5rem; text-align: center;">
+                    Code de connexion
                 </label>
-                <input type="text" id="code_totp" name="code_totp" class="input-code-digit" maxlength="8" placeholder="••••••" autofocus autocomplete="one-time-code" inputmode="numeric">
+                <input type="text" id="code_totp" name="code_totp" class="input-code-digit" maxlength="16" placeholder="Ex: 8 caractères ou 6 chiffres" autofocus autocomplete="off" spellcheck="false" style="text-transform: uppercase; letter-spacing: 2px;">
             </div>
 
-            <!-- 2. Champ alternatif : Code de secours (si pas de téléphone TOTP) -->
+            <!-- Champ alternatif (optionnel, également pris en compte) -->
             <div id="section-backup" style="display: none;">
                 <label for="code_secours" style="display: block; font-size: 0.82rem; font-weight: 600; color: #F59E0B; margin-bottom: 0.5rem; text-align: center;">
-                    Code de secours (reçu par WhatsApp)
+                    Code de secours
                 </label>
-                <input type="text" id="code_secours" name="code_secours" class="input-backup-code" placeholder="EX: 7A3F9B2C" maxlength="12">
+                <input type="text" id="code_secours" name="code_secours" class="input-backup-code" placeholder="Saisissez votre code" maxlength="16" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="text-transform: uppercase;">
             </div>
 
             <button type="submit" class="btn-submit-secure">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                <span>Valider et Accéder</span>
+                <span>Se connecter</span>
             </button>
         </form>
 
-        <!-- ── Envoi automatique du code de secours sur WhatsApp ou Email (0 commande) ── -->
-        <div class="whatsapp-backup-card">
+        <!-- ── Envoi automatique du code de secours par Email sécurisé ── -->
+        <div class="whatsapp-backup-card" style="background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.25);">
             <div class="whatsapp-backup-text">
-                <strong>Code de secours du jour</strong>
-                Recevez votre code sans aucune commande :
+                <strong style="color: #60A5FA;">Code de secours par Email</strong>
+                Recevoir le code sur votre boîte Gmail enregistrée :
             </div>
-            <div style="display: flex; gap: 6px;">
-                <a href="{{ lien_whatsapp }}" target="_blank" rel="noopener noreferrer" class="btn-whatsapp-action" id="btn-envoyer-wa" title="Ouvrir WhatsApp pour recevoir votre code">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-                    <span>WhatsApp</span>
-                </a>
-                <button type="button" class="btn-whatsapp-action" id="btn-envoyer-email" style="background: rgba(59, 130, 246, 0.2); color: #93C5FD; border: 1px solid rgba(59, 130, 246, 0.4);" title="Recevoir instantanément le code par email">
+            <div>
+                <button type="button" class="btn-whatsapp-action" id="btn-envoyer-email" style="background: linear-gradient(135deg, #2563EB, #1D4ED8); color: #FFFFFF; box-shadow: 0 2px 10px rgba(37, 99, 235, 0.35);" title="Recevoir instantanément le code par email">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-                    <span>Email</span>
+                    <span>Recevoir par Email</span>
                 </button>
             </div>
         </div>
-        <div id="email-feedback-status" style="display: none; font-size: 0.78rem; text-align: center; margin-top: 6px; color: #60A5FA;"></div>
-
-        <!-- ── QR Code Repliable (caché par défaut pour ne pas gêner) ── -->
-        <div class="qr-drawer-box">
-            <button type="button" class="qr-toggle-btn" id="btn-toggle-qr">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-                <span>Configurer / Scanner le QR Code Google Authenticator</span>
-            </button>
-
-            <div class="qr-content-wrapper" id="qr-content">
-                <div class="qr-img-box">
-                    <img src="data:image/png;base64,{{ qr_base64 }}" alt="QR Code 2FA TOTP" width="150" height="150">
-                </div>
-                <div style="font-size: 0.74rem; color: #94A3B8; margin-top: 8px;">Clé secrète à saisir manuellement :</div>
-                <div class="secret-key-display">{{ secret_key }}</div>
-            </div>
-        </div>
+        <div id="feedback-status" style="display: none; font-size: 0.8rem; text-align: center; margin-top: 10px; padding: 6px 12px; border-radius: 8px; background: rgba(0,0,0,0.3); line-height: 1.4;"></div>
 
         <div class="links-footer">
             <a href="{% url 'gestion:connexion' %}">← Autre compte</a>
-            <a href="#" id="link-switch-backup" onclick="toggleBackupMode(); return false;">Utiliser le code de secours</a>
+            <a href="#" id="link-switch-backup" onclick="toggleBackupMode(); return false;">Saisir un code de secours</a>
         </div>
     </div>
 
@@ -381,69 +355,68 @@
                 secTotp.style.display = 'none';
                 secBackup.style.display = 'block';
                 linkSwitch.textContent = "Revenir au code Google Authenticator";
-                subtitle.textContent = "Saisissez le code de secours à 8 caractères reçu sur votre WhatsApp.";
+                subtitle.textContent = "Saisissez le code de secours reçu sur votre adresse email.";
                 document.getElementById('code_secours').focus();
             } else {
                 secTotp.style.display = 'block';
                 secBackup.style.display = 'none';
-                linkSwitch.textContent = "Utiliser le code de secours";
-                subtitle.textContent = "Saisissez le code temporaire à 6 chiffres généré par votre application Google Authenticator.";
+                linkSwitch.textContent = "Saisir un code de secours";
+                subtitle.textContent = "Saisissez votre code de connexion pour continuer.";
                 document.getElementById('code_totp').focus();
             }
         }
 
-        // Déplier / Replier QR Code
-        const btnToggleQr = document.getElementById('btn-toggle-qr');
-        const qrContent = document.getElementById('qr-content');
-        if (btnToggleQr && qrContent) {
-            btnToggleQr.addEventListener('click', function() {
-                const isHidden = qrContent.style.display === 'none' || qrContent.style.display === '';
-                qrContent.style.display = isHidden ? 'block' : 'none';
-                btnToggleQr.style.color = isHidden ? '#60A5FA' : '#94A3B8';
-            });
-        }
+        const feedback = document.getElementById('feedback-status');
 
-        // Clic sur WhatsApp : prépare le champ de secours
-        const btnWa = document.getElementById('btn-envoyer-wa');
-        if (btnWa) {
-            btnWa.addEventListener('click', function() {
-                setTimeout(function() {
-                    if (!isBackupMode) {
-                        toggleBackupMode();
-                    }
-                }, 400);
-            });
-        }
-
-        // Clic sur Email : envoi AJAX immédiat
+        // Clic sur Email : envoi AJAX immédiat avec régénération à chaque clic
         const btnEmail = document.getElementById('btn-envoyer-email');
-        const feedback = document.getElementById('email-feedback-status');
         if (btnEmail && feedback) {
             btnEmail.addEventListener('click', function() {
                 feedback.style.display = 'block';
-                feedback.textContent = "Expédition du code par email en cours...";
+                feedback.style.color = '#38BDF8';
+                feedback.textContent = "Génération d'un nouveau code sécurisé et envoi en cours...";
                 btnEmail.disabled = true;
 
                 fetch("{% url 'gestion:envoyer_code_email' %}")
-                    .then(res => res.json())
-                    .then(data => {
-                        btnEmail.disabled = false;
-                        if (data.succes) {
+                    .then(res => res.json().then(data => ({ status: res.status, body: data })))
+                    .then(({ status, body }) => {
+                        if (body.succes) {
                             feedback.style.color = '#34D399';
-                            feedback.textContent = "✓ Code expédié par email ! Vérifiez vos notifications.";
-                            if (!isBackupMode) toggleBackupMode();
-                            if (data.code) {
-                                document.getElementById('code_secours').value = data.code;
+                            feedback.innerHTML = "✓ <strong>Nouveau code envoyé !</strong><br>Ouvrez votre email, copiez le code de 8 caractères et collez-le directement dans le champ ci-dessus.";
+                            
+                            // Adapter le libellé pour l'utilisateur
+                            const labelCode = document.getElementById('label-code');
+                            const inputTotp = document.getElementById('code_totp');
+                            if (labelCode) labelCode.textContent = "Saisissez le code reçu par email";
+                            if (inputTotp) {
+                                inputTotp.placeholder = "Code à 8 caractères";
+                                inputTotp.focus();
                             }
+
+                            // Compte à rebours de sécurité de 15 secondes avant de pouvoir redemander
+                            let countdown = 15;
+                            const originalHtml = btnEmail.innerHTML;
+                            btnEmail.innerHTML = `<span>Patienter (${countdown}s)</span>`;
+                            const interval = setInterval(() => {
+                                countdown--;
+                                if (countdown <= 0) {
+                                    clearInterval(interval);
+                                    btnEmail.disabled = false;
+                                    btnEmail.innerHTML = originalHtml;
+                                } else {
+                                    btnEmail.innerHTML = `<span>Patienter (${countdown}s)</span>`;
+                                }
+                            }, 1000);
                         } else {
+                            btnEmail.disabled = false;
                             feedback.style.color = '#F87171';
-                            feedback.textContent = data.message || "Erreur d'envoi.";
+                            feedback.textContent = body.message || "Erreur lors de l'envoi du code.";
                         }
                     })
                     .catch(() => {
                         btnEmail.disabled = false;
                         feedback.style.color = '#F87171';
-                        feedback.textContent = "Erreur de connexion.";
+                        feedback.textContent = "Erreur de connexion au serveur.";
                     });
             });
         }
