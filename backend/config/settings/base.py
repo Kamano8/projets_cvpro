@@ -23,7 +23,8 @@ SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-cvpro-dev-change-en-p
 DEBUG = os.environ.get('DEBUG', 'True') == 'True'
 
 # Hotes autorises
-ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', '').split(',') if os.environ.get('ALLOWED_HOSTS') else []
+hosts_env = os.environ.get('ALLOWED_HOSTS', '*')
+ALLOWED_HOSTS = ['*'] if hosts_env == '*' else [h.strip() for h in hosts_env.split(',') if h.strip()]
 
 # Applications Django installees
 INSTALLED_APPS = [
@@ -89,8 +90,25 @@ TEMPLATES = [
 # Application WSGI
 WSGI_APPLICATION = 'config.wsgi.application'
 
-# Configuration de la base de données (PostgreSQL si DB_HOST configuré, sinon SQLite)
-if os.environ.get('DB_HOST'):
+# Configuration de la base de données (DATABASE_URL, PostgreSQL via DB_HOST, sinon SQLite)
+if os.environ.get('DATABASE_URL'):
+    try:
+        import dj_database_url
+        DATABASES = {
+            'default': dj_database_url.config(
+                default=os.environ.get('DATABASE_URL'),
+                conn_max_age=600,
+                conn_health_checks=True,
+            )
+        }
+    except Exception:
+        DATABASES = {
+            'default': {
+                'ENGINE': 'django.db.backends.sqlite3',
+                'NAME': BASE_DIR.parent / 'db.sqlite3',
+            }
+        }
+elif os.environ.get('DB_HOST'):
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.postgresql',

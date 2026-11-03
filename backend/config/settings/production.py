@@ -9,12 +9,20 @@ DEBUG = False
 
 # Hôtes autorisés (lus depuis la variable d'environnement, ex: "cvpro.com,www.cvpro.com,mon-app.onrender.com")
 hosts_env = os.environ.get('ALLOWED_HOSTS', '*')
-ALLOWED_HOSTS = [h.strip() for h in hosts_env.split(',') if h.strip()]
+if hosts_env == '*':
+    ALLOWED_HOSTS = ['*']
+else:
+    ALLOWED_HOSTS = [h.strip() for h in hosts_env.split(',') if h.strip()]
+if '.onrender.com' not in ALLOWED_HOSTS and '*' not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append('.onrender.com')
 
 # Origines de confiance CSRF pour les requêtes POST sécurisées (HTTPS)
+CSRF_TRUSTED_ORIGINS = [
+    'https://*.onrender.com',
+]
 csrf_origins_env = os.environ.get('CSRF_TRUSTED_ORIGINS', '')
 if csrf_origins_env:
-    CSRF_TRUSTED_ORIGINS = [o.strip() for o in csrf_origins_env.split(',') if o.strip()]
+    CSRF_TRUSTED_ORIGINS.extend([o.strip() for o in csrf_origins_env.split(',') if o.strip()])
 
 # Header proxy SSL pour les déploiements cloud (Render, Railway, Fly, Heroku, Nginx)
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
