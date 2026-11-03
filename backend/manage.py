@@ -16,7 +16,17 @@ def main():
             "available on your PYTHONPATH environment variable? Did you "
             "forget to activate a virtual environment?"
         ) from exc
-    execute_from_command_line(sys.argv)
+    # Sur Render, si migrate échoue pendant la phase de build (ex: réseau privé ou pooler pas encore connecté),
+    # on affiche l'avertissement sans bloquer la création du conteneur.
+    if os.environ.get('RENDER') and len(sys.argv) > 1 and sys.argv[1] == 'migrate':
+        try:
+            execute_from_command_line(sys.argv)
+        except Exception as exc:
+            sys.stderr.write(f"\n⚠️  [Render Build] Migration ignorée pendant le build : {exc}\n")
+            sys.stderr.write("ℹ️  Les migrations s'effectueront au démarrage (Start Command).\n\n")
+            sys.exit(0)
+    else:
+        execute_from_command_line(sys.argv)
 
 
 if __name__ == '__main__':
