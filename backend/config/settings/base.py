@@ -3,12 +3,16 @@ Configuration Django pour le projet CVPro
 """
 
 import os
-from dotenv import load_dotenv
 from pathlib import Path
 
 # Repertoire de base du projet (pointe vers backend/)
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
-load_dotenv(BASE_DIR.parent / '.env', override=True)
+
+try:
+    from dotenv import load_dotenv
+    load_dotenv(BASE_DIR.parent / '.env', override=True)
+except ImportError:
+    pass
 # ==============================================================================
 # SECURITE
 # ==============================================================================
@@ -50,6 +54,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.locale.LocaleMiddleware',
     'django.middleware.common.CommonMiddleware',
