@@ -48,11 +48,11 @@ def envoyer_email_bienvenue(user, request=None):
     try:
         from gestion.models import ParametresSite
         params = ParametresSite.get_solo()
-        nom_site = params.nom_site or "ValoraPro"
+        nom_site = params.nom_site or "CVPro"
         email_support = params.email_support or settings.DEFAULT_FROM_EMAIL
     except Exception:
-        nom_site = "ValoraPro"
-        email_support = getattr(settings, 'DEFAULT_FROM_EMAIL', 'support@valorapro.com')
+        nom_site = "CVPro"
+        email_support = getattr(settings, 'DEFAULT_FROM_EMAIL', 'support@cvpro.com')
 
     prenom = (user.first_name or user.username).capitalize()
     nom = (user.last_name or '').upper()
@@ -193,7 +193,7 @@ L'équipe {nom_site}
     elif raw_from:
         technical_email = raw_from.strip()
     else:
-        technical_email = 'noreply@valorapro.com'
+        technical_email = 'noreply@cvpro.com'
 
     from_header = f'"{nom_site}" <{technical_email}>'
 

@@ -85,14 +85,16 @@ body {
 .logo-lux .badge-v {
     background: var(--brand-accent);
     color: #FFFFFF;
-    width: 32px;
+    min-width: 34px;
     height: 32px;
+    padding: 0 6px;
     border-radius: 8px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     font-weight: 900;
-    font-size: 1.1rem;
+    font-size: 0.95rem;
+    letter-spacing: -0.5px;
     box-shadow: 0 4px 10px rgba(16, 185, 129, 0.35);
 }
 
@@ -752,8 +754,8 @@ body {
     <header class="nav-bar-lux no-print">
         <div class="nav-inner-lux">
             <a href="{% url 'cv:accueil' %}" class="logo-lux">
-                <span class="badge-v">V</span>
-                <span>Valora<strong style="color: var(--brand-accent);">CVPro</strong></span>
+                <span class="badge-v">CV</span>
+                <span><strong style="color: var(--brand-accent);">CV</strong>Pro</span>
             </a>
 
             <nav class="nav-links-lux">
@@ -1088,8 +1090,8 @@ body {
     <footer class="footer-lux no-print">
         <div class="footer-inner-lux">
             <div class="logo-lux">
-                <span class="badge-v">V</span>
-                <span>Valora<strong style="color: var(--brand-accent);">CVPro</strong></span>
+                <span class="badge-v">CV</span>
+                <span><strong style="color: var(--brand-accent);">CV</strong>Pro</span>
             </div>
             <div class="footer-copy">
                 © 2026 CVPro. Conçu pour propulser votre carrière. Tous droits réservés.

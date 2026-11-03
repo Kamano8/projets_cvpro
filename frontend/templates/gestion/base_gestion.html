@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <title>{% if page_titre %}{{ page_titre }} — {% endif %}Gestion ValoraPro</title>
+    <title>{% if page_titre %}{{ page_titre }} — {% endif %}Gestion CVPro</title>
     
     <!-- Design System Global Tokens -->
     <link rel="stylesheet" href="{% static 'css/design-tokens.css' %}">
@@ -26,9 +26,9 @@
     <aside class="admin-sidebar" id="admin-sidebar">
         <div class="sidebar-header">
             <a href="{% url 'gestion:dashboard' %}" class="sidebar-brand">
-                <div class="sidebar-logo-icon">VP</div>
+                <div class="sidebar-logo-icon">CV</div>
                 <div class="sidebar-brand-text">
-                    <span>ValoraPro</span>
+                    <span>CVPro</span>
                     <span class="sidebar-brand-badge">Administration</span>
                 </div>
             </a>
