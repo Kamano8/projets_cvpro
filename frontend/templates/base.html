@@ -19,6 +19,8 @@
     <!-- ── Design Tokens Globaux ValoraPro ── -->
     <link rel="stylesheet" href="{% static 'css/design-tokens.css' %}">
     <link rel="stylesheet" href="{% static 'css/theme-tokens.css' %}">
+    <!-- ── Responsive Universel Genius (Samsung, iPhone, Tecno, Itel, Tablettes, PC) ── -->
+    <link rel="stylesheet" href="{% static 'css/responsive-genius.css' %}">
 
     <!-- ── Anti-Flash Script (thème avant premier rendu + préférence système) ── -->
     <script>
@@ -362,6 +364,10 @@
 
     {% block contenu %}{% endblock %}
 
+    <!-- ── Bouclier Anti-Capture d'Écran CVPro (Actif pour tous) ── -->
+    <script src="{% static 'js/anti-screenshot.js' %}"></script>
+
+
     <script src="{% static 'js/i18n.js' %}"></script>
     <script>
         /* ── Système de thème global ── */
@@ -412,9 +418,9 @@
         });
     </script>
 
-    <!-- Widget Universel Aide, Support & Signalement (Affiché uniquement sur le tableau de bord utilisateur / formateur) -->
+    <!-- Widget Universel Aide, Support & Signalement (Affiché sur le tableau de bord) -->
     {% if user.is_authenticated %}
-        {% if request.resolver_match.url_name == 'tableau_de_bord' or request.resolver_match.url_name == 'dashboard_stats' or '/tableau-de-bord/' in request.path or '/certificats/dashboard/' in request.path %}
+        {% if request.resolver_match.url_name == 'tableau_de_bord' or '/tableau-de-bord/' in request.path %}
             {% include 'partials/widget_support.html' %}
         {% endif %}
     {% endif %}

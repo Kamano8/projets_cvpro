@@ -1,4 +1,4 @@
-"""
+﻿"""
 Système de contrôle d'accès basé sur les rôles (RBAC) pour l'espace /gestion/.
 Validation stricte côté serveur avec exigence 2FA (TOTP).
 """
@@ -45,7 +45,7 @@ def admin_requis(view_func):
                 description=f"Tentative d'accès non autorisé à /gestion/ par l'utilisateur normal {user.username}",
                 statut='alerte'
             )
-            raise PermissionDenied("Accès strictement réservé au personnel administratif de ValoraPro.")
+            raise PermissionDenied("Accès strictement réservé au personnel administratif de CVPro.")
 
         # 4. Exigence 2FA TOTP pour la session
         if not request.session.get('admin_2fa_verifie'):

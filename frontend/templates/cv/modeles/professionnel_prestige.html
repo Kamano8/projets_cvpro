@@ -194,13 +194,9 @@
   </style>
 
   <div class="prestige-header">
-    {% if cv.photo or cv.prenom or cv.nom %}
+    {% if cv.prenom or cv.nom %}
     <div class="photo-container">
-      {% if cv.photo %}
-        <img class="user-photo prestige-photo" src="{{ cv.photo.url }}" alt="{{ cv.prenom }} {{ cv.nom }}">
-      {% elif cv.prenom or cv.nom %}
         <div class="prestige-monogram">{{ cv.prenom|slice:":1" }}{{ cv.nom|slice:":1" }}</div>
-      {% endif %}
     </div>
     {% endif %}
       <h1 class="prestige-name">

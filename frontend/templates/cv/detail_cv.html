@@ -106,6 +106,28 @@
     }
     .cv-hero-back:hover { background: rgba(255,255,255,0.14); color: #fff; transform: translateX(-2px); }
 
+    .cv-hero-dashboard-btn {
+        color: #6EE7B7;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 5px 14px;
+        border-radius: 8px;
+        background: rgba(16, 185, 129, 0.15);
+        border: 1px solid rgba(16, 185, 129, 0.35);
+        transition: all 0.2s;
+        font-size: 0.85rem;
+        font-weight: 700;
+    }
+    .cv-hero-dashboard-btn:hover {
+        background: rgba(16, 185, 129, 0.3);
+        color: #fff;
+        border-color: rgba(16, 185, 129, 0.6);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
+    }
+
     .cv-hero-bc-sep { color: rgba(255,255,255,0.3); font-size: 0.75rem; }
     .cv-hero-bc-current { color: rgba(255,255,255,0.85); font-weight: 600; font-size: 0.85rem; }
 
@@ -555,6 +577,16 @@
         <div class="cv-hero">
             <div class="cv-hero-inner">
                 <div class="cv-hero-breadcrumb">
+                    <a href="{% url 'cv:tableau_de_bord' %}" class="cv-hero-dashboard-btn" title="Retour au tableau de bord">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                            <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                        </svg>
+                        Tableau de bord
+                    </a>
+                    <span class="cv-hero-bc-sep">/</span>
                     <a href="{% url 'cv:liste_cv' %}" class="cv-hero-back">
                         <i class="fa-solid fa-arrow-left-long"></i> Mes CV
                     </a>
@@ -565,13 +597,9 @@
                 <div class="cv-hero-main">
                     <div class="cv-hero-left">
                         <div class="cv-hero-avatar">
-                            {% if cv.photo %}
-                            <img src="{{ cv.photo.url }}" alt="Photo {{ cv.prenom }}">
-                            {% else %}
                             <div class="cv-hero-avatar-placeholder">
                                 {{ cv.prenom|slice:":1"|upper|default:"C" }}{{ cv.nom|slice:":1"|upper|default:"V" }}
                             </div>
-                            {% endif %}
                         </div>
                         <div>
                             <h1 class="cv-hero-title">{{ cv.titre|default:"CV sans titre" }}</h1>
@@ -605,8 +633,8 @@
                         <a href="{% url 'cv:preview_cv' cv.pk %}" target="_blank" class="hero-action-btn btn-glass" title="Aperçu plein écran">
                             <i class="fa-solid fa-eye"></i> Aperçu
                         </a>
-                        <a href="{% url 'export_pdf:exporter_pdf' cv.pk %}" class="hero-action-btn btn-green" title="Exporter en PDF">
-                            <i class="fa-solid fa-file-pdf"></i> PDF
+                        <a href="{% url 'export_pdf:telecharger_pdf' cv.pk %}" class="hero-action-btn btn-green" title="Télécharger le CV en PDF">
+                            <i class="fa-solid fa-cloud-arrow-down"></i> Télécharger PDF
                         </a>
                     </div>
                 </div>

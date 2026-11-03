@@ -1,5 +1,5 @@
 """
-Gestion des Utilisateurs de la Plateforme ValoraPro (/gestion/utilisateurs/).
+Gestion des Utilisateurs de la Plateforme CVPro (/gestion/utilisateurs/).
 Annuaire, métriques par utilisateur (CVs, Certificats), fiche détaillée, modération et traçabilité RGPD.
 """
 
@@ -17,7 +17,6 @@ from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
 
 from cv.models import CV
-from certificats.models import Diplome, Formation
 from .audit import enregistrer_audit
 from .models import JournalAudit, ParametresSite
 from .permissions import admin_requis, super_admin_requis, non_analyste_requis
@@ -35,8 +34,7 @@ def liste_utilisateurs_vue(request):
 
     # Base queryset annotée avec les compteurs
     queryset = Utilisateur.objects.annotate(
-        nb_cvs=Count('cvs', distinct=True),
-        nb_formations=Count('formations', distinct=True)
+        nb_cvs=Count('cvs', distinct=True)
     ).order_by('-date_joined')
 
     # Filtres
@@ -75,8 +73,6 @@ def liste_utilisateurs_vue(request):
 
     if tri == 'cvs_desc':
         queryset = queryset.order_by('-nb_cvs', '-date_joined')
-    elif tri == 'formations_desc':
-        queryset = queryset.order_by('-nb_formations', '-date_joined')
     elif tri == 'derniere_connexion':
         queryset = queryset.order_by('-last_login')
     elif tri == 'anciennete':
@@ -95,14 +91,14 @@ def liste_utilisateurs_vue(request):
         )
 
         response = HttpResponse(content_type='text/csv; charset=utf-8')
-        nom_f = f"utilisateurs_valorapro_{now.strftime('%Y%m%d_%H%M%S')}.csv"
+        nom_f = f"utilisateurs_CVPro_{now.strftime('%Y%m%d_%H%M%S')}.csv"
         response['Content-Disposition'] = f'attachment; filename="{nom_f}"'
         response.write('\ufeff')
         writer = csv.writer(response, delimiter=';')
         writer.writerow([
             'ID', 'Nom d\'utilisateur', 'Nom complet', 'Email', 'Téléphone',
             'Rôle Admin', 'Statut', 'Inscrit le', 'Dernière connexion',
-            'Dernière IP', 'Nombre CVs', 'Nombre Formations'
+            'Dernière IP', 'Nombre CVs'
         ])
 
         for u in queryset[:5000]:
@@ -118,8 +114,7 @@ def liste_utilisateurs_vue(request):
                 u.date_joined.strftime('%Y-%m-%d %H:%M') if u.date_joined else '-',
                 u.last_login.strftime('%Y-%m-%d %H:%M') if u.last_login else 'Jamais',
                 u.derniere_ip or '-',
-                u.nb_cvs,
-                u.nb_formations
+                u.nb_cvs
             ])
 
         return response
@@ -179,10 +174,6 @@ def fiche_utilisateur_vue(request, user_id):
 
     # Récupération des créations de cet utilisateur
     cvs = CV.objects.filter(utilisateur=cible).order_by('-date_modification')
-    formations = Formation.objects.filter(formateur=cible).annotate(
-        nb_diplomes=Count('diplomes')
-    ).order_by('-date_creation')
-    total_diplomes = Diplome.objects.filter(formation__formateur=cible).count()
 
     # Historique d'audit concernant cet utilisateur
     audits_concernes = JournalAudit.objects.filter(
@@ -194,8 +185,6 @@ def fiche_utilisateur_vue(request, user_id):
         'params': params,
         'cible': cible,
         'cvs': cvs,
-        'formations': formations,
-        'total_diplomes': total_diplomes,
         'audits_concernes': audits_concernes,
         'roles_choices': Utilisateur.ROLES_CHOICES,
     }
@@ -307,7 +296,7 @@ def action_utilisateur_vue(request, user_id):
         nom_cible = cible.username
         # Anonymisation conforme RGPD
         cible.username = f"anonyme_{cible.id}_{timezone.now().strftime('%Y%m%d%H%M')}"
-        cible.email = f"anonyme_{cible.id}@valorapro.local"
+        cible.email = f"anonyme_{cible.id}@CVPro.local"
         cible.first_name = "Utilisateur"
         cible.last_name = "Anonymisé"
         cible.is_active = False
@@ -373,20 +362,6 @@ def consulter_contenu_prive_vue(request, user_id):
             'telephone': cv_obj.telephone,
             'description': cv_obj.description,
             'date_modification': cv_obj.date_modification.strftime('%d/%m/%Y %H:%M')
-        })
-    elif type_contenu == 'formation':
-        f_obj = get_object_or_404(Formation, pk=item_id, formateur=cible)
-        diplomes = list(f_obj.diplomes.values(
-            'etudiant_nom', 'etudiant_prenom', 'etudiant_email', 'numero_certificat', 'date_delivrance'
-        )[:50])
-        return JsonResponse({
-            'status': 'success',
-            'type': 'formation',
-            'nom': f_obj.nom,
-            'organisme': f_obj.organisme,
-            'duree': f_obj.duree,
-            'nb_diplomes': f_obj.diplomes.count(),
-            'etudiants': diplomes
         })
 
     return JsonResponse({'status': 'error', 'message': 'Type de contenu invalide'}, status=400)

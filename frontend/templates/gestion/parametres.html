@@ -254,6 +254,170 @@
         </div>
     </div>
 
+    <!-- 6. MONÉTISATION & PAIEMENT MULTI-DEVISES (BASE GNF) -->
+    <div class="admin-card" style="border-left: 4px solid #10B981;">
+        <div class="admin-card-header">
+            <h2 class="admin-card-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                <span>Monétisation : Paiement Téléchargement (Base GNF & Multi-Devises)</span>
+            </h2>
+        </div>
+        <div style="padding: 1.5rem;">
+            <div class="toggle-switch-card" style="background: rgba(16, 185, 129, 0.05); border: 1px solid rgba(16, 185, 129, 0.2);">
+                <div>
+                    <div style="font-weight: 700; font-size: 0.95rem; color: #047857;">Activer le Paiement Obligatoire avant Téléchargement</div>
+                    <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;">
+                        <strong>Activé :</strong> L'utilisateur doit régler le montant (fixé en GNF, converti automatiquement dans sa monnaie) via Orange Money, Arreeba ou Paycard.<br>
+                        <strong>Désactivé :</strong> Téléchargement 100% direct et gratuit sans aucun formulaire.
+                    </div>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" name="paiement_telechargement_actif" {% if params.paiement_telechargement_actif %}checked{% endif %}>
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="form-grid-2col" style="margin-top: 1.5rem;">
+                <div class="form-group">
+                    <label class="form-label" for="montant_telechargement">
+                        Montant de Référence Fixé par l'Admin (en GNF 🇬🇳)
+                    </label>
+                    <input type="number" 
+                           id="montant_telechargement" 
+                           name="montant_telechargement" 
+                           class="form-control" 
+                           value="{{ params.montant_telechargement|default:'10000' }}" 
+                           min="0" 
+                           step="500" 
+                           oninput="actualiserConversionsAdmin(this.value)">
+                    <span class="form-hint">Vous fixez toujours le prix en Francs Guinéens. Exemple : 10 000 GNF.</span>
+                    
+                    <!-- Raccourcis rapides -->
+                    <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem; flex-wrap: wrap;">
+                        <button type="button" class="btn-admin-secondary" style="padding: 0.25rem 0.65rem; font-size: 0.75rem;" onclick="definirMontantGNF(5000)">5 000 GNF</button>
+                        <button type="button" class="btn-admin-secondary" style="padding: 0.25rem 0.65rem; font-size: 0.75rem;" onclick="definirMontantGNF(10000)">10 000 GNF</button>
+                        <button type="button" class="btn-admin-secondary" style="padding: 0.25rem 0.65rem; font-size: 0.75rem;" onclick="definirMontantGNF(15000)">15 000 GNF</button>
+                        <button type="button" class="btn-admin-secondary" style="padding: 0.25rem 0.65rem; font-size: 0.75rem;" onclick="definirMontantGNF(20000)">20 000 GNF</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="devise_telechargement">Devise Pivot Principale</label>
+                    <select id="devise_telechargement" name="devise_telechargement" class="form-control" style="font-weight: 700;">
+                        <option value="GNF" selected>🇬🇳 GNF — Franc Guinéen (Devise Principale)</option>
+                        <option value="FCFA">🇨🇮 🇸🇳 FCFA — Franc CFA (UEMOA / CEMAC)</option>
+                        <option value="EUR">🇪🇺 EUR (€) — Euro</option>
+                        <option value="USD">🇺🇸 USD ($) — Dollar US</option>
+                    </select>
+                    <span class="form-hint">Votre monnaie de référence de calcul. Les clients internationaux verront la conversion en direct.</span>
+                </div>
+            </div>
+
+            <!-- Grille des équivalences multi-devises en direct -->
+            <div style="margin-top: 1.5rem; background: #F8FAFC; border: 1px solid var(--border); border-radius: 0.75rem; padding: 1.25rem;">
+                <div style="font-weight: 800; font-size: 0.9rem; color: var(--text-main); margin-bottom: 0.75rem; display: flex; align-items: center; justify-content: space-between;">
+                    <span>🌍 Équivalences Automatiques Multi-Pays Affichées aux Utilisateurs :</span>
+                    <span style="font-size: 0.75rem; color: #10B981; font-weight: 700;">Calculé en temps réel</span>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.75rem;" id="grilleConversionsAdmin">
+                    {% for c in conversions_devises %}
+                    <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 0.5rem; padding: 0.65rem 0.85rem; display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <span style="font-size: 1.1rem; margin-right: 0.25rem;">{{ c.drapeau }}</span>
+                            <span style="font-weight: 700; font-size: 0.82rem;">{{ c.code }}</span>
+                        </div>
+                        <strong style="color: #059669; font-size: 0.9rem;" id="valeur-{{ c.code }}">
+                            {{ c.montant_converti }} {{ c.symbole }}
+                        </strong>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Configuration API Djomy Guinée -->
+            <div style="margin-top: 1.75rem; border-top: 1px dashed var(--border); padding-top: 1.5rem;">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem;">
+                    <div style="font-weight: 800; font-size: 0.98rem; color: #0F172A; display: flex; align-items: center; gap: 0.5rem;">
+                        <span style="background: #10B981; color: #FFF; padding: 0.15rem 0.5rem; border-radius: 6px; font-size: 0.75rem; font-weight: 800;">Passerelle</span>
+                        <span>Intégration Djomy (Orange Money, MTN MoMo, PayCard)</span>
+                    </div>
+                    {% if params.djomy_client_id and params.djomy_client_secret %}
+                        <span style="background: #ECFDF5; color: #059669; font-size: 0.75rem; font-weight: 700; padding: 0.25rem 0.6rem; border-radius: 9999px; border: 1px solid #A7F3D0;">
+                            ✓ Clés API Renseignées
+                        </span>
+                    {% else %}
+                        <span style="background: #FEF3C7; color: #B45309; font-size: 0.75rem; font-weight: 700; padding: 0.25rem 0.6rem; border-radius: 9999px; border: 1px solid #FCD34D;">
+                            Mode Démo / Simulation Actif
+                        </span>
+                    {% endif %}
+                </div>
+
+                <div class="form-grid-2col">
+                    <div class="form-group">
+                        <label class="form-label" for="djomy_client_id">Djomy Client ID</label>
+                        <input type="text" id="djomy_client_id" name="djomy_client_id" class="form-control" value="{{ params.djomy_client_id }}" placeholder="Ex: clnt_live_xxxxxxxx ou clnt_test_xxxxxxxx">
+                        <span class="form-hint">Récupérable sur votre tableau de bord <a href="https://djomy.africa" target="_blank" style="color: #2563EB;">djomy.africa</a>.</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="djomy_client_secret">Djomy Client Secret</label>
+                        <input type="password" id="djomy_client_secret" name="djomy_client_secret" class="form-control" value="{{ params.djomy_client_secret }}" placeholder="••••••••••••••••••••••••">
+                        <span class="form-hint">Clé secrète utilisée pour signer les requêtes (HMAC-SHA256).</span>
+                    </div>
+                </div>
+
+                <div class="toggle-switch-card" style="margin-top: 1rem; background: #FFFFFF; border: 1px solid var(--border);">
+                    <div>
+                        <div style="font-weight: 700; font-size: 0.88rem; color: #0F172A;">Mode Test (Sandbox) Djomy</div>
+                        <div style="font-size: 0.76rem; color: var(--text-muted);">
+                            Cochez cette case pour tester sur l'environnement bac à sable de Djomy (aucun argent réel n'est débité). Décochez pour activer la production.
+                        </div>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" name="djomy_mode_sandbox" {% if params.djomy_mode_sandbox %}checked{% endif %}>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    const TAUX_VERS_GNF = {
+        'GNF': 1.0,
+        'FCFA': 14.5,
+        'EUR': 9500.0,
+        'USD': 8700.0,
+        'CAD': 6400.0,
+        'MAD': 870.0,
+        'NGN': 6.0,
+        'GHS': 560.0
+    };
+
+    function definirMontantGNF(valeur) {
+        document.getElementById('montant_telechargement').value = valeur;
+        actualiserConversionsAdmin(valeur);
+    }
+
+    function actualiserConversionsAdmin(montantGNF) {
+        const montant = parseFloat(montantGNF) || 0;
+        for (const [devise, taux] of Object.entries(TAUX_VERS_GNF)) {
+            const el = document.getElementById('valeur-' + devise);
+            if (el) {
+                let conv = (montant / taux);
+                if (devise === 'GNF' || devise === 'FCFA' || devise === 'NGN') {
+                    conv = Math.round(conv);
+                } else {
+                    conv = conv.toFixed(2);
+                }
+                const symbole = (devise === 'EUR' ? '€' : (devise === 'USD' ? '$' : (devise === 'CAD' ? 'CA$' : devise)));
+                el.innerText = conv + ' ' + symbole;
+            }
+        }
+    }
+    </script>
+
     <!-- Actions Enregistrement -->
     <div style="display: flex; justify-content: flex-end; gap: 1rem; margin-bottom: 3rem;">
         <a href="{% url 'gestion:dashboard' %}" class="btn-admin-secondary">Annuler</a>

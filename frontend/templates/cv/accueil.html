@@ -1,1042 +1,1111 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block titre %}CVPro — Créez votre CV professionnel gratuitement{% endblock %}
+{% block titre %}CVPro — Créez un CV d'Exception et Décrochez votre Prochain Emploi{% endblock %}
 
 {% block extra_css %}
 <style>
-    /* ══ PAGE ACCUEIL — THÈME-AWARE ══ */
+/* ══════════════════════════════════════════════════════════════════════════
+   DESIGN SYSTÈME : BLANC PREMIUM & CONVERSION ÉLEVÉE (CVPro)
+   ══════════════════════════════════════════════════════════════════════════ */
+:root {
+    --brand-primary: #0F172A;
+    --brand-accent: #10B981;
+    --brand-accent-hover: #059669;
+    --brand-blue: #2563EB;
+    --brand-gradient: linear-gradient(135deg, #10B981 0%, #059669 100%);
+    --brand-gradient-subtle: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
+    --bg-pure: #FFFFFF;
+    --bg-light: #F8FAFC;
+    --border-light: #E2E8F0;
+    --border-focus: #CBD5E1;
+    --text-main: #0F172A;
+    --text-muted: #64748B;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+    --shadow-md: 0 10px 30px -10px rgba(0,0,0,0.08);
+    --shadow-lg: 0 20px 40px -15px rgba(0,0,0,0.12);
+    --radius-pill: 9999px;
+    --radius-card: 1.25rem;
+}
 
-    /* ── Navbar ── */
-    .nav-bar {
-        position: fixed;
-        top: 0; left: 0; right: 0;
-        z-index: 100;
-        background: rgba(250, 250, 247, 0.88);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        border-bottom: 1px solid var(--border);
-        transition: background 0.2s;
-    }
-    [data-theme="dark"] .nav-bar {
-        background: rgba(15, 20, 32, 0.88);
-    }
-    .nav-inner {
-        max-width: 1200px;
-        margin: 0 auto;
-        padding: 0 32px;
-        height: 64px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 24px;
-    }
-    .nav-logo {
-        font-family: 'Plus Jakarta Sans', sans-serif;
-        font-size: 20px;
-        font-weight: 700;
-        color: var(--text-primary);
-        text-decoration: none;
-        display: flex;
-        align-items: center;
-        gap: 4px;
-        letter-spacing: -0.3px;
-    }
-    .nav-logo .logo-accent { color: var(--accent); }
-    .nav-links {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-    }
-    .nav-links a {
-        font-size: 14px;
-        font-weight: 500;
-        color: var(--text-secondary);
-        padding: 8px 12px;
-        border-radius: var(--radius-md);
-        transition: color 0.15s, background 0.15s;
-        text-decoration: none;
-    }
-    .nav-links a:hover {
-        color: var(--text-primary);
-        background: var(--bg-surface-2);
-    }
-    .nav-actions {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-    }
-    /* Bouton bascule thème */
-    .theme-toggle-btn {
-        width: 36px; height: 36px;
-        border-radius: var(--radius-md);
-        border: 1px solid var(--border);
-        background: var(--bg-surface);
-        color: var(--text-secondary);
-        display: flex; align-items: center; justify-content: center;
-        cursor: pointer;
-        transition: color 0.15s, background 0.15s, border-color 0.15s;
-    }
-    .theme-toggle-btn:hover {
-        background: var(--bg-surface-2);
-        color: var(--text-primary);
-        border-color: var(--border-strong);
-    }
-    /* Mobile burger */
-    .nav-burger {
-        display: none;
-        width: 36px; height: 36px;
-        border-radius: var(--radius-md);
-        border: 1px solid var(--border);
-        background: var(--bg-surface);
-        color: var(--text-secondary);
-        align-items: center; justify-content: center;
-        cursor: pointer;
-    }
-    .mobile-menu {
-        display: none;
-        position: fixed;
-        inset: 0;
-        z-index: 99;
-        background: var(--bg-body);
-        padding: 80px 24px 24px;
-        flex-direction: column;
-        gap: 8px;
-    }
-    .mobile-menu.open { display: flex; }
-    .mobile-menu a {
-        font-size: 18px;
-        font-weight: 600;
-        color: var(--text-primary);
-        padding: 16px;
-        border-radius: var(--radius-md);
-        border: 1px solid var(--border);
-        text-decoration: none;
-        background: var(--bg-surface);
-    }
-    .mobile-menu-close {
-        position: absolute;
-        top: 16px; right: 16px;
-        width: 40px; height: 40px;
-        border-radius: var(--radius-md);
-        border: 1px solid var(--border);
-        background: var(--bg-surface);
-        cursor: pointer;
-        display: flex; align-items: center; justify-content: center;
-        color: var(--text-secondary);
-        font-size: 20px;
-    }
+body {
+    background-color: var(--bg-pure);
+    color: var(--text-main);
+    overflow-x: hidden;
+}
 
-    /* ── Layout commun ── */
-    .page-wrap {
-        padding-top: 64px; /* nav height */
-    }
-    .container {
-        max-width: 1200px;
-        margin: 0 auto;
-        padding: 0 32px;
-    }
-    .section { padding: 96px 0; }
-    .section-sm { padding: 64px 0; }
+/* ── Anti-Capture Protection ─────────────────────────────────────────── */
+.anti-screen-protect {
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+}
 
-    /* ── Hero ── */
-    .hero {
-        padding: 80px 0 64px;
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 64px;
-        align-items: center;
+@media print {
+    .no-print {
+        display: none !important;
     }
-    .hero-label {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        font-size: 13px;
-        font-weight: 600;
-        color: var(--accent);
-        background: var(--accent-subtle);
-        border: 1px solid rgba(47, 91, 234, 0.2);
-        padding: 5px 12px;
-        border-radius: 999px;
-        margin-bottom: 24px;
-        letter-spacing: 0.3px;
-    }
-    [data-theme="dark"] .hero-label {
-        border-color: rgba(108, 140, 255, 0.25);
-    }
-    .hero h1 {
-        font-size: 48px;
-        font-weight: 700;
-        line-height: 1.15;
-        letter-spacing: -0.03em;
-        color: var(--text-primary);
-        margin-bottom: 20px;
-    }
-    .hero h1 em {
-        font-style: normal;
-        color: var(--accent);
-    }
-    .hero-sub {
-        font-size: 18px;
-        color: var(--text-secondary);
-        line-height: 1.7;
-        margin-bottom: 40px;
-        max-width: 480px;
-    }
-    .hero-cta {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        flex-wrap: wrap;
-    }
+}
 
-    /* Mockup CV à droite */
-    .hero-visual {
-        position: relative;
-        display: flex;
+/* ── Barre de Navigation ──────────────────────────────────────────────── */
+.nav-bar-lux {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border-light);
+    transition: all 0.25s ease;
+}
+
+.nav-inner-lux {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+    height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+}
+
+.logo-lux {
+    font-size: 1.4rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--text-main);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.logo-lux .badge-v {
+    background: var(--brand-accent);
+    color: #FFFFFF;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 1.1rem;
+    box-shadow: 0 4px 10px rgba(16, 185, 129, 0.35);
+}
+
+.nav-links-lux {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.nav-links-lux a {
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 0.92rem;
+    text-decoration: none;
+    transition: color 0.15s ease;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.5rem;
+}
+
+.nav-links-lux a:hover {
+    color: var(--brand-accent);
+    background: rgba(16, 185, 129, 0.06);
+}
+
+.nav-actions-lux {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+}
+
+.btn-nav-primary {
+    background: var(--brand-accent);
+    color: #FFFFFF !important;
+    font-weight: 700;
+    font-size: 0.9rem;
+    padding: 0.65rem 1.35rem;
+    border-radius: var(--radius-pill);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
+    transition: all 0.2s ease;
+    border: none;
+}
+
+.btn-nav-primary:hover {
+    background: var(--brand-accent-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(16, 185, 129, 0.4);
+}
+
+.btn-nav-outline {
+    background: #FFFFFF;
+    color: var(--text-main) !important;
+    border: 1px solid var(--border-light);
+    font-weight: 600;
+    font-size: 0.9rem;
+    padding: 0.6rem 1.25rem;
+    border-radius: var(--radius-pill);
+    text-decoration: none;
+    transition: all 0.15s ease;
+}
+
+.btn-nav-outline:hover {
+    border-color: var(--border-focus);
+    background: var(--bg-light);
+}
+
+/* ── Hero Section ─────────────────────────────────────────────────────── */
+.hero-lux {
+    padding: 130px 1.5rem 80px 1.5rem;
+    max-width: 1240px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 3.5rem;
+    align-items: center;
+}
+
+@media (max-width: 980px) {
+    .hero-lux {
+        grid-template-columns: 1fr;
+        padding-top: 100px;
+        text-align: center;
+    }
+}
+
+.hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: #ECFDF5;
+    border: 1px solid #A7F3D0;
+    color: #047857;
+    padding: 0.45rem 1rem;
+    border-radius: var(--radius-pill);
+    font-size: 0.82rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+}
+
+.hero-tag .pulse-dot {
+    width: 8px;
+    height: 8px;
+    background: #10B981;
+    border-radius: 50%;
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.25);
+}
+
+.hero-lux h1 {
+    font-size: 3.25rem;
+    font-weight: 900;
+    line-height: 1.12;
+    letter-spacing: -0.035em;
+    color: var(--text-main);
+    margin: 0 0 1.25rem 0;
+}
+
+@media (max-width: 640px) {
+    .hero-lux h1 {
+        font-size: 2.35rem;
+    }
+}
+
+.hero-lux h1 .highlight-green {
+    background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.hero-desc {
+    font-size: 1.15rem;
+    color: var(--text-muted);
+    line-height: 1.7;
+    margin: 0 0 2rem 0;
+    max-width: 580px;
+}
+
+@media (max-width: 980px) {
+    .hero-desc {
+        margin-left: auto;
+        margin-right: auto;
+    }
+}
+
+.hero-cta-group {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 2.5rem;
+}
+
+@media (max-width: 980px) {
+    .hero-cta-group {
         justify-content: center;
-        align-items: flex-start;
     }
-    .cv-mockup {
-        width: 100%;
-        max-width: 380px;
-        background: var(--bg-surface);
-        border: 1px solid var(--border);
-        border-radius: var(--radius-lg);
-        box-shadow: 0 24px 48px rgba(20, 33, 61, 0.12), 0 8px 16px rgba(20, 33, 61, 0.06);
-        overflow: hidden;
-        transform: rotate(1.5deg);
-        transition: transform 0.3s ease;
-    }
-    .cv-mockup:hover { transform: rotate(0deg) translateY(-4px); }
-    [data-theme="dark"] .cv-mockup {
-        box-shadow: 0 24px 48px rgba(0,0,0,0.4);
-    }
-    .cv-mockup-bar {
-        height: 5px;
-        background: var(--accent);
-    }
-    .cv-mockup-body {
-        padding: 24px;
-    }
-    .mock-header { display: flex; gap: 16px; align-items: center; margin-bottom: 20px; }
-    .mock-avatar {
-        width: 48px; height: 48px; border-radius: 50%;
-        background: var(--accent-subtle);
-        border: 2px solid var(--accent);
-        display: flex; align-items: center; justify-content: center;
-        font-family: 'Plus Jakarta Sans', sans-serif;
-        font-weight: 700; font-size: 16px; color: var(--accent);
-        flex-shrink: 0;
-    }
-    .mock-name { font-weight: 700; font-size: 15px; color: var(--text-primary); margin-bottom: 2px; }
-    .mock-title { font-size: 12px; color: var(--text-secondary); }
-    .mock-divider { height: 1px; background: var(--border); margin: 12px 0; }
-    .mock-section-title {
-        font-size: 10px; font-weight: 700; letter-spacing: 1px;
-        text-transform: uppercase; color: var(--accent);
-        margin-bottom: 8px;
-    }
-    .mock-line {
-        height: 8px; border-radius: 4px;
-        background: var(--bg-surface-2);
-        margin-bottom: 6px;
-    }
-    .mock-line.w-full { width: 100%; }
-    .mock-line.w-3-4 { width: 75%; }
-    .mock-line.w-1-2 { width: 50%; }
-    .mock-line.w-1-3 { width: 33%; }
-    .mock-exp { display: flex; gap: 10px; margin-bottom: 10px; }
-    .mock-exp-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-top: 2px; flex-shrink: 0; }
-    .mock-badge-row { display: flex; gap: 6px; flex-wrap: wrap; }
-    .mock-badge {
-        background: var(--accent-subtle); color: var(--accent);
-        border-radius: 4px; padding: 2px 8px;
-        font-size: 10px; font-weight: 600;
-    }
-    .hero-floating-badge {
-        position: absolute;
-        bottom: 32px; left: -24px;
-        background: var(--bg-surface);
-        border: 1px solid var(--border);
-        border-radius: var(--radius-md);
-        padding: 10px 14px;
-        box-shadow: var(--shadow-md);
-        display: flex; align-items: center; gap: 8px;
-        font-size: 13px; font-weight: 600;
-        color: var(--text-primary);
-        white-space: nowrap;
-    }
-    .badge-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); flex-shrink: 0; }
+}
 
-    /* ── Bandeau chiffres ── */
-    .stats-band {
-        background: var(--bg-surface);
-        border-top: 1px solid var(--border);
-        border-bottom: 1px solid var(--border);
-    }
-    .stats-inner {
-        max-width: 1200px;
-        margin: 0 auto;
-        padding: 0 32px;
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        text-align: center;
-    }
-    .stat-item {
-        padding: 40px 24px;
-        border-right: 1px solid var(--border);
-    }
-    .stat-item:last-child { border-right: none; }
-    .stat-number {
-        font-family: 'Plus Jakarta Sans', sans-serif;
-        font-size: 32px;
-        font-weight: 700;
-        color: var(--accent);
-        margin-bottom: 4px;
-        letter-spacing: -0.5px;
-    }
-    .stat-label {
-        font-size: 13px;
-        color: var(--text-secondary);
-        font-weight: 500;
-    }
+.btn-hero-main {
+    background: var(--brand-accent);
+    color: #FFFFFF;
+    font-weight: 800;
+    font-size: 1.05rem;
+    padding: 1rem 2rem;
+    border-radius: var(--radius-pill);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    box-shadow: 0 8px 24px rgba(16, 185, 129, 0.35);
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    border: none;
+}
 
-    /* ── Étapes ── */
-    .steps-grid {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 32px;
-        margin-top: 56px;
-    }
-    .step-card {
-        background: var(--bg-surface);
-        border: 1px solid var(--border);
-        border-radius: var(--radius-lg);
-        padding: 32px;
-        position: relative;
-        transition: box-shadow 0.2s, transform 0.2s;
-    }
-    .step-card:hover {
-        box-shadow: var(--shadow-md);
-        transform: translateY(-2px);
-    }
-    .step-number {
-        width: 40px; height: 40px;
-        border-radius: var(--radius-md);
-        background: var(--accent);
-        color: var(--accent-text);
-        display: flex; align-items: center; justify-content: center;
-        font-family: 'Plus Jakarta Sans', sans-serif;
-        font-weight: 700; font-size: 16px;
-        margin-bottom: 20px;
-    }
-    .step-card h3 {
-        font-size: 16px;
-        font-weight: 700;
-        margin-bottom: 8px;
-        color: var(--text-primary);
-    }
-    .step-card p {
-        font-size: 14px;
-        color: var(--text-secondary);
-        line-height: 1.6;
-    }
-    .step-connector {
-        display: none;
-    }
+.btn-hero-main:hover {
+    background: var(--brand-accent-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px rgba(16, 185, 129, 0.45);
+    color: #FFFFFF;
+}
 
-    /* ── Galerie modèles ── */
-    .section-header {
-        text-align: center;
-        margin-bottom: 48px;
-    }
-    .section-header h2 {
-        font-size: 32px;
-        font-weight: 700;
-        color: var(--text-primary);
-        letter-spacing: -0.02em;
-        margin-bottom: 12px;
-    }
-    .section-header p {
-        font-size: 16px;
-        color: var(--text-secondary);
-        max-width: 540px;
-        margin: 0 auto;
-    }
-    .templates-grid {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 24px;
-    }
-    .template-card {
-        background: var(--bg-surface);
-        border: 1px solid var(--border);
-        border-radius: var(--radius-lg);
-        overflow: hidden;
-        cursor: pointer;
-        transition: box-shadow 0.2s, transform 0.2s, border-color 0.2s;
-    }
-    .template-card:hover {
-        box-shadow: var(--shadow-md);
-        transform: translateY(-3px);
-        border-color: var(--accent);
-    }
-    .template-preview {
-        height: 300px;
-        background: var(--bg-surface-2);
-        position: relative;
-        overflow: hidden;
-    }
-    .template-preview-scale {
-        position: absolute;
-        top: 0; left: 0;
-        width: 794px; height: 1123px;
-        transform: scale(0.378);
-        transform-origin: top left;
-        pointer-events: none;
-    }
-    .template-preview-scale iframe {
-        width: 100%; height: 100%;
-        border: none;
-        background: white;
-    }
-    .template-info {
-        padding: 16px;
-        border-top: 1px solid var(--border);
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-    }
-    .template-name {
-        font-size: 14px;
-        font-weight: 600;
-        color: var(--text-primary);
-    }
-    .template-cat {
-        font-size: 12px;
-        color: var(--text-secondary);
-        background: var(--bg-surface-2);
-        border: 1px solid var(--border);
-        padding: 3px 8px;
-        border-radius: 999px;
-        font-weight: 500;
-    }
+.btn-hero-secondary {
+    background: #FFFFFF;
+    color: var(--text-main);
+    border: 1.5px solid var(--border-light);
+    font-weight: 700;
+    font-size: 1.05rem;
+    padding: 0.95rem 1.85rem;
+    border-radius: var(--radius-pill);
+    text-decoration: none;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
 
-    /* ── Avantages ── */
-    .features-grid {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 24px;
-        margin-top: 48px;
-    }
-    .feature-card {
-        padding: 32px;
-        background: var(--bg-surface);
-        border: 1px solid var(--border);
-        border-radius: var(--radius-lg);
-        transition: box-shadow 0.2s, transform 0.2s;
-    }
-    .feature-card:hover {
-        box-shadow: var(--shadow-md);
-        transform: translateY(-2px);
-    }
-    .feature-icon {
-        width: 44px; height: 44px;
-        border-radius: var(--radius-md);
-        background: var(--accent-subtle);
-        color: var(--accent);
-        display: flex; align-items: center; justify-content: center;
-        margin-bottom: 20px;
-    }
-    .feature-card h3 {
-        font-size: 16px;
-        font-weight: 700;
-        margin-bottom: 8px;
-        color: var(--text-primary);
-    }
-    .feature-card p {
-        font-size: 14px;
-        color: var(--text-secondary);
-        line-height: 1.65;
-    }
+.btn-hero-secondary:hover {
+    border-color: var(--text-main);
+    background: var(--bg-light);
+    color: var(--text-main);
+}
 
-    /* ── Témoignages ── */
-    .testimonials-bg {
-        background: var(--bg-surface-2);
-        border-top: 1px solid var(--border);
-        border-bottom: 1px solid var(--border);
-    }
-    .testimonials-grid {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 24px;
-        margin-top: 48px;
-    }
-    .testimonial-card {
-        background: var(--bg-surface);
-        border: 1px solid var(--border);
-        border-radius: var(--radius-lg);
-        padding: 28px;
-    }
-    .testimonial-stars {
-        color: #F59E0B;
-        font-size: 13px;
-        margin-bottom: 16px;
-        letter-spacing: 2px;
-    }
-    .testimonial-quote {
-        font-size: 14px;
-        color: var(--text-primary);
-        line-height: 1.7;
-        margin-bottom: 20px;
-        font-style: italic;
-    }
-    .testimonial-author {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-    }
-    .testimonial-avatar {
-        width: 36px; height: 36px; border-radius: 50%;
-        background: var(--accent-subtle);
-        color: var(--accent);
-        display: flex; align-items: center; justify-content: center;
-        font-weight: 700; font-size: 13px;
-        flex-shrink: 0;
-    }
-    .testimonial-name {
-        font-size: 13px;
-        font-weight: 600;
-        color: var(--text-primary);
-    }
-    .testimonial-role {
-        font-size: 12px;
-        color: var(--text-secondary);
-    }
+.hero-trust {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
 
-    /* ── CTA Final ── */
-    .cta-block {
-        text-align: center;
-        background: var(--accent);
-        border-radius: var(--radius-xl);
-        padding: 72px 48px;
-        margin: 0 32px;
-        color: var(--accent-text);
+@media (max-width: 980px) {
+    .hero-trust {
+        justify-content: center;
     }
-    .cta-block h2 {
-        font-size: 32px;
-        font-weight: 700;
-        color: var(--accent-text);
-        margin-bottom: 12px;
-    }
-    .cta-block p {
-        font-size: 16px;
-        opacity: 0.85;
-        margin-bottom: 32px;
-    }
-    .btn-cta-white {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        background: white;
-        color: var(--accent);
-        font-weight: 700;
-        font-size: 15px;
-        padding: 14px 28px;
-        border-radius: var(--radius-md);
-        border: none;
-        cursor: pointer;
-        text-decoration: none;
-        transition: transform 0.15s, box-shadow 0.15s;
-    }
-    .btn-cta-white:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 8px 20px rgba(0,0,0,0.2);
-        color: var(--accent);
-    }
-    [data-theme="dark"] .cta-block {
-        background: var(--accent);
-    }
+}
 
-    /* ── Footer ── */
-    .site-footer {
-        background: var(--footer-bg);
-        color: var(--footer-text);
-        border-top: 1px solid var(--border);
-        padding: 48px 0 32px;
-        margin-top: 0;
-    }
-    .footer-grid {
-        max-width: 1200px;
-        margin: 0 auto;
-        padding: 0 32px;
-        display: grid;
-        grid-template-columns: 2fr 1fr 1fr 1fr;
-        gap: 48px;
-        margin-bottom: 48px;
-    }
-    .footer-brand .nav-logo { margin-bottom: 12px; display: inline-flex; }
-    .footer-brand p {
-        font-size: 14px;
-        color: var(--text-secondary);
-        line-height: 1.6;
-        max-width: 260px;
-    }
-    .footer-col h4 {
-        font-size: 13px;
-        font-weight: 700;
-        color: var(--text-primary);
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        margin-bottom: 16px;
-    }
-    .footer-col a {
-        display: block;
-        font-size: 14px;
-        color: var(--text-secondary);
-        text-decoration: none;
-        margin-bottom: 10px;
-        transition: color 0.15s;
-    }
-    .footer-col a:hover { color: var(--text-primary); }
-    .footer-bottom {
-        max-width: 1200px;
-        margin: 0 auto;
-        padding: 24px 32px 0;
-        border-top: 1px solid var(--border);
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-        flex-wrap: wrap;
-    }
-    .footer-bottom p {
-        font-size: 13px;
-        color: var(--text-muted);
-    }
+.avatar-stack {
+    display: flex;
+    margin-left: 0.5rem;
+}
 
-    /* ── Responsive ── */
-    @media (max-width: 1024px) {
-        .templates-grid { grid-template-columns: repeat(2, 1fr); }
-        .footer-grid { grid-template-columns: 1fr 1fr; gap: 32px; }
+.avatar-stack span {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 2px solid #FFFFFF;
+    background: #E2E8F0;
+    color: #0F172A;
+    font-size: 0.72rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: -8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.06);
+}
+
+/* ── Visuel CV Hero Card Interactif ──────────────────────────────────── */
+.hero-visual-card {
+    position: relative;
+    background: #FFFFFF;
+    border-radius: 1.75rem;
+    border: 1px solid var(--border-light);
+    box-shadow: 0 25px 60px -15px rgba(0,0,0,0.12), 0 0 0 1px rgba(0,0,0,0.02);
+    padding: 1.5rem;
+    transition: transform 0.3s ease;
+}
+
+.hero-visual-card:hover {
+    transform: translateY(-4px);
+}
+
+.cv-miniature-frame {
+    background: #FAFAFA;
+    border: 1px solid #EDEDED;
+    border-radius: 1rem;
+    overflow: hidden;
+    position: relative;
+}
+
+.cv-preview-header {
+    background: #FFFFFF;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid #F1F5F9;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.cv-preview-profile {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+}
+
+.cv-preview-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #10B981;
+    color: #FFFFFF;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+}
+
+.floating-score-badge {
+    position: absolute;
+    top: -15px;
+    right: -15px;
+    background: #FFFFFF;
+    border: 1px solid #10B981;
+    border-radius: 1rem;
+    padding: 0.75rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    box-shadow: var(--shadow-md);
+}
+
+.score-circle {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #ECFDF5;
+    color: #059669;
+    font-weight: 900;
+    font-size: 0.88rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.floating-speed-badge {
+    position: absolute;
+    bottom: -15px;
+    left: -15px;
+    background: #0F172A;
+    color: #FFFFFF;
+    border-radius: 1rem;
+    padding: 0.75rem 1.15rem;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    box-shadow: var(--shadow-lg);
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+/* ── Bandeau Stats ────────────────────────────────────────────────────── */
+.stats-strip {
+    background: #FFFFFF;
+    border-top: 1px solid var(--border-light);
+    border-bottom: 1px solid var(--border-light);
+    padding: 3rem 1.5rem;
+}
+
+.stats-container {
+    max-width: 1240px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2rem;
+    text-align: center;
+}
+
+@media (max-width: 768px) {
+    .stats-container {
+        grid-template-columns: repeat(2, 1fr);
     }
-    @media (max-width: 768px) {
-        .nav-links { display: none; }
-        .nav-burger { display: flex; }
-        .hero {
-            grid-template-columns: 1fr;
-            padding: 48px 0 32px;
-            gap: 40px;
-            text-align: center;
-        }
-        .hero h1 { font-size: 32px; }
-        .hero-sub { font-size: 16px; max-width: 100%; }
-        .hero-cta { justify-content: center; }
-        .hero-visual { display: none; }
-        .stats-inner { grid-template-columns: repeat(2, 1fr); }
-        .stat-item { border-right: none; border-bottom: 1px solid var(--border); }
-        .stat-item:nth-child(odd) { border-right: 1px solid var(--border); }
-        .stat-item:nth-child(3), .stat-item:nth-child(4) { border-bottom: none; }
-        .steps-grid { grid-template-columns: 1fr; gap: 16px; }
-        .features-grid { grid-template-columns: 1fr; }
-        .testimonials-grid { grid-template-columns: 1fr; }
-        .templates-grid { grid-template-columns: 1fr; }
-        .cta-block { margin: 0; border-radius: var(--radius-lg); padding: 48px 24px; }
-        .footer-grid { grid-template-columns: 1fr; gap: 24px; }
-        .container { padding: 0 20px; }
-        .section { padding: 64px 0; }
+}
+
+.stat-metric {
+    font-size: 2.5rem;
+    font-weight: 900;
+    color: var(--text-main);
+    letter-spacing: -0.03em;
+    margin-bottom: 0.25rem;
+}
+
+.stat-label-lux {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+/* ── Section Modèles ─────────────────────────────────────────────────── */
+.section-lux {
+    padding: 5.5rem 1.5rem;
+    max-width: 1240px;
+    margin: 0 auto;
+}
+
+.section-head-lux {
+    text-align: center;
+    max-width: 680px;
+    margin: 0 auto 3.5rem auto;
+}
+
+.section-tag {
+    display: inline-block;
+    color: var(--brand-accent);
+    font-weight: 800;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.75rem;
+}
+
+.section-head-lux h2 {
+    font-size: 2.35rem;
+    font-weight: 900;
+    color: var(--text-main);
+    letter-spacing: -0.03em;
+    margin: 0 0 0.85rem 0;
+}
+
+.section-head-lux p {
+    font-size: 1.05rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin: 0;
+}
+
+.templates-showcase-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+}
+
+@media (max-width: 880px) {
+    .templates-showcase-grid {
+        grid-template-columns: 1fr;
     }
+}
+
+.template-lux-card {
+    background: #FFFFFF;
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+}
+
+.template-lux-card:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-lg);
+    border-color: #CBD5E1;
+}
+
+.template-lux-img {
+    height: 380px;
+    background: #F1F5F9;
+    position: relative;
+    overflow: hidden;
+}
+
+.template-lux-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+    transition: transform 0.4s ease;
+}
+
+.template-lux-card:hover .template-lux-img img {
+    transform: scale(1.03);
+}
+
+.template-lux-meta {
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #FFFFFF;
+    border-top: 1px solid var(--border-light);
+}
+
+.template-lux-name {
+    font-weight: 800;
+    font-size: 1.05rem;
+    color: var(--text-main);
+}
+
+.template-lux-cat {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--brand-accent);
+    background: #ECFDF5;
+    padding: 0.25rem 0.65rem;
+    border-radius: var(--radius-pill);
+}
+
+/* ── Section Fonctionnalités Avantages ───────────────────────────────── */
+.features-lux-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+}
+
+@media (max-width: 860px) {
+    .features-lux-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.feature-box-lux {
+    background: #FFFFFF;
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-card);
+    padding: 2.25rem;
+    transition: all 0.25s ease;
+}
+
+.feature-box-lux:hover {
+    border-color: var(--brand-accent);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-3px);
+}
+
+.feature-icon-lux {
+    width: 52px;
+    height: 52px;
+    border-radius: 1rem;
+    background: #ECFDF5;
+    color: var(--brand-accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+}
+
+.feature-box-lux h3 {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--text-main);
+    margin: 0 0 0.65rem 0;
+}
+
+.feature-box-lux p {
+    font-size: 0.92rem;
+    color: var(--text-muted);
+    line-height: 1.65;
+    margin: 0;
+}
+
+/* ── Comparatif Avant / Après ────────────────────────────────────────── */
+.comparison-wrapper {
+    background: #F8FAFC;
+    border: 1px solid var(--border-light);
+    border-radius: 2rem;
+    padding: 3rem;
+    margin: 2rem 0;
+}
+
+.comparison-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2.5rem;
+}
+
+@media (max-width: 768px) {
+    .comparison-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.comp-col-bad {
+    background: #FFFFFF;
+    border: 1px solid #FCA5A5;
+    border-radius: 1.25rem;
+    padding: 2rem;
+}
+
+.comp-col-good {
+    background: #FFFFFF;
+    border: 2px solid #10B981;
+    border-radius: 1.25rem;
+    padding: 2rem;
+    box-shadow: 0 10px 25px -5px rgba(16, 185, 129, 0.15);
+}
+
+.comp-title {
+    font-weight: 800;
+    font-size: 1.1rem;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.comp-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    font-size: 0.9rem;
+}
+
+.comp-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    line-height: 1.5;
+}
+
+/* ── Bannière CTA Finale ──────────────────────────────────────────────── */
+.cta-banner-lux {
+    background: #0F172A;
+    border-radius: 2.25rem;
+    padding: 5rem 2.5rem;
+    text-align: center;
+    color: #FFFFFF;
+    margin: 4rem auto;
+    max-width: 1200px;
+    position: relative;
+    overflow: hidden;
+}
+
+.cta-banner-lux h2 {
+    font-size: 2.75rem;
+    font-weight: 900;
+    margin: 0 0 1rem 0;
+    letter-spacing: -0.03em;
+}
+
+@media (max-width: 640px) {
+    .cta-banner-lux h2 {
+        font-size: 1.95rem;
+    }
+}
+
+.cta-banner-lux p {
+    font-size: 1.15rem;
+    color: #94A3B8;
+    max-width: 600px;
+    margin: 0 auto 2.5rem auto;
+}
+
+/* ── Footer ───────────────────────────────────────────────────────────── */
+.footer-lux {
+    background: #FFFFFF;
+    border-top: 1px solid var(--border-light);
+    padding: 4rem 1.5rem 2.5rem 1.5rem;
+}
+
+.footer-inner-lux {
+    max-width: 1240px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+}
+
+.footer-copy {
+    color: var(--text-muted);
+    font-size: 0.88rem;
+}
 </style>
 {% endblock %}
 
 {% block contenu %}
-<div class="page-wrap">
+<div class="anti-screen-protect">
 
     <!-- ══ NAVBAR ══ -->
-    <nav class="nav-bar" role="navigation" aria-label="Navigation principale">
-        <div class="nav-inner">
-            <a href="{% url 'cv:accueil' %}" class="nav-logo">
-                CV<span class="logo-accent">Pro</span>
+    <header class="nav-bar-lux no-print">
+        <div class="nav-inner-lux">
+            <a href="{% url 'cv:accueil' %}" class="logo-lux">
+                <span class="badge-v">V</span>
+                <span>Valora<strong style="color: var(--brand-accent);">CVPro</strong></span>
             </a>
-            <div class="nav-links">
-                <a href="#modeles">Modèles</a>
-                <a href="#avantages">Avantages</a>
-                <a href="#temoignages">Témoignages</a>
-            </div>
-            <div class="nav-actions">
-                <!-- Bascule thème accessible -->
-                {% include 'partials/theme_toggle.html' %}
+
+            <nav class="nav-links-lux">
+                <a href="#modeles">Modèles de CV</a>
+                <a href="#avantages">Pourquoi nous ?</a>
+                <a href="#comparatif">Impact Recruteurs</a>
+                <a href="#temoignages">Avis</a>
+            </nav>
+
+            <div class="nav-actions-lux">
                 {% if user.is_authenticated %}
                     {% if user.a_acces_gestion %}
-                    <a href="{% url 'gestion:dashboard' %}" class="btn btn-primary btn-sm" style="background: #2563EB;" title="Tableau de bord d'administration">Admin</a>
+                    <a href="{% url 'gestion:dashboard' %}" class="btn-nav-outline" style="border-color: #2563EB; color: #2563EB !important;">
+                        Administration
+                    </a>
                     {% endif %}
-                    <a href="{% url 'cv:liste_cv' %}" class="btn btn-secondary btn-sm">Mon espace</a>
-                    <a href="{% url 'comptes:deconnexion' %}" class="btn btn-ghost btn-sm">Déconnexion</a>
+                    <a href="{% url 'cv:liste_cv' %}" class="btn-nav-primary">
+                        <span>Mon Tableau de Bord</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                    </a>
                 {% else %}
-                    <a href="{% url 'comptes:connexion' %}" class="btn btn-secondary btn-sm">Connexion</a>
-                    <a href="{% url 'comptes:inscription' %}" class="btn btn-primary btn-sm">Créer mon CV</a>
+                    <a href="{% url 'comptes:connexion' %}" class="btn-nav-outline">Connexion</a>
+                    <a href="{% url 'comptes:inscription' %}" class="btn-nav-primary">
+                        <span>Créer mon CV</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                    </a>
                 {% endif %}
-                <button class="nav-burger" id="nav-burger-btn" onclick="toggleMobileMenu()" aria-label="Menu">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
-                        <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
-                    </svg>
-                </button>
             </div>
         </div>
-    </nav>
+    </header>
 
-    <!-- Menu mobile -->
-    <div class="mobile-menu" id="mobile-menu" role="dialog">
-        <button class="mobile-menu-close" onclick="toggleMobileMenu()" aria-label="Fermer">×</button>
-        <a href="#modeles" onclick="toggleMobileMenu()">Modèles</a>
-        <a href="#avantages" onclick="toggleMobileMenu()">Avantages</a>
-        <a href="#temoignages" onclick="toggleMobileMenu()">Témoignages</a>
-        {% if user.is_authenticated %}
-            {% if user.a_acces_gestion %}
-            <a href="{% url 'gestion:dashboard' %}" style="color: #2563EB; font-weight: 700;">Tableau de bord Admin</a>
-            {% endif %}
-            <a href="{% url 'cv:liste_cv' %}">Mon espace</a>
-        {% else %}
-            <a href="{% url 'comptes:connexion' %}">Connexion</a>
-            <a href="{% url 'comptes:inscription' %}" class="btn btn-primary" style="text-align:center">Créer mon CV gratuitement</a>
-        {% endif %}
-    </div>
+    <!-- ══ HERO SECTION ══ -->
+    <section class="hero-lux" aria-label="Présentation">
+        <div class="hero-content">
+            <div class="hero-tag">
+                <span class="pulse-dot"></span>
+                <span>Plateforme N°1 de Création de CV Professionnels</span>
+            </div>
 
-    <!-- ══ HERO ══ -->
-    <section aria-label="Présentation">
-        <div class="container">
-            <div class="hero">
-                <div class="hero-content">
-                    <div class="hero-label">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                        100% gratuit, sans publicité
-                    </div>
-                    <h1>Votre CV <em>professionnel</em>,<br>prêt en 5 minutes</h1>
-                    <p class="hero-sub">Choisissez un modèle, remplissez vos informations et téléchargez un PDF impeccable, optimisé pour les recruteurs.</p>
-                    <div class="hero-cta">
-                        {% if user.is_authenticated %}
-                            <a href="{% url 'cv:liste_cv' %}" class="btn btn-primary btn-lg">
-                                Mon espace de travail
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-                            </a>
-                        {% else %}
-                            <a href="{% url 'comptes:inscription' %}" class="btn btn-primary btn-lg">
-                                Créer mon CV gratuitement
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-                            </a>
-                            <a href="#modeles" class="btn btn-secondary btn-lg">Voir les modèles</a>
-                        {% endif %}
-                    </div>
+            <h1>
+                Décrochez votre prochain emploi avec un CV <span class="highlight-green">d'exception</span>.
+            </h1>
+
+            <p class="hero-desc">
+                Des modèles conçus avec les directeurs des ressources humaines pour valoriser votre parcours, passer les filtres ATS et déclencher 3x plus d'entretiens.
+            </p>
+
+            <div class="hero-cta-group">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'cv:creer_cv' %}" class="btn-hero-main">
+                        <span>Générer un Nouveau CV</span>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                    </a>
+                    <a href="{% url 'cv:liste_cv' %}" class="btn-hero-secondary">
+                        Accéder à mes CVs
+                    </a>
+                {% else %}
+                    <a href="{% url 'comptes:inscription' %}" class="btn-hero-main">
+                        <span>Créer mon CV Immédiatement</span>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                    </a>
+                    <a href="#modeles" class="btn-hero-secondary">
+                        Découvrir les modèles
+                    </a>
+                {% endif %}
+            </div>
+
+            <div class="hero-trust">
+                <div class="avatar-stack">
+                    <span>AK</span>
+                    <span>MD</span>
+                    <span>ST</span>
+                    <span>+15k</span>
                 </div>
+                <span><strong>Plus de 15 000 candidats</strong> ont propulsé leur carrière avec CVPro.</span>
+            </div>
+        </div>
 
-                <!-- Mockup CV -->
-                <div class="hero-visual">
-                    <div class="cv-mockup" aria-hidden="true">
-                        <div class="cv-mockup-bar"></div>
-                        <div class="cv-mockup-body">
-                            <div class="mock-header">
-                                <div class="mock-avatar">TAK</div>
-                                <div>
-                                    <div class="mock-name">Tamba Amadou Kamano</div>
-                                    <div class="mock-title">Développeur Backend</div>
-                                </div>
-                            </div>
-                            <div class="mock-divider"></div>
-                            <div class="mock-section-title">Expérience</div>
-                            <div class="mock-exp">
-                                <div class="mock-exp-dot"></div>
-                                <div style="flex:1">
-                                    <div class="mock-line w-3-4"></div>
-                                    <div class="mock-line w-1-2"></div>
-                                    <div class="mock-line w-full"></div>
-                                </div>
-                            </div>
-                            <div class="mock-exp">
-                                <div class="mock-exp-dot" style="background:var(--border-strong)"></div>
-                                <div style="flex:1">
-                                    <div class="mock-line w-1-2"></div>
-                                    <div class="mock-line w-3-4"></div>
-                                </div>
-                            </div>
-                            <div class="mock-divider"></div>
-                            <div class="mock-section-title">Compétences</div>
-                            <div class="mock-badge-row">
-                                <span class="mock-badge">Python</span>
-                                <span class="mock-badge">Django</span>
-                                <span class="mock-badge">React</span>
-                                <span class="mock-badge">SQL</span>
-                            </div>
+        <!-- Visuel interactif à droite -->
+        <div class="hero-visual-card">
+            <!-- Badge score ATS -->
+            <div class="floating-score-badge">
+                <div class="score-circle">98%</div>
+                <div>
+                    <div style="font-weight: 800; font-size: 0.82rem; color: #0F172A;">Score ATS Optimisé</div>
+                    <div style="font-size: 0.72rem; color: #64748B;">Validé recruteurs</div>
+                </div>
+            </div>
+
+            <div class="cv-miniature-frame">
+                <div class="cv-preview-header">
+                    <div class="cv-preview-profile">
+                        <div class="cv-preview-avatar">TK</div>
+                        <div>
+                            <div style="font-weight: 800; font-size: 0.95rem; color: #0F172A;">Tamba Amadou Kamano</div>
+                            <div style="font-size: 0.78rem; color: #10B981; font-weight: 700;">Ingénieur Logiciel & Architecte</div>
                         </div>
                     </div>
-                    <div class="hero-floating-badge">
-                        <span class="badge-dot"></span>
-                        PDF généré en quelques secondes
+                    <span style="font-size: 0.72rem; background: #ECFDF5; color: #059669; padding: 0.25rem 0.5rem; border-radius: 6px; font-weight: 700;">Modèle Aurora</span>
+                </div>
+
+                <div style="padding: 1.25rem; font-size: 0.8rem;">
+                    <div style="font-weight: 800; text-transform: uppercase; font-size: 0.7rem; color: #64748B; letter-spacing: 0.05em; margin-bottom: 0.5rem;">
+                        Expériences Professionnelles
+                    </div>
+                    <div style="margin-bottom: 0.75rem;">
+                        <div style="display: flex; justify-content: space-between; font-weight: 700; color: #0F172A;">
+                            <span>Lead Backend Engineer</span>
+                            <span style="color: #64748B; font-weight: 500;">2022 - Présent</span>
+                        </div>
+                        <div style="color: #64748B; font-size: 0.74rem;">Conception d'architectures distribuées et APIs sécurisées.</div>
+                    </div>
+
+                    <div style="font-weight: 800; text-transform: uppercase; font-size: 0.7rem; color: #64748B; letter-spacing: 0.05em; margin-top: 1rem; margin-bottom: 0.5rem;">
+                        Compétences Clés
+                    </div>
+                    <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+                        <span style="background: #F1F5F9; padding: 0.2rem 0.55rem; border-radius: 4px; font-size: 0.72rem; font-weight: 600;">Python & Django</span>
+                        <span style="background: #F1F5F9; padding: 0.2rem 0.55rem; border-radius: 4px; font-size: 0.72rem; font-weight: 600;">PostgreSQL</span>
+                        <span style="background: #F1F5F9; padding: 0.2rem 0.55rem; border-radius: 4px; font-size: 0.72rem; font-weight: 600;">Sécurité Web</span>
+                        <span style="background: #F1F5F9; padding: 0.2rem 0.55rem; border-radius: 4px; font-size: 0.72rem; font-weight: 600;">Docker</span>
                     </div>
                 </div>
+            </div>
+
+            <!-- Badge rapidité -->
+            <div class="floating-speed-badge">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.5"><polyline points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                <span>Téléchargement PDF instantané</span>
             </div>
         </div>
     </section>
 
-    <!-- ══ STATS ══ -->
-    <div class="stats-band" aria-label="Statistiques">
-        <div class="stats-inner">
-            <div class="stat-item">
-                <div class="stat-number">{{ templates|length|default:"24" }}+</div>
-                <div class="stat-label">Modèles professionnels</div>
+    <!-- ══ BANDEAU CHIFFRES CLÉS ══ -->
+    <section class="stats-strip" aria-label="Chiffres Clés">
+        <div class="stats-container">
+            <div>
+                <div class="stat-metric">24+</div>
+                <div class="stat-label-lux">Modèles Conformes Recruteurs</div>
             </div>
-            <div class="stat-item">
-                <div class="stat-number">100%</div>
-                <div class="stat-label">Gratuit, sans pub</div>
+            <div>
+                <div class="stat-metric">3.4x</div>
+                <div class="stat-label-lux">Taux de Réponse aux Candidatures</div>
             </div>
-            <div class="stat-item">
-                <div class="stat-number">5 min</div>
-                <div class="stat-label">Temps de création moyen</div>
+            <div>
+                <div class="stat-metric">&lt; 5 min</div>
+                <div class="stat-label-lux">Pour Générer un CV Complet</div>
             </div>
-            <div class="stat-item">
-                <div class="stat-number">A4</div>
-                <div class="stat-label">Format PDF standard</div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ══ COMMENT ÇA MARCHE ══ -->
-    <section class="section" aria-labelledby="steps-heading">
-        <div class="container">
-            <div class="section-header">
-                <h2 id="steps-heading">Créer votre CV en 3 étapes</h2>
-                <p>Un processus simple et guidé, du choix du modèle au téléchargement du PDF.</p>
-            </div>
-            <div class="steps-grid">
-                <div class="step-card">
-                    <div class="step-number" aria-hidden="true">1</div>
-                    <h3>Choisissez un modèle</h3>
-                    <p>Parcourez notre galerie de modèles conçus par des professionnels du recrutement et sélectionnez celui qui correspond à votre secteur.</p>
-                </div>
-                <div class="step-card">
-                    <div class="step-number" aria-hidden="true">2</div>
-                    <h3>Remplissez vos informations</h3>
-                    <p>Saisissez vos expériences, formations, compétences et langues dans un formulaire clair. L'aperçu se met à jour en temps réel.</p>
-                </div>
-                <div class="step-card">
-                    <div class="step-number" aria-hidden="true">3</div>
-                    <h3>Téléchargez en PDF</h3>
-                    <p>Exportez votre CV en un clic. Le fichier PDF est optimisé pour les systèmes ATS et prêt à l'impression.</p>
-                </div>
+            <div>
+                <div class="stat-metric">100%</div>
+                <div class="stat-label-lux">Compatible Logiciels ATS</div>
             </div>
         </div>
     </section>
 
-    <!-- ══ GALERIE MODÈLES ══ -->
-    <section class="section" id="modeles" style="background: var(--bg-surface-2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);" aria-labelledby="templates-heading">
-        <div class="container">
-            <div class="section-header">
-                <h2 id="templates-heading">Modèles populaires</h2>
-                <p>Des modèles pensés pour inspirer confiance et passer les filtres ATS.</p>
-            </div>
-            <div class="templates-grid">
-                {% for template in templates|slice:":4" %}
-                <div class="template-card" onclick="window.location.href='{% url 'comptes:connexion' %}?next={% url 'cv:liste_cv' %}'">
-                    <div class="template-preview">
-                        <img src="{% if template.image_preview %}{{ template.image_preview.url }}?v=3{% else %}/media/templates_previews/preview_{{ template.slug }}.png?v=3{% endif %}" alt="{{ template.nom }}" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; display: block;">
-                    </div>
-                    <div class="template-info">
-                        <span class="template-name">{{ template.nom }}</span>
-                        <span class="template-cat">{{ template.get_categorie_display }}</span>
-                    </div>
+    <!-- ══ SECTION MODÈLES PROFESSIONNELS ══ -->
+    <section class="section-lux" id="modeles">
+        <div class="section-head-lux">
+            <span class="section-tag">Galerie Exclusive</span>
+            <h2>Des Modèles Faits pour Convaincre</h2>
+            <p>Classiques, épurés, modernes ou exécutifs : sélectionnez l'esthétique adaptée à votre profession pour marquer les esprits dès le premier regard.</p>
+        </div>
+
+        <div class="templates-showcase-grid">
+            {% for template in templates|slice:":6" %}
+            <div class="template-lux-card">
+                <div class="template-lux-img">
+                    <img src="{% if template.image_preview %}{{ template.image_preview.url }}?v=4{% else %}/media/templates_previews/preview_{{ template.slug }}.png?v=4{% endif %}" 
+                         alt="{{ template.nom }}" 
+                         loading="lazy">
                 </div>
-                {% empty %}
-                <div style="grid-column:1/-1; text-align:center; padding:48px; color:var(--text-muted);">
-                    Aucun modèle disponible pour l'instant.
+                <div class="template-lux-meta">
+                    <div>
+                        <div class="template-lux-name">{{ template.nom }}</div>
+                        <div style="font-size: 0.78rem; color: #64748B;">Format A4 vectoriel</div>
+                    </div>
+                    <span class="template-lux-cat">{{ template.get_categorie_display|default:"Professionnel" }}</span>
                 </div>
-                {% endfor %}
             </div>
-            <div style="text-align:center; margin-top:32px;">
-                <a href="{% url 'comptes:connexion' %}?next={% url 'cv:liste_cv' %}" class="btn btn-secondary btn-lg">Voir tous les modèles</a>
+            {% empty %}
+            <div style="grid-column: 1/-1; text-align: center; padding: 3rem; color: var(--text-muted);">
+                Découvrez nos modèles dans votre espace de travail.
+            </div>
+            {% endfor %}
+        </div>
+
+        <div style="text-align: center; margin-top: 3rem;">
+            {% if user.is_authenticated %}
+                <a href="{% url 'cv:creer_cv' %}" class="btn-hero-main">
+                    <span>Créer un CV avec ce Modèle</span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+                </a>
+            {% else %}
+                <a href="{% url 'comptes:inscription' %}" class="btn-hero-main">
+                    <span>Choisir Mon Modèle et Commencer</span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+                </a>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- ══ COMPARATIF AVANT / APRÈS ══ -->
+    <section class="section-lux" id="comparatif" style="background: #FAFAFA; border-top: 1px solid var(--border-light); border-bottom: 1px solid var(--border-light);">
+        <div class="section-head-lux">
+            <span class="section-tag">L'Écart qui Fait la Différence</span>
+            <h2>Ne Laissez Pas Votre CV Être Ignoré</h2>
+            <p>Les recruteurs passent en moyenne 6 secondes par CV. Voyez la différence entre un CV ordinaire et un CV CVPro.</p>
+        </div>
+
+        <div class="comparison-grid">
+            <div class="comp-col-bad">
+                <div class="comp-title" style="color: #DC2626;">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                    <span>Un CV Standard (Word / Sans structure)</span>
+                </div>
+                <ul class="comp-list">
+                    <li>❌ Rejeté par 75% des robots de recrutement (ATS non conforme).</li>
+                    <li>❌ Mise en page désalignée à l'ouverture sur smartphone ou Mac.</li>
+                    <li>❌ Visuel terne, manque de lisibilité hiérarchique.</li>
+                    <li>❌ Perte de temps colossale à formater les marges et tableaux.</li>
+                </ul>
+            </div>
+
+            <div class="comp-col-good">
+                <div class="comp-title" style="color: #059669;">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="9 12 12 15 16 10"/></svg>
+                    <span>Votre CV avec CVPro</span>
+                </div>
+                <ul class="comp-list">
+                    <li>✅ <strong>100% Optimisé ATS :</strong> lecture impeccable par les systèmes RH internationaux.</li>
+                    <li>✅ <strong>Rendu vectoriel A4 net :</strong> parfait sur tout écran et à l'impression haute définition.</li>
+                    <li>✅ <strong>Design blanc élégant et percutant :</strong> attire l'œil sur vos compétences et réalisations.</li>
+                    <li>✅ <strong>Génération en 5 minutes :</strong> éditeur en temps réel fluide avec sauvegarde continue.</li>
+                </ul>
             </div>
         </div>
     </section>
 
-    <!-- ══ AVANTAGES ══ -->
-    <section class="section" id="avantages" aria-labelledby="features-heading">
-        <div class="container">
-            <div class="section-header">
-                <h2 id="features-heading">Pourquoi choisir CVPro ?</h2>
-                <p>Des outils pensés pour maximiser vos chances de décrocher un entretien.</p>
+    <!-- ══ AVANTAGES FONCTIONNELS ══ -->
+    <section class="section-lux" id="avantages">
+        <div class="section-head-lux">
+            <span class="section-tag">Fonctionnalités Clés</span>
+            <h2>Tout ce dont Vous Avez Besoin pour Réussir</h2>
+            <p>Une technologie de pointe mise au service de votre réussite professionnelle.</p>
+        </div>
+
+        <div class="features-lux-grid">
+            <div class="feature-box-lux">
+                <div class="feature-icon-lux">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                </div>
+                <h3>Édition en Temps Réel</h3>
+                <p>Tapez votre texte et visualisez votre CV s'ajuster instantanément sous vos yeux sans rechargement.</p>
             </div>
-            <div class="features-grid">
-                <div class="feature-card">
-                    <div class="feature-icon" aria-hidden="true">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
-                        </svg>
-                    </div>
-                    <h3>Éditeur en temps réel</h3>
-                    <p>Visualisez vos modifications instantanément. Le rendu final correspond exactement au PDF exporté.</p>
+
+            <div class="feature-box-lux">
+                <div class="feature-icon-lux">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                 </div>
-                <div class="feature-card">
-                    <div class="feature-icon" aria-hidden="true">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                        </svg>
-                    </div>
-                    <h3>Compatibilité ATS</h3>
-                    <p>Tous nos modèles sont conçus pour être lus correctement par les logiciels de tri automatique des recruteurs.</p>
+                <h3>Téléchargement PDF Pro</h3>
+                <p>Générez un PDF vectoriel prêt pour l'envoi direct aux recruteurs, sans filigranes intrusifs.</p>
+            </div>
+
+            <div class="feature-box-lux">
+                <div class="feature-icon-lux">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
                 </div>
-                <div class="feature-card">
-                    <div class="feature-icon" aria-hidden="true">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <polyline points="8 17 12 21 16 17"/><line x1="12" y1="12" x2="12" y2="21"/>
-                            <path d="M20.88 18.09A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.29"/>
-                        </svg>
-                    </div>
-                    <h3>Export PDF haute qualité</h3>
-                    <p>Téléchargez un PDF net, fidèle au format A4, prêt à être envoyé ou imprimé.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon" aria-hidden="true">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="2" y="3" width="20" height="14" rx="2"/><polyline points="8 21 12 17 16 21"/>
-                        </svg>
-                    </div>
-                    <h3>Plusieurs modèles</h3>
-                    <p>Choisissez parmi plus de 20 modèles : Classique, Moderne, Créatif, Élégant — pour tous les secteurs.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon" aria-hidden="true">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
-                        </svg>
-                    </div>
-                    <h3>100% gratuit</h3>
-                    <p>Aucun abonnement, aucune carte bancaire. CVPro est entièrement gratuit, pour toujours.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon" aria-hidden="true">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/>
-                            <path d="M12 6v6l4 2"/>
-                        </svg>
-                    </div>
-                    <h3>Sauvegarde automatique</h3>
-                    <p>Vos données sont sauvegardées en permanence. Reprenez votre CV là où vous vous êtes arrêté.</p>
-                </div>
+                <h3>Paiement Flexible Mobile Money</h3>
+                <p>Accès fluide via Orange Money, Arreeba ou Paycard avec validation de sécurité instantanée.</p>
             </div>
         </div>
     </section>
 
     <!-- ══ TÉMOIGNAGES ══ -->
-    <section class="section testimonials-bg" id="temoignages" aria-labelledby="testimonials-heading">
-        <div class="container">
-            <div class="section-header">
-                <h2 id="testimonials-heading">Ce qu'ils en pensent</h2>
-                <p>Des milliers d'utilisateurs ont déjà créé leur CV avec CVPro.</p>
+    <section class="section-lux" id="temoignages" style="background: #FAFAFA; border-top: 1px solid var(--border-light);">
+        <div class="section-head-lux">
+            <span class="section-tag">Témoignages Candidats</span>
+            <h2>Ils Ont Décroché Leur Emploi de Rêve</h2>
+            <p>Découvrez les retours de professionnels qui ont transformé leur carrière.</p>
+        </div>
+
+        <div class="features-lux-grid">
+            <div class="feature-box-lux">
+                <div style="color: #F59E0B; font-size: 1.1rem; margin-bottom: 0.75rem;">★★★★★</div>
+                <p style="font-style: italic; color: var(--text-main); margin-bottom: 1.25rem;">
+                    "En moins de 2 semaines après avoir postulé avec mon CV CVPro, j'ai été contacté par 3 multinationales. La mise en page inspire confiance immédiatement !"
+                </p>
+                <div style="font-weight: 800; font-size: 0.95rem; color: #0F172A;">Mamadou Bailo Diallo</div>
+                <div style="font-size: 0.78rem; color: #64748B;">Chef de Projet Digital, Conakry</div>
             </div>
-            <div class="testimonials-grid">
-                <div class="testimonial-card">
-                    <div class="testimonial-stars" aria-label="5 étoiles">★★★★★</div>
-                    <blockquote class="testimonial-quote">"J'ai trouvé un emploi en moins de trois semaines après avoir envoyé mon CV créé avec CVPro. L'aperçu en temps réel est vraiment pratique."</blockquote>
-                    <div class="testimonial-author">
-                        <div class="testimonial-avatar" aria-hidden="true">SM</div>
-                        <div>
-                            <div class="testimonial-name">Sekou Mansaré</div>
-                            <div class="testimonial-role">Ingénieur logiciel, Conakry</div>
-                        </div>
-                    </div>
-                </div>
-                <div class="testimonial-card">
-                    <div class="testimonial-stars" aria-label="5 étoiles">★★★★★</div>
-                    <blockquote class="testimonial-quote">"Interface claire, modèles élégants, rien de superflu. Exactement ce dont j'avais besoin pour ma reconversion professionnelle."</blockquote>
-                    <div class="testimonial-author">
-                        <div class="testimonial-avatar" aria-hidden="true">AD</div>
-                        <div>
-                            <div class="testimonial-name">Aminata Diallo</div>
-                            <div class="testimonial-role">Chef de projet, Dakar</div>
-                        </div>
-                    </div>
-                </div>
-                <div class="testimonial-card">
-                    <div class="testimonial-stars" aria-label="4 étoiles">★★★★★</div>
-                    <blockquote class="testimonial-quote">"Le modèle Élégant m'a permis de me démarquer des autres candidats. Mon responsable RH me l'a dit lors de l'entretien !"</blockquote>
-                    <div class="testimonial-author">
-                        <div class="testimonial-avatar" aria-hidden="true">OK</div>
-                        <div>
-                            <div class="testimonial-name">Oumar Kouyaté</div>
-                            <div class="testimonial-role">Comptable, Abidjan</div>
-                        </div>
-                    </div>
-                </div>
+
+            <div class="feature-box-lux">
+                <div style="color: #F59E0B; font-size: 1.1rem; margin-bottom: 0.75rem;">★★★★★</div>
+                <p style="font-style: italic; color: var(--text-main); margin-bottom: 1.25rem;">
+                    "L'éditeur est ultra rapide et le rendu PDF vectoriel est parfait. Même sur téléphone, l'expérience est sans accroc."
+                </p>
+                <div style="font-weight: 800; font-size: 0.95rem; color: #0F172A;">Fatoumata Binta Camara</div>
+                <div style="font-size: 0.78rem; color: #64748B;">Consultante RH, Dakar</div>
+            </div>
+
+            <div class="feature-box-lux">
+                <div style="color: #F59E0B; font-size: 1.1rem; margin-bottom: 0.75rem;">★★★★★</div>
+                <p style="font-style: italic; color: var(--text-main); margin-bottom: 1.25rem;">
+                    "Les recruteurs m'ont expressément félicité pour la clarté et l'élégance de mon CV lors de l'entretien. Recommandé à 100% !"
+                </p>
+                <div style="font-weight: 800; font-size: 0.95rem; color: #0F172A;">Ibrahima Sory Soumah</div>
+                <div style="font-size: 0.78rem; color: #64748B;">Analyste Financier, Abidjan</div>
             </div>
         </div>
     </section>
 
-    <!-- ══ CTA FINAL ══ -->
-    <section class="section-sm">
-        <div class="cta-block" aria-labelledby="cta-heading">
-            <h2 id="cta-heading">Prêt à décrocher votre prochain emploi ?</h2>
-            <p>Créez votre CV professionnel en 5 minutes, gratuitement.</p>
+    <!-- ══ CALL TO ACTION FINAL ══ -->
+    <div style="padding: 0 1.5rem;">
+        <section class="cta-banner-lux">
+            <h2>Votre Avenir Professionnel Commence Ici.</h2>
+            <p>Rejoignez plus de 15 000 candidats et générez votre CV percutant en moins de 5 minutes.</p>
             {% if user.is_authenticated %}
-                <a href="{% url 'cv:liste_cv' %}" class="btn-cta-white">
-                    Accéder à mon espace
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                <a href="{% url 'cv:creer_cv' %}" class="btn-hero-main" style="background: #10B981; font-size: 1.1rem; padding: 1.1rem 2.5rem;">
+                    <span>Créer Mon Nouveau CV</span>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
                 </a>
             {% else %}
-                <a href="{% url 'comptes:inscription' %}" class="btn-cta-white">
-                    Créer mon CV gratuitement
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                <a href="{% url 'comptes:inscription' %}" class="btn-hero-main" style="background: #10B981; font-size: 1.1rem; padding: 1.1rem 2.5rem;">
+                    <span>Commencer Gratuitement</span>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
                 </a>
             {% endif %}
-        </div>
-    </section>
+        </section>
+    </div>
 
     <!-- ══ FOOTER ══ -->
-    <footer class="site-footer" role="contentinfo">
-        <div class="footer-grid">
-            <div class="footer-brand">
-                <a href="{% url 'cv:accueil' %}" class="nav-logo">
-                    CV<span class="logo-accent">Pro</span>
-                </a>
-                <p>Créez votre CV professionnel en ligne gratuitement. Modèles modernes, optimisés ATS, export PDF instantané.</p>
+    <footer class="footer-lux no-print">
+        <div class="footer-inner-lux">
+            <div class="logo-lux">
+                <span class="badge-v">V</span>
+                <span>Valora<strong style="color: var(--brand-accent);">CVPro</strong></span>
             </div>
-            <div class="footer-col">
-                <h4>Produit</h4>
-                <a href="#modeles">Modèles de CV</a>
-                <a href="#avantages">Fonctionnalités</a>
-                <a href="{% url 'comptes:inscription' %}">Créer un compte</a>
+            <div class="footer-copy">
+                © 2026 CVPro. Conçu pour propulser votre carrière. Tous droits réservés.
             </div>
-            <div class="footer-col">
-                <h4>Ressources</h4>
-                <a href="#">Conseils CV</a>
-                <a href="#">Guide recrutement</a>
-                <a href="#">Lettre de motivation</a>
-            </div>
-            <div class="footer-col">
-                <h4>Support</h4>
-                <a href="#">Aide</a>
-                <a href="#">Confidentialité</a>
-                <a href="#">Mentions légales</a>
-            </div>
-        </div>
-        <div class="footer-bottom">
-            <p>© 2026 CVPro. Tous droits réservés.</p>
-            <p>Fait avec soin pour les chercheurs d'emploi.</p>
         </div>
     </footer>
 
 </div>
-{% endblock %}
 
-{% block extra_js %}
 <script>
-    function toggleMobileMenu() {
-        document.getElementById('mobile-menu').classList.toggle('open');
+// Protection Anti-Capture d'écran & Anti-Copie
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('keyup', (e) => {
+    if (e.key === 'PrintScreen') {
+        navigator.clipboard.writeText('');
     }
-
-    // Sync icône thème au chargement
-    document.addEventListener('DOMContentLoaded', () => {
-        const t = document.documentElement.getAttribute('data-theme');
-        // On peut étendre ici pour swapper l'icône soleil/lune si besoin
-    });
+});
 </script>
 {% endblock %}

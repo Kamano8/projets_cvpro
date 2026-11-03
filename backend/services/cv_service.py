@@ -52,8 +52,6 @@ def initialiser_donnees_cv_defaut(cv, utilisateur=None):
         "Rigoureux et autonome, je cherche un stage ou un premier poste pour mettre mes compétences "
         "au service d’une équipe technique."
     )
-    if not cv.photo:
-        cv.photo = 'cv_photos/defaults/images-3.jpg'
     cv.save()
 
     # Expériences professionnelles et projets
@@ -61,11 +59,11 @@ def initialiser_donnees_cv_defaut(cv, utilisateur=None):
     if not s_exp.elements.exists():
         ElementSection.objects.create(
             section=s_exp,
-            titre='ValoraPro, plateforme web de génération de CV et de certificats',
+            titre='CVPro, plateforme web de génération de CV professionnels',
             sous_titre='Concepteur et développeur (Django)',
             annee_debut=2026, annee_fin=2026, est_en_cours=True,
             lieu='Conakry, Guinée',
-            description="• Éditeur de CV en temps réel avec modèles, personnalisation des couleurs, polices et marges, et export PDF.\n• Module de certificats : génération en masse à partir d’un fichier Excel, avec QR code de vérification et envoi par email.\n• Mise en place d’un système de thèmes clair et sombre et d’un design cohérent sur toute la plateforme.",
+            description="• Éditeur de CV en temps réel avec modèles, personnalisation des couleurs, polices et marges, et export PDF HD.\n• Authentification sécurisée 2FA et protection avancée contre la capture non autorisée.\n• Mise en place d’un système de thèmes clair et sombre et d’un design cohérent sur toute la plateforme.",
             ordre=1
         )
         ElementSection.objects.create(
@@ -105,10 +103,10 @@ def initialiser_donnees_cv_defaut(cv, utilisateur=None):
     if not s_proj.elements.exists():
         ElementSection.objects.create(
             section=s_proj,
-            titre='Générateur de CV Pro & Certificats Numériques',
-            sous_titre='Django / Python / SQLite / PDF Vectoriel',
+            titre='Générateur de CV Professionnel Haute Définition',
+            sous_titre='Django / Python / PostgreSQL / PDF Vectoriel',
             annee_debut=2026, annee_fin=2026,
-            description="Solution complète intégrant un éditeur en direct, un carrousel de modèles A4, un assistant IA et un moteur de conversion PDF haute fidélité.",
+            description="Solution complète intégrant un éditeur en direct, un carrousel de modèles A4 et un moteur de conversion PDF haute fidélité.",
             ordre=1
         )
         ElementSection.objects.create(
@@ -313,8 +311,8 @@ def calculer_score_completion(cv: CV) -> dict:
     details['langues'] = {'score': score_langues, 'max': 10, 'nb': nb_langues}
     score += score_langues
 
-    # Photo (5 points)
-    score_photo = 5 if cv.photo else 0
+    # Identité visuelle / initiales (5 points)
+    score_photo = 5 if (cv.prenom or cv.nom) else 0
     details['photo'] = {'score': score_photo, 'max': 5}
     score += score_photo
 

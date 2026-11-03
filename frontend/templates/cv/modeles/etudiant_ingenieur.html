@@ -188,13 +188,10 @@
       <div class="role" data-cv="poste">{{ cv.poste_recherche|default:'' }}</div>
     </div>
     <div class="photo-area">
-      {% if cv.photo %}
-        <img src="{{ cv.photo.url }}" alt="Photo" class="user-photo">
-      {% else %}
+      
         <div class="monogram-circle">
           {{ cv.prenom|default:''|slice:':1' }}{{ cv.nom|default:''|slice:':1' }}
         </div>
-      {% endif %}
     </div>
   </header>
 

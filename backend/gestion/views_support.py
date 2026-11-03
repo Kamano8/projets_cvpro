@@ -1,4 +1,4 @@
-"""
+﻿"""
 Vues de Support & Assistance (Phase 3).
 Comprend :
 - Formulaire public / utilisateur universel (anti-spam, capture, métadonnées)
@@ -107,9 +107,9 @@ def creer_ticket_public_vue(request):
     params = ParametresSite.get_solo()
     email_destinataire = params.email_support or settings.DEFAULT_FROM_EMAIL
     try:
-        sujet_notif = f"[ValoraPro Support] Nouveau ticket #{ticket.id} : {sujet}"
+        sujet_notif = f"[CVPro Support] Nouveau ticket #{ticket.id} : {sujet}"
         corps_texte = (
-            f"Un nouveau ticket d'assistance vient d'être déposé sur ValoraPro.\n\n"
+            f"Un nouveau ticket d'assistance vient d'être déposé sur CVPro.\n\n"
             f"• Ticket : #{ticket.id}\n"
             f"• Demandeur : {ticket.nom_demandeur} ({ticket.email_demandeur})\n"
             f"• Type : {ticket.get_type_demande_display()}\n"

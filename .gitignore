@@ -4,5 +4,11 @@ venv/
 __pycache__/
 *.pyc
 *.bak
+*.sqlite3*
 .env
-db.sqlite3
+.eucode/
+media/cv_photos/
+media/exports/
+frontend/media/
+assets_motion_design/
+scratch/

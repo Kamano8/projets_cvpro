@@ -209,13 +209,9 @@
       </div>
       {% endif %}
     </div>
-    {% if cv.photo or cv.prenom or cv.nom %}
+    {% if cv.prenom or cv.nom %}
     <div class="photo-container">
-      {% if cv.photo %}
-        <img class="user-photo consultant-photo" src="{{ cv.photo.url }}" alt="{{ cv.prenom }} {{ cv.nom }}">
-      {% elif cv.prenom or cv.nom %}
         <div class="consultant-monogram">{{ cv.prenom|slice:":1" }}{{ cv.nom|slice:":1" }}</div>
-      {% endif %}
     </div>
     {% endif %}
   </div>

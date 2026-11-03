@@ -222,14 +222,11 @@
       </div>
     </div>
 
-    {% if cv.photo %}
-      <img src="{{ cv.photo.url }}" alt="Photo" class="photo-overlap user-photo">
-    {% else %}
+    
       <div class="monogram-overlap">
         {{ cv.prenom|default:''|slice:':1' }}{{ cv.nom|default:''|slice:':1' }}
       </div>
-    {% endif %}
-  </header>
+      </header>
 
   <!-- CONTACT BAR -->
   <div class="contact-bar">

@@ -208,13 +208,10 @@
     </div>
 
     <div class="photo-container">
-      {% if cv.photo %}
-        <img src="{{ cv.photo.url }}" alt="Photo" class="user-photo">
-      {% else %}
+      
         <div class="monogram-box">
           {{ cv.prenom|default:''|slice:':1' }}{{ cv.nom|default:''|slice:':1' }}
         </div>
-      {% endif %}
     </div>
   </header>
 

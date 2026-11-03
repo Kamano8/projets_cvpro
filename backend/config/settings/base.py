@@ -43,7 +43,6 @@ INSTALLED_APPS = [
     'cv',
     'templates_cv',
     'export_pdf',
-    'certificats',
     'gestion',
 ]
 
@@ -173,7 +172,7 @@ EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', 'True') == 'True'
 EMAIL_USE_SSL = os.environ.get('EMAIL_USE_SSL', 'False') == 'True'
 EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '').strip()
 EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '').replace(' ', '').strip()
-DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL') or (f'ValoraPro <{EMAIL_HOST_USER}>' if EMAIL_HOST_USER else 'ValoraPro <noreply@valorapro.com>')
+DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL') or (f'CVPro <{EMAIL_HOST_USER}>' if EMAIL_HOST_USER else 'CVPro <noreply@CVPro.com>')
 EMAIL_TIMEOUT = int(os.environ.get('EMAIL_TIMEOUT', 15))
 
 # ==============================================================================
@@ -217,7 +216,7 @@ SIMPLE_JWT = {
 # ==============================================================================
 SPECTACULAR_SETTINGS = {
     'TITLE': 'CVPro API',
-    'DESCRIPTION': 'API pour le générateur de CV et de Certificats (Mobile & Web)',
+    'DESCRIPTION': 'API pour le générateur de CV Professionnel (Mobile & Web)',
     'VERSION': '1.0.0',
     'SERVE_INCLUDE_SCHEMA': False,
 }
@@ -245,9 +244,50 @@ AXES_COOLOFF_TIME = 0.25  # 15 minutes (0.25h)
 AXES_RESET_ON_SUCCESS = True
 AXES_ENABLE_ACCESS_FAILURE_LOG = True
 AXES_LOCKOUT_TEMPLATE = None  # Géré via notre propre middleware et messages
-
+# Disable Axes during tests
+import sys
+if 'test' in sys.argv:
+    AXES_ENABLED = False
 # ==============================================================================
 # SÉCURISATION DE L'ADMIN DJANGO PAR DÉFAUT
 # ==============================================================================
 # Le /admin/ par défaut est déplacé sur une URL secrète et non évidente
 DJANGO_ADMIN_URL = os.environ.get('DJANGO_ADMIN_URL', 'system-vault-admin/')
+
+# ==============================================================================
+# SÉCURITÉ DES EN-TÊTES HTTP & SESSIONS (DURCISSEMENT OWASP)
+# ==============================================================================
+# Protection anti-Clickjacking (autorise les iframes internes du site pour la galerie de modèles)
+X_FRAME_OPTIONS = 'SAMEORIGIN'
+
+# Empêche les navigateurs de deviner le type MIME des fichiers (anti-MIME-sniffing)
+SECURE_CONTENT_TYPE_NOSNIFF = True
+
+# Filtre XSS pour les navigateurs compatibles
+SECURE_BROWSER_XSS_FILTER = True
+
+# Politique de référent stricte (évite de faire fuiter des URLs internes sensibles)
+SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'
+
+# Protection des cookies de session contre l'accès par JavaScript (anti-vol de session XSS)
+SESSION_COOKIE_HTTPONLY = True
+
+# ==============================================================================
+# LIMITATION DE DÉBIT DES APIS REST (RATE LIMITING / ANTI-DDOS)
+# ==============================================================================
+REST_FRAMEWORK = {
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
+        'rest_framework.authentication.SessionAuthentication',
+    ],
+    'DEFAULT_THROTTLE_CLASSES': [
+        'rest_framework.throttling.AnonRateThrottle',
+        'rest_framework.throttling.UserRateThrottle',
+    ],
+    'DEFAULT_THROTTLE_RATES': {
+        'anon': '60/minute',     # Protège contre les attaques de force brute et le scraping abusif
+        'user': '300/minute',    # Très confortable pour une utilisation normale de l'application
+    }
+}
+

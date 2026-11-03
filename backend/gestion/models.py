@@ -1,5 +1,5 @@
 """
-Modèles pour l'espace d'administration ValoraPro (/gestion/).
+Modèles pour l'espace d'administration CVPro (/gestion/).
 Comprend :
 - ParametresSite (Singleton avec cache invalidé)
 - JournalAudit (Journal d'audit non modifiable conforme RGPD)
@@ -22,20 +22,20 @@ VALIDATEUR_WHATSAPP = RegexValidator(
     message="Le numéro WhatsApp doit être au format international E.164 débutant par '+' (ex: +33612345678 ou +224620000000)."
 )
 
-CLE_CACHE_PARAMETRES = "valorapro_parametres_site_cache"
+CLE_CACHE_PARAMETRES = "CVPro_parametres_site_cache"
 
 
 class ParametresSite(models.Model):
     """
-    Singleton pour tous les paramètres métier et canaux de contact de ValoraPro.
+    Singleton pour tous les paramètres métier et canaux de contact de CVPro.
     Aucune clé ou réglage n'est codé en dur.
     """
     # Identité
-    nom_site = models.CharField(max_length=100, default="ValoraPro", verbose_name="Nom de la plateforme")
-    slogan = models.CharField(max_length=255, default="Créateur de CV et Certificats d'Excellence", blank=True, verbose_name="Slogan")
+    nom_site = models.CharField(max_length=100, default="CVPro", verbose_name="Nom de la plateforme")
+    slogan = models.CharField(max_length=255, default="Créateur de CV Professionnels d'Excellence", blank=True, verbose_name="Slogan")
     
     # Canaux de Support & Contact
-    email_support = models.EmailField(default="support@valorapro.com", verbose_name="Email de support")
+    email_support = models.EmailField(default="support@CVPro.com", verbose_name="Email de support")
     numero_whatsapp = models.CharField(
         max_length=30,
         blank=True,
@@ -51,7 +51,7 @@ class ParametresSite(models.Model):
         verbose_name="Horaires d'ouverture du support"
     )
     message_whatsapp_predefini = models.TextField(
-        default="Bonjour ValoraPro, je vous contacte au sujet de mon compte.",
+        default="Bonjour CVPro, je vous contacte au sujet de mon compte.",
         verbose_name="Message WhatsApp prérempli"
     )
     adresse_physique = models.TextField(
@@ -95,16 +95,63 @@ class ParametresSite(models.Model):
     mode_maintenance = models.BooleanField(default=False, verbose_name="Activer le mode maintenance")
     message_maintenance = models.TextField(
         blank=True,
-        default="ValoraPro effectue une mise à jour de sécurité planifiée. Nos services reprennent sous peu.",
+        default="CVPro effectue une mise à jour de sécurité planifiée. Nos services reprennent sous peu.",
         verbose_name="Message affiché pendant la maintenance"
     )
     inscriptions_ouvertes = models.BooleanField(default=True, verbose_name="Inscriptions publiques ouvertes")
 
+    # ── Paiement au Téléchargement ──────────────────────────────────────────
+    paiement_telechargement_actif = models.BooleanField(
+        default=False,
+        verbose_name="Paiement requis pour télécharger un CV",
+        help_text="Si activé, l'utilisateur devra payer avant chaque téléchargement PDF."
+    )
+    montant_telechargement = models.DecimalField(
+        max_digits=12, decimal_places=0,
+        default=10000,
+        verbose_name="Montant de référence par téléchargement (GNF)",
+        help_text="Montant fixé en Francs Guinéens (GNF), converti automatiquement pour les autres devises (FCFA, EUR, USD, etc.)."
+    )
+    devise_telechargement = models.CharField(
+        max_length=10,
+        default="GNF",
+        verbose_name="Devise de base",
+        help_text="Devise pivot fixée par l'administrateur (par défaut : GNF)."
+    )
+
+    # ── Passerelle Djomy (Guinée) ───────────────────────────────────────────
+    passerelle_paiement = models.CharField(
+        max_length=20,
+        default='djomy',
+        choices=[
+            ('djomy', 'Djomy (Orange Money, MTN MoMo, PayCard)'),
+            ('simulation', 'Mode Simulation Interne (Sans API externe)'),
+        ],
+        verbose_name="Passerelle active"
+    )
+    djomy_client_id = models.CharField(
+        max_length=128,
+        blank=True,
+        verbose_name="Djomy Client ID",
+        help_text="Fourni dans votre espace marchand Djomy (djomy.africa)"
+    )
+    djomy_client_secret = models.CharField(
+        max_length=256,
+        blank=True,
+        verbose_name="Djomy Client Secret",
+        help_text="Clé secrète de signature API Djomy"
+    )
+    djomy_mode_sandbox = models.BooleanField(
+        default=True,
+        verbose_name="Mode Test (Sandbox) Djomy",
+        help_text="Cochez pour utiliser l'environnement de test Sandbox de Djomy. Décochez en Production."
+    )
+
     date_modification = models.DateTimeField(auto_now=True, verbose_name="Dernière mise à jour")
 
     class Meta:
-        verbose_name = "Paramètres du Site ValoraPro"
-        verbose_name_plural = "Paramètres du Site ValoraPro"
+        verbose_name = "Paramètres du Site CVPro"
+        verbose_name_plural = "Paramètres du Site CVPro"
 
     def __str__(self):
         return f"{self.nom_site} - Paramètres généraux (mis à jour le {self.date_modification.strftime('%d/%m/%Y %H:%M')})"
@@ -450,7 +497,7 @@ class CampagneMessage(models.Model):
     """
     SEGMENTS_CHOICES = [
         ('tous', 'Tous les utilisateurs inscrits'),
-        ('formateurs', 'Formateurs actifs (ayant créé au moins une formation)'),
+        ('createurs_cv', 'Créateurs actifs (ayant créé au moins un CV)'),
         ('inactifs', 'Utilisateurs inactifs (> 30 jours sans connexion)'),
         ('recents', 'Nouveaux inscrits (< 7 jours)'),
     ]

@@ -10,8 +10,6 @@ from .models import CV, Section, ElementSection, Competence, Langue, Hobbie, Soc
 from templates_cv.models import TemplateCV
 
 
-from certificats.models import Formation, Diplome
-
 def accueil(request):
     templates = TemplateCV.objects.filter(est_actif=True)
     context = {
@@ -26,18 +24,12 @@ def accueil(request):
 def tableau_de_bord(request):
     """
     Vue globale du tableau de bord affichant les statistiques de l'utilisateur
-    (CVs créés, Formations créées, Certificats générés, Vues, Téléchargements).
+    (CVs créés, CVs publiés, Vues, Téléchargements).
     """
     from django.db.models import Sum
 
     user_cvs = CV.objects.filter(utilisateur=request.user)
     nb_cvs = user_cvs.count()
-    nb_formations = Formation.objects.filter(formateur=request.user).count()
-    
-    user_diplomes = Diplome.objects.filter(formation__formateur=request.user)
-    nb_diplomes = user_diplomes.count()
-    nb_diplomes_envoyes = user_diplomes.filter(email_envoye=True).count()
-    
     nb_cvs_publies = user_cvs.filter(statut='publie').count()
     
     cv_agregats = user_cvs.aggregate(
@@ -47,9 +39,7 @@ def tableau_de_bord(request):
     nb_telechargements = cv_agregats['total_telechargements'] or 0
     nb_vues = cv_agregats['total_vues'] or 0
 
-    cvs_recents = user_cvs.select_related('template').order_by('-date_modification')[:3]
-    formations_recentes = Formation.objects.filter(formateur=request.user).order_by('-date_creation')[:3]
-    diplomes_recents = user_diplomes.select_related('formation').order_by('-date_generation')[:3]
+    cvs_recents = user_cvs.select_related('template').order_by('-date_modification')[:6]
 
     context = {
         'titre': 'Tableau de bord',
@@ -57,12 +47,7 @@ def tableau_de_bord(request):
         'nb_cvs_publies': nb_cvs_publies,
         'nb_telechargements': nb_telechargements,
         'nb_vues': nb_vues,
-        'nb_formations': nb_formations,
-        'nb_diplomes': nb_diplomes,
-        'nb_diplomes_envoyes': nb_diplomes_envoyes,
         'cvs_recents': cvs_recents,
-        'formations_recentes': formations_recentes,
-        'diplomes_recents': diplomes_recents,
     }
     return render(request, 'cv/tableau_de_bord.html', context)
 
@@ -824,11 +809,11 @@ def preview_template(request, slug):
     sections = [
         DemoSection(1, 'Expériences professionnelles', 'experience', [
             DemoElement(1,
-                'ValoraPro — Générateur de CV & Certificats',
+                'CVPro — Plateforme de Génération de CV Professionnels',
                 'Concepteur et développeur (Django)',
-                ('• Éditeur de CV en temps réel avec modèles, personnalisation des couleurs, polices et marges, et export PDF.\n'
-                 '• Module de certificats : génération en masse à partir d’un fichier Excel, avec QR code de vérification et envoi par email.\n'
-                 '• Mise en place d’un système de thèmes clair et sombre et d’un design cohérent sur toute la plateforme.'),
+                ('• Éditeur de CV en temps réel avec modèles riches, personnalisation des couleurs, polices et marges, et export PDF HD.\n'
+                 '• Système d\'authentification sécurisé avec 2FA et protection avancée des données personnelles.\n'
+                 '• Mise en place d’un système de thèmes clair et sombre et d’un design responsive haute fidélité.'),
                 '2026', 'Conakry, Guinée'),
             DemoElement(2,
                 'N’MA SIM — Borne self-service (Orange Summer Challenge)',
@@ -852,7 +837,7 @@ def preview_template(request, slug):
         ]),
         DemoSection(3, 'Projets d’ingénierie', 'projet', [
             DemoElement(5,
-                'ValoraPro — SaaS Numérique',
+                'CVPro — SaaS Numérique',
                 'Architecture web Django & PDF Vectoriel',
                 'Conception complète d’une plateforme SaaS d’édition de CV et d’émission de titres académiques certifiés.',
                 '2026', 'Projet'),

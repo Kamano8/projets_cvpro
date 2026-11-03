@@ -213,15 +213,11 @@
 
   <!-- HEADER SOMBRE -->
   <header class="master-header">
-    {% if cv.photo %}
-      <img src="{{ cv.photo.url }}" alt="Photo" class="photo-box user-photo">
-    {% else %}
+    
       <div class="monogram-box">
         {{ cv.prenom|default:''|slice:':1' }}{{ cv.nom|default:''|slice:':1' }}
       </div>
-    {% endif %}
-
-    <div class="h-info">
+        <div class="h-info">
       <h1 class="name">
         {% if cv.prenom or cv.nom %}
           <span data-cv="prenom">{{ cv.prenom }}</span> <span data-cv="nom">{{ cv.nom }}</span>

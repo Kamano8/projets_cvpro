@@ -236,7 +236,13 @@
         </div>
 
         <div class="export-header-actions">
-            <!-- Téléchargement direct serveur -->
+            {% if paiement_requis %}
+            <!-- Paiement requis pour télécharger -->
+            <a href="{% url 'export_pdf:paiement_telechargement' cv.pk %}" class="btn-action btn-action-primary" style="background: linear-gradient(135deg, #10B981, #059669); border: none; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4);" title="Régler pour télécharger le CV">
+                <i class="fa-solid fa-lock"></i> Débloquer le Téléchargement ({{ montant_telechargement }} {{ devise_telechargement }})
+            </a>
+            {% else %}
+            <!-- Téléchargement direct gratuit ou déjà validé -->
             <a href="{% url 'export_pdf:telecharger_pdf' cv.pk %}" class="btn-action btn-action-secondary" title="Télécharger le fichier PDF compilé directement depuis le serveur">
                 <i class="fa-solid fa-cloud-arrow-down"></i> Téléchargement direct (Serveur)
             </a>
@@ -245,6 +251,7 @@
             <button type="button" class="btn-action btn-action-primary" onclick="imprimerCVIframe()" id="btn-imprimer" title="Ouvrir la boîte d'impression native du navigateur pour enregistrer en PDF haute résolution">
                 <i class="fa-solid fa-print"></i> Imprimer / Enregistrer en PDF
             </button>
+            {% endif %}
         </div>
     </header>
 
@@ -267,7 +274,13 @@
     </main>
 
     <script>
+        const paiementRequis = {{ paiement_requis|yesno:"true,false" }};
+
         function imprimerCVIframe() {
+            if (paiementRequis) {
+                window.location.href = "{% url 'export_pdf:paiement_telechargement' cv.pk %}";
+                return;
+            }
             const iframe = document.getElementById('cv-iframe');
             if (iframe && iframe.contentWindow) {
                 iframe.contentWindow.focus();
@@ -277,7 +290,7 @@
             }
         }
 
-        // Raccourci Ctrl+P / Cmd+P redirigé vers l'iframe
+        // Raccourci Ctrl+P / Cmd+P redirigé
         document.addEventListener('keydown', function(e) {
             if ((e.ctrlKey || e.metaKey) && (e.key === 'p' || e.key === 'P')) {
                 e.preventDefault();

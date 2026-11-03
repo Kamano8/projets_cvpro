@@ -12,7 +12,6 @@ from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView, Sp
 api_v1_urlpatterns = [
     path('auth/', include('comptes.api_urls')),
     path('cvs/', include('cv.api_urls')),
-    path('formations/', include('certificats.api_urls')),
     path('templates/', include('templates_cv.api_urls')),
 
     # Documentation Swagger / ReDoc
@@ -39,7 +38,7 @@ def piege_admin_honeypot(request):
 
 
 urlpatterns = [
-    # Espace d'administration ValoraPro
+    # Espace d'administration CVPro
     path('gestion/', include('gestion.urls', namespace='gestion')),
 
     # Admin Django déplacé sur une URL secrète (configurable via DJANGO_ADMIN_URL)
@@ -56,7 +55,6 @@ urlpatterns = [
     path('comptes/', include('comptes.urls')),
     path('templates/', include('templates_cv.urls')),
     path('export/', include('export_pdf.urls')),
-    path('certificats/', include('certificats.urls')),
 ]
 
 # Servir les fichiers médias et statiques en développement

@@ -1,5 +1,5 @@
 """
-Routage d'URL pour l'espace d'administration ValoraPro (/gestion/).
+Routage d'URL pour l'espace d'administration CVPro (/gestion/).
 """
 
 from django.urls import path
@@ -21,7 +21,7 @@ urlpatterns = [
     path('2fa/email-secours/', views_auth.envoyer_code_email_vue, name='envoyer_code_email'),
     path('deconnexion/', views_auth.deconnexion_admin_vue, name='deconnexion'),
 
-    # Annuaire & Fiche Utilisateur (Détails activités, CVs, Certificats, Modération)
+    # Annuaire & Fiche Utilisateur (Détails activités, CVs, Modération)
     path('utilisateurs/', views_utilisateurs.liste_utilisateurs_vue, name='liste_utilisateurs'),
     path('utilisateurs/<int:user_id>/', views_utilisateurs.fiche_utilisateur_vue, name='fiche_utilisateur'),
     path('utilisateurs/<int:user_id>/action/', views_utilisateurs.action_utilisateur_vue, name='action_utilisateur'),

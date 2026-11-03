@@ -1,5 +1,5 @@
-"""
-Tests unitaires et de sécurité pour l'Espace de Gestion ValoraPro (Phase 1).
+﻿"""
+Tests unitaires et de sécurité pour l'Espace de Gestion CVPro (Phase 1).
 Vérifie :
 - L'immutabilité du journal d'audit
 - Le comportement singleton et cache de ParametresSite
@@ -41,13 +41,13 @@ class ParametresSiteTests(TestCase):
     def test_lien_whatsapp_web_format(self):
         """Vérifie la construction automatique du lien wa.me conforme E.164."""
         self.params.numero_whatsapp = "+33612345678"
-        self.params.message_whatsapp_predefini = "Bonjour ValoraPro"
+        self.params.message_whatsapp_predefini = "Bonjour CVPro"
         self.params.canal_whatsapp_actif = True
         self.params.save()
 
         lien = self.params.lien_whatsapp_web
         self.assertIn("https://wa.me/33612345678", lien)
-        self.assertIn("Bonjour%20ValoraPro", lien)
+        self.assertIn("Bonjour%20CVPro", lien)
 
         # Si désactivé, le lien doit être vide
         self.params.canal_whatsapp_actif = False
@@ -178,7 +178,7 @@ class PermissionsGestionTests(TestCase):
 
         response = self.client.get(reverse('gestion:dashboard'))
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Tableau de Bord ValoraPro")
+        self.assertContains(response, "Tableau de Bord CVPro")
 
     def test_support_interdit_sur_parametres_site(self):
         """Un agent de support ne peut PAS accéder aux Paramètres du site (Super Admin requis)."""
@@ -283,6 +283,6 @@ class Phase3SupportEtCommunicationTests(TestCase):
         self.user_client.save()
 
         modele = "Bonjour {prenom} {nom}, bienvenue sur {site_nom} !"
-        rendu = personnaliser_message(modele, self.user_client, site_nom="ValoraPro")
-        self.assertEqual(rendu, "Bonjour Alice Dubois, bienvenue sur ValoraPro !")
+        rendu = personnaliser_message(modele, self.user_client, site_nom="CVPro")
+        self.assertEqual(rendu, "Bonjour Alice Dubois, bienvenue sur CVPro !")
 

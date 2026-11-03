@@ -174,15 +174,11 @@
 
   <!-- HEADER -->
   <header class="amb-header">
-    {% if cv.photo %}
-      <img src="{{ cv.photo.url }}" alt="Photo" class="photo-capsule user-photo">
-    {% else %}
+    
       <div class="monogram-capsule">
         {{ cv.prenom|default:''|slice:':1' }}{{ cv.nom|default:''|slice:':1' }}
       </div>
-    {% endif %}
-
-    <div class="h-text">
+        <div class="h-text">
       <h1 class="name">
         {% if cv.prenom or cv.nom %}
           <span data-cv="prenom">{{ cv.prenom }}</span> <span data-cv="nom">{{ cv.nom }}</span>

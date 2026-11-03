@@ -150,6 +150,7 @@
         display: flex;
         align-items: center;
         gap: 0.6rem;
+        color: #ffffff !important;
     }
 
     .hero-subtitle {
@@ -772,21 +773,21 @@
             <div class="hero-text">
                 <h1 class="hero-greeting">Bonjour, {{ request.user.first_name|default:request.user.username }} 👋</h1>
                 <p class="hero-subtitle">
-                    Bienvenue sur votre espace de pilotage central. Concevez des CV professionnels haute fidélité, pilotez vos sessions de formation et générez des certificats officiels sécurisés.
+                    Bienvenue sur votre espace de création. Concevez des CV professionnels haute fidélité, personnalisez vos modèles et exportez des documents prêts pour vos candidatures.
                 </p>
             </div>
             <div class="hero-actions" style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
                 {% include 'partials/theme_toggle.html' %}
                 {% if request.user.a_acces_gestion %}
-                <a href="{% url 'gestion:dashboard' %}" class="hero-btn" style="background: linear-gradient(135deg, #1E40AF, #2563EB); color: #FFFFFF; border: 1px solid rgba(255,255,255,0.3); box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);" title="Retourner à votre tableau de bord personnel d'administration">
+                <a href="{% url 'gestion:dashboard' %}" class="hero-btn" style="background: linear-gradient(135deg, #1E40AF, #2563EB); color: #FFFFFF; border: 1px solid rgba(255,255,255,0.3); box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);" title="Tableau de bord d'administration">
                     <i class="fa-solid fa-shield-halved"></i> Tableau de bord Admin
                 </a>
                 {% endif %}
                 <a href="{% url 'cv:creer_cv' %}" class="hero-btn hero-btn-white">
                     <i class="fa-solid fa-plus"></i> Créer un CV
                 </a>
-                <a href="{% url 'certificats:creer_formation' %}" class="hero-btn hero-btn-glass">
-                    <i class="fa-solid fa-graduation-cap"></i> Nouvelle Formation
+                <a href="{% url 'templates_cv:liste_templates' %}" class="hero-btn hero-btn-glass">
+                    <i class="fa-solid fa-layer-group"></i> Modèles de CV
                 </a>
             </div>
         </section>
@@ -797,84 +798,82 @@
             <div class="kpi-card kpi-indigo">
                 <div class="kpi-top">
                     <div class="kpi-icon indigo"><i class="fa-solid fa-file-lines"></i></div>
-                    <span class="kpi-tag {% if nb_cvs_publies > 0 %}active{% endif %}">
-                        {{ nb_cvs_publies }} publié{{ nb_cvs_publies|pluralize }}
+                    <span class="kpi-tag {% if nb_cvs > 0 %}active{% endif %}">
+                        {{ nb_cvs }} CV{{ nb_cvs|pluralize }}
                     </span>
                 </div>
                 <div class="kpi-number">{{ nb_cvs }}</div>
                 <div class="kpi-label">Total Curriculum Vitae</div>
-                <div class="kpi-sub">Modèles enregistrés et prêts à l'export</div>
+                <div class="kpi-sub">CVs enregistrés dans votre espace</div>
             </div>
 
-            <!-- 2. Sessions de Formation -->
-            <div class="kpi-card kpi-purple">
-                <div class="kpi-top">
-                    <div class="kpi-icon purple"><i class="fa-solid fa-graduation-cap"></i></div>
-                    <span class="kpi-tag">Sessions actives</span>
-                </div>
-                <div class="kpi-number">{{ nb_formations }}</div>
-                <div class="kpi-label">Sessions de Formation</div>
-                <div class="kpi-sub">Formations actives et certifiantes</div>
-            </div>
-
-            <!-- 3. Certificats Délivrés -->
+            <!-- 2. CVs Publiés -->
             <div class="kpi-card kpi-green">
                 <div class="kpi-top">
-                    <div class="kpi-icon green"><i class="fa-solid fa-certificate"></i></div>
-                    <span class="kpi-tag active">
-                        {% if nb_diplomes_envoyes > 0 %}{{ nb_diplomes_envoyes }} envoyé{{ nb_diplomes_envoyes|pluralize }}{% else %}Sécurisés{% endif %}
-                    </span>
+                    <div class="kpi-icon green"><i class="fa-solid fa-circle-check"></i></div>
+                    <span class="kpi-tag active">Prêts au partage</span>
                 </div>
-                <div class="kpi-number">{{ nb_diplomes }}</div>
-                <div class="kpi-label">Certificats & Diplômes Délivrés</div>
-                <div class="kpi-sub">{% if nb_diplomes_envoyes > 0 %}{{ nb_diplomes_envoyes }} transmis aux lauréats{% else %}Documents officiels vérifiables par QR code{% endif %}</div>
+                <div class="kpi-number">{{ nb_cvs_publies }}</div>
+                <div class="kpi-label">CVs Publiés</div>
+                <div class="kpi-sub">Accessibles en ligne et partageables</div>
             </div>
 
-            <!-- 4. Vues & Téléchargements -->
+            <!-- 3. Téléchargements PDF -->
+            <div class="kpi-card kpi-purple">
+                <div class="kpi-top">
+                    <div class="kpi-icon purple"><i class="fa-solid fa-download"></i></div>
+                    <span class="kpi-tag">Exports HD</span>
+                </div>
+                <div class="kpi-number">{{ nb_telechargements }}</div>
+                <div class="kpi-label">Téléchargements PDF</div>
+                <div class="kpi-sub">Fichiers PDF vectoriels générés</div>
+            </div>
+
+            <!-- 4. Vues -->
             <div class="kpi-card kpi-sky">
                 <div class="kpi-top">
                     <div class="kpi-icon sky"><i class="fa-solid fa-chart-line"></i></div>
-                    <span class="kpi-tag">{{ nb_telechargements }} DL</span>
+                    <span class="kpi-tag">Audience</span>
                 </div>
                 <div class="kpi-number">{{ nb_vues }}</div>
-                <div class="kpi-label">Total Vues & Téléchargements</div>
-                <div class="kpi-sub">Audience cumulée sur vos CV publics</div>
+                <div class="kpi-label">Total Vues</div>
+                <div class="kpi-sub">Consultations de vos CV publics</div>
             </div>
         </section>
 
         <!-- ─── Guide d'Utilisation ──────────────────────────────────────── -->
         <section class="guide-section">
             <div class="guide-section-header">
-                <h2>🚀 Comment démarrer efficacement</h2>
+                <h2>🚀 Comment créer votre CV en 3 étapes</h2>
                 <span class="guide-badge">Guide rapide</span>
             </div>
             <div class="guide-cards">
                 <div class="guide-card">
                     <div class="guide-step-num">1</div>
                     <div class="guide-card-text">
-                        <h4>Créez & Personnalisez votre CV</h4>
-                        <p>Choisissez parmi plus de 20 designs élégants adaptés aux recruteurs.</p>
+                        <h4>Choisissez votre Modèle</h4>
+                        <p>Explorez plus de 32 designs modernes et professionnels adaptés à chaque secteur.</p>
                     </div>
                 </div>
                 <div class="guide-card">
                     <div class="guide-step-num">2</div>
                     <div class="guide-card-text">
-                        <h4>Configurez une Formation</h4>
-                        <p>Renseignez votre parcours, compétences et coordonnées en temps réel.</p>
+                        <h4>Renseignez vos Informations</h4>
+                        <p>Ajoutez vos expériences, formations, compétences et personnalisez le style en direct.</p>
                     </div>
                 </div>
                 <div class="guide-card">
                     <div class="guide-step-num">3</div>
                     <div class="guide-card-text">
-                        <h4>Générez & Validez en masse</h4>
-                        <p>Téléchargez en PDF haute qualité ou partagez un lien public sécurisé.</p>
+                        <h4>Téléchargez votre PDF</h4>
+                        <p>Exportez en haute définition aux standards des recruteurs internationaux.</p>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- ─── Activités Récentes (3 colonnes) ──────────────────────────── -->
-        <section class="recent-grid">
+        <!-- ─── Activités Récentes ───────────────────────────────────────── -->
+        <section class="recent-grid" style="grid-template-columns: 2fr 1fr; gap: 20px;">
             <!-- 1. Mes CV Récents -->
             <div class="recent-card">
                 <div class="recent-header">
@@ -888,11 +887,11 @@
                         </h3>
                     </div>
                     <a href="{% url 'cv:liste_cv' %}" class="recent-link">
-                        Voir tous <i class="fa-solid fa-arrow-right"></i>
+                        Voir tous mes CV <i class="fa-solid fa-arrow-right"></i>
                     </a>
                 </div>
                 <div class="recent-list">
-                    {% for cv in cvs_recents|slice:":3" %}
+                    {% for cv in cvs_recents %}
                     <div class="recent-item">
                         <div class="ri-left">
                             <div class="cv-thumb-badge">
@@ -906,7 +905,8 @@
                                         {{ cv.get_statut_display|default:cv.statut }}
                                     </span>
                                     <span>·</span>
-                                    <span>{{ cv.date_modification|date:"d/m/Y H:i" }}</span>
+                                    <span>Modifié le {{ cv.date_modification|date:"d/m/Y H:i" }}</span>
+                                    {% if cv.template %}<span>· {{ cv.template.nom }}</span>{% endif %}
                                 </span>
                             </div>
                         </div>
@@ -931,136 +931,29 @@
                 </div>
             </div>
 
-            <!-- 2. Dernières Formations -->
+            <!-- 2. Raccourcis & Galerie -->
             <div class="recent-card">
                 <div class="recent-header">
                     <div class="recent-title-group">
                         <div class="recent-badge-icon purple">
-                            <i class="fa-solid fa-graduation-cap"></i>
+                            <i class="fa-solid fa-compass"></i>
                         </div>
-                        <h3 class="recent-title">
-                            Dernières Formations
-                            <span class="recent-count-pill">{{ formations_recentes|length }}</span>
-                        </h3>
+                        <h3 class="recent-title">Accès Rapide</h3>
                     </div>
-                    <a href="{% url 'certificats:liste_formations' %}" class="recent-link">
-                        Voir toutes <i class="fa-solid fa-arrow-right"></i>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 12px; padding: 18px 20px;">
+                    <a href="{% url 'cv:creer_cv' %}" class="action-pill action-pill-primary" style="padding: 12px 16px; border-radius: 10px; text-decoration: none; display: flex; align-items: center; gap: 10px; font-weight: 600;">
+                        <i class="fa-solid fa-circle-plus" style="font-size: 1.1rem;"></i>
+                        <span>Créer un nouveau CV</span>
                     </a>
-                </div>
-                <div class="recent-list">
-                    {% for formation in formations_recentes|slice:":3" %}
-                    <div class="recent-item">
-                        <div class="ri-left">
-                            <div class="formation-thumb-badge">
-                                <i class="fa-solid fa-chalkboard-user"></i>
-                            </div>
-                            <div class="ri-info">
-                                <span class="ri-name" title="{{ formation.nom }}">{{ formation.nom }}</span>
-                                <span class="ri-meta">
-                                    <i class="fa-regular fa-calendar"></i>
-                                    {% if formation.date_session %}{{ formation.date_session|date:"d/m/Y" }}{% else %}Créée le {{ formation.date_creation|date:"d/m/Y" }}{% endif %}
-                                    <span>·</span>
-                                    <span class="recent-count-pill" style="font-size: 0.68rem; padding: 1px 6px;">
-                                        {{ formation.diplomes.count }} certificat{{ formation.diplomes.count|pluralize }}
-                                    </span>
-                                </span>
-                            </div>
-                        </div>
-                        <div class="ri-actions">
-                            <a href="{% url 'certificats:details_formation' formation.pk %}" class="action-pill action-pill-purple" title="Gérer la session et la promotion">
-                                <i class="fa-solid fa-sliders"></i> <span>Gérer</span>
-                            </a>
-                            <a href="{% url 'certificats:editeur_certificat' formation.pk %}" class="action-icon-btn" title="Personnaliser le modèle & style">
-                                <i class="fa-solid fa-pen-ruler"></i>
-                            </a>
-                        </div>
-                    </div>
-                    {% empty %}
-                    <div class="empty-box">
-                        <div class="empty-box-icon">
-                            <i class="fa-solid fa-graduation-cap"></i>
-                        </div>
-                        <p class="empty-box-text">Aucune formation créée</p>
-                        <a href="{% url 'certificats:creer_formation' %}" class="empty-box-action">+ Créer une formation</a>
-                    </div>
-                    {% endfor %}
-                </div>
-            </div>
-
-            <!-- 3. Derniers Certificats Générés -->
-            <div class="recent-card">
-                <div class="recent-header">
-                    <div class="recent-title-group">
-                        <div class="recent-badge-icon green">
-                            <i class="fa-solid fa-certificate"></i>
-                        </div>
-                        <h3 class="recent-title">
-                            Derniers Certificats
-                            <span class="recent-count-pill">{{ diplomes_recents|length }}</span>
-                        </h3>
-                    </div>
-                    <a href="{% url 'certificats:liste_formations' %}" class="recent-link">
-                        Consulter <i class="fa-solid fa-arrow-right"></i>
+                    <a href="{% url 'templates_cv:liste_templates' %}" class="action-pill" style="padding: 12px 16px; border-radius: 10px; text-decoration: none; display: flex; align-items: center; gap: 10px; font-weight: 600; background: var(--bg-surface-2); border: 1px solid var(--border); color: var(--text-primary);">
+                        <i class="fa-solid fa-layer-group" style="font-size: 1.1rem; color: #4F46E5;"></i>
+                        <span>Galerie des 32 modèles</span>
                     </a>
-                </div>
-                <div class="recent-list">
-                    {% for diplome in diplomes_recents|slice:":3" %}
-                    <div class="recent-item">
-                        <div class="ri-left">
-                            <div class="user-avatar" title="{{ diplome.etudiant_prenom }} {{ diplome.etudiant_nom }}">
-                                {{ diplome.etudiant_prenom|slice:":1"|upper }}{{ diplome.etudiant_nom|slice:":1"|upper }}
-                            </div>
-                            <div class="ri-info">
-                                <span class="ri-name">{{ diplome.etudiant_prenom }} {{ diplome.etudiant_nom }}</span>
-                                <span class="ri-meta">
-                                    <span style="font-weight: 600; color: var(--text-primary); max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="{{ diplome.formation.nom }}">{{ diplome.formation.nom }}</span>
-                                    <span>·</span>
-                                    <span>{{ diplome.date_generation|date:"d/m/Y" }}</span>
-                                </span>
-                            </div>
-                        </div>
-                        <div class="ri-actions">
-                            {% if diplome.email_envoye %}
-                            <span class="status-dot status-publie" title="Email envoyé avec succès à l'étudiant">
-                                <i class="fa-solid fa-envelope-circle-check"></i> Envoyé
-                            </span>
-                            {% else %}
-                            <span class="status-dot status-delivre" title="Certificat délivré et vérifiable">
-                                <i class="fa-solid fa-check"></i> Généré
-                            </span>
-                            {% endif %}
-                            
-                            {% if diplome.fichier_pdf %}
-                            <a href="{{ diplome.fichier_pdf.url }}" target="_blank" class="action-icon-btn" title="Consulter le PDF">
-                                <i class="fa-solid fa-file-pdf" style="color: #ef4444;"></i>
-                            </a>
-                            {% endif %}
-
-                            <a href="{% url 'certificats:verifier_certificat' diplome.numero_serie %}" target="_blank" class="action-icon-btn" title="Page d'authenticité">
-                                <i class="fa-solid fa-shield-halved" style="color: #10b981;"></i>
-                            </a>
-
-                            <a href="{% url 'certificats:details_formation' diplome.formation.pk %}" class="action-icon-btn" title="Gérer la session">
-                                <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                            </a>
-
-                            <form method="post" action="{% url 'certificats:supprimer_diplome' diplome.formation.pk diplome.pk %}" style="display:inline;" onsubmit="return confirm('Supprimer définitivement le certificat de {{ diplome.etudiant_prenom }} {{ diplome.etudiant_nom }} ?');">
-                                {% csrf_token %}
-                                <button type="submit" class="action-icon-btn danger" title="Supprimer ce certificat">
-                                    <i class="fa-solid fa-trash-can"></i>
-                                </button>
-                            </form>
-                        </div>
-                    </div>
-                    {% empty %}
-                    <div class="empty-box">
-                        <div class="empty-box-icon">
-                            <i class="fa-solid fa-award"></i>
-                        </div>
-                        <p class="empty-box-text">Aucun certificat généré pour le moment</p>
-                        <span style="font-size: 0.75rem; color: var(--text-muted);">Créez une session pour délivrer vos diplômes</span>
-                    </div>
-                    {% endfor %}
+                    <a href="{% url 'cv:liste_cv' %}" class="action-pill" style="padding: 12px 16px; border-radius: 10px; text-decoration: none; display: flex; align-items: center; gap: 10px; font-weight: 600; background: var(--bg-surface-2); border: 1px solid var(--border); color: var(--text-primary);">
+                        <i class="fa-solid fa-folder-open" style="font-size: 1.1rem; color: #059669;"></i>
+                        <span>Gérer tous mes CV</span>
+                    </a>
                 </div>
             </div>
         </section>

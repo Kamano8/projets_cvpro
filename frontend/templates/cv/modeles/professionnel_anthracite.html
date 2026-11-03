@@ -189,13 +189,9 @@
   </style>
 
   <div class="anthra-sidebar">
-    {% if cv.photo or cv.prenom or cv.nom %}
+    {% if cv.prenom or cv.nom %}
     <div class="photo-container">
-      {% if cv.photo %}
-        <img class="user-photo profile-photo" src="{{ cv.photo.url }}" alt="{{ cv.prenom }} {{ cv.nom }}">
-      {% elif cv.prenom or cv.nom %}
         <div class="profile-monogram">{{ cv.prenom|slice:":1" }}{{ cv.nom|slice:":1" }}</div>
-      {% endif %}
     </div>
     {% endif %}
     {% if cv.email or cv.telephone or cv.adresse or cv.ville %}

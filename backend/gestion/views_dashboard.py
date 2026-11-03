@@ -1,5 +1,5 @@
 """
-Tableau de bord central de l'administration ValoraPro (/gestion/).
+Tableau de bord central de l'administration CVPro (/gestion/).
 Fournit une vue d'ensemble des métriques de la plateforme et du journal d'audit.
 """
 
@@ -10,7 +10,6 @@ from django.utils import timezone
 
 from comptes.models import Utilisateur
 from cv.models import CV
-from certificats.models import Diplome, Formation
 from .models import ParametresSite, JournalAudit
 from .permissions import admin_requis
 
@@ -33,9 +32,6 @@ def dashboard_vue(request):
     # Métriques Contenu
     total_cvs = CV.objects.count()
     cvs_recents = CV.objects.filter(date_creation__gte=il_y_a_7_jours).count()
-    
-    total_formations = Formation.objects.count()
-    total_certificats = Diplome.objects.count()
 
     # Métriques Sécurité
     echecs_24h = JournalAudit.objects.filter(
@@ -58,8 +54,7 @@ def dashboard_vue(request):
     derniers_clients = Utilisateur.objects.filter(
         role_admin=Utilisateur.ROLE_UTILISATEUR
     ).annotate(
-        nb_cvs=Count('cvs', distinct=True),
-        nb_formations=Count('formations', distinct=True)
+        nb_cvs=Count('cvs', distinct=True)
     ).order_by('-date_inscription')[:10]
 
     # Codes de secours affichés une seule fois après configuration 2FA
@@ -75,8 +70,6 @@ def dashboard_vue(request):
             'comptes_suspendus': comptes_suspendus,
             'total_cvs': total_cvs,
             'cvs_recents': cvs_recents,
-            'total_formations': total_formations,
-            'total_certificats': total_certificats,
             'echecs_24h': echecs_24h,
             'admins_avec_2fa': admins_avec_2fa,
             'total_admins': total_admins,

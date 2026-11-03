@@ -595,6 +595,7 @@
                 </button>
             </div>
         </div>
+    </div>
         
         <!-- Conteneur des CV avec bascule dynamique Grille / Liste -->
         <div class="cv-container" id="cv-container">
@@ -619,7 +620,7 @@
                     <!-- Actions flottantes en mode Grille -->
                     <div class="cv-card-actions">
                         <button type="button" onclick="event.stopPropagation(); window.location.href='{% url 'cv:editeur' cv.pk %}'" title="Éditer le CV">✏️</button>
-                        <a href="{% url 'export_pdf:exporter_pdf' cv.pk %}" onclick="event.stopPropagation()" title="Télécharger en PDF">📄</a>
+                        <a href="{% url 'export_pdf:telecharger_pdf' cv.pk %}" onclick="event.stopPropagation()" title="Télécharger en PDF">📄</a>
                         <button type="button" class="btn-delete" onclick="event.stopPropagation(); window.location.href='{% url 'cv:supprimer_cv' cv.pk %}'" title="Supprimer">🗑️</button>
                     </div>
                 </div>
@@ -641,8 +642,8 @@
                     <button type="button" class="cv-list-btn btn-primary-action" onclick="window.location.href='{% url 'cv:editeur' cv.pk %}'">
                         <span>✏️</span> <span>Éditeur</span>
                     </button>
-                    <a href="{% url 'export_pdf:exporter_pdf' cv.pk %}" class="cv-list-btn">
-                        <span>📄</span> <span>PDF</span>
+                    <a href="{% url 'export_pdf:telecharger_pdf' cv.pk %}" class="cv-list-btn">
+                        <span>📄</span> <span>Télécharger PDF</span>
                     </a>
                     <button type="button" class="cv-list-btn btn-danger-action" onclick="window.location.href='{% url 'cv:supprimer_cv' cv.pk %}'" title="Supprimer ce CV">
                         <span>🗑️</span>

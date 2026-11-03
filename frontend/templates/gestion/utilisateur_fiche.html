@@ -59,19 +59,11 @@
 
 <!-- Carte Volumes -->
 <div class="admin-card">
-    <div class="admin-card-header"><h2 class="admin-card-title">Volumes de cr&eacute;ation</h2></div>
+    <div class="admin-card-header"><h2 class="admin-card-title">Volumes d'activit&eacute;</h2></div>
     <div style="padding:1.25rem;display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
         <div style="background:linear-gradient(135deg,#EDE9FE,#DDD6FE);border-radius:12px;padding:1.25rem;text-align:center;">
             <div style="font-size:2.5rem;font-weight:800;color:#7C3AED;">{{ cvs|length }}</div>
             <div style="font-size:0.82rem;font-weight:600;color:#6D28D9;margin-top:0.25rem;">CV cr&eacute;&eacute;s</div>
-        </div>
-        <div style="background:linear-gradient(135deg,#FEF3C7,#FDE68A);border-radius:12px;padding:1.25rem;text-align:center;">
-            <div style="font-size:2.5rem;font-weight:800;color:#D97706;">{{ formations|length }}</div>
-            <div style="font-size:0.82rem;font-weight:600;color:#B45309;margin-top:0.25rem;">Formations cr&eacute;&eacute;es</div>
-        </div>
-        <div style="background:linear-gradient(135deg,#D1FAE5,#A7F3D0);border-radius:12px;padding:1.25rem;text-align:center;">
-            <div style="font-size:2.5rem;font-weight:800;color:#047857;">{{ total_diplomes }}</div>
-            <div style="font-size:0.82rem;font-weight:600;color:#065F46;margin-top:0.25rem;">Certificats &eacute;mis</div>
         </div>
         <div style="background:linear-gradient(135deg,#DBEAFE,#BFDBFE);border-radius:12px;padding:1.25rem;text-align:center;">
             <div style="font-size:2.5rem;font-weight:800;color:#1D4ED8;">{{ audits_concernes|length }}</div>
@@ -81,42 +73,23 @@
 </div>
 </div>
 
-<!-- CVs & Formations -->
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:1.25rem;">
-<div class="admin-card">
-    <div class="admin-card-header"><h2 class="admin-card-title">CVs cr&eacute;&eacute;s ({{ cvs|length }})</h2></div>
-    <div style="padding:1rem;max-height:280px;overflow-y:auto;">
+<!-- CVs cr&eacute;&eacute;s -->
+<div class="admin-card" style="margin-bottom:1.25rem;">
+    <div class="admin-card-header"><h2 class="admin-card-title">Curriculum Vitae cr&eacute;&eacute;s ({{ cvs|length }})</h2></div>
+    <div style="padding:1rem;max-height:320px;overflow-y:auto;">
     {% for cv in cvs %}
-    <div style="padding:0.7rem;border:1px solid var(--border);border-radius:8px;margin-bottom:0.5rem;background:var(--bg-surface-hover);display:flex;justify-content:space-between;align-items:center;">
+    <div style="padding:0.75rem 1rem;border:1px solid var(--border);border-radius:8px;margin-bottom:0.5rem;background:var(--bg-surface-hover);display:flex;justify-content:space-between;align-items:center;">
         <div>
-            <div style="font-weight:600;font-size:0.88rem;">{{ cv.titre|default:"CV sans titre" }}</div>
-            <div style="font-size:0.75rem;color:var(--text-secondary);">{{ cv.poste_recherche|default:"" }} &bull; Modif. {{ cv.date_modification|date:"d/m/Y" }}</div>
+            <div style="font-weight:600;font-size:0.9rem;">{{ cv.titre|default:"CV sans titre" }}</div>
+            <div style="font-size:0.78rem;color:var(--text-secondary);">{{ cv.poste_recherche|default:"" }} &bull; Modifi&eacute; le {{ cv.date_modification|date:"d/m/Y H:i" }}</div>
         </div>
         {% if not request.user.est_analyste %}
-        <button onclick="ouvrirModalRGPD('cv',{{ cv.id }})" class="btn-admin-secondary" style="padding:0.25rem 0.6rem;font-size:0.75rem;">Inspecter</button>
+        <button onclick="ouvrirModalRGPD('cv',{{ cv.id }})" class="btn-admin-secondary" style="padding:0.3rem 0.75rem;font-size:0.78rem;">Inspecter</button>
         {% endif %}
     </div>
-    {% empty %}<p style="text-align:center;color:var(--text-muted);padding:1.5rem;">Aucun CV cr&eacute;&eacute;.</p>
+    {% empty %}<p style="text-align:center;color:var(--text-muted);padding:1.5rem;">Aucun CV cr&eacute;&eacute; par cet utilisateur.</p>
     {% endfor %}
     </div>
-</div>
-<div class="admin-card">
-    <div class="admin-card-header"><h2 class="admin-card-title">Formations &amp; Certificats ({{ formations|length }})</h2></div>
-    <div style="padding:1rem;max-height:280px;overflow-y:auto;">
-    {% for f in formations %}
-    <div style="padding:0.7rem;border:1px solid var(--border);border-radius:8px;margin-bottom:0.5rem;background:var(--bg-surface-hover);display:flex;justify-content:space-between;align-items:center;">
-        <div>
-            <div style="font-weight:600;font-size:0.88rem;">{{ f.nom }}</div>
-            <div style="font-size:0.75rem;color:var(--text-secondary);">{{ f.organisme|default:"" }} &bull; {{ f.nb_diplomes }} certificat(s)</div>
-        </div>
-        {% if not request.user.est_analyste %}
-        <button onclick="ouvrirModalRGPD('formation',{{ f.id }})" class="btn-admin-secondary" style="padding:0.25rem 0.6rem;font-size:0.75rem;">Inspecter</button>
-        {% endif %}
-    </div>
-    {% empty %}<p style="text-align:center;color:var(--text-muted);padding:1.5rem;">Aucune formation.</p>
-    {% endfor %}
-    </div>
-</div>
 </div>
 
 <!-- Actions & Audit -->
@@ -211,7 +184,7 @@
 var CONSULTER_URL = "{% url 'gestion:consulter_contenu_prive' user_id=cible.id %}";
 function ouvrirModalRGPD(type,id){document.getElementById('rgpd-type').value=type;document.getElementById('rgpd-item-id').value=id;document.getElementById('rgpd-motif').value='';document.getElementById('rgpd-result').style.display='none';document.getElementById('modal-rgpd').style.display='flex';}
 function fermerModalRGPD(){document.getElementById('modal-rgpd').style.display='none';}
-document.getElementById('form-rgpd').addEventListener('submit',function(e){e.preventDefault();var m=document.getElementById('rgpd-motif').value;if(m.length<8){alert('Motif trop court.');return;}var d=new FormData(this);fetch(CONSULTER_URL,{method:'POST',body:d}).then(r=>r.json()).then(j=>{var el=document.getElementById('rgpd-result');el.style.display='block';if(j.status==='success'){if(j.type==='cv'){el.innerHTML='<strong>CV: '+j.titre+'</strong><br>'+j.prenom+' '+j.nom+'<br>Email: '+j.email;}else{var h='<strong>'+j.nom+'</strong><br>'+j.nb_diplomes+' certificat(s)';el.innerHTML=h;}}else{el.innerHTML='<span style=color:#B91C1C>'+j.message+'</span>';}});})
+document.getElementById('form-rgpd').addEventListener('submit',function(e){e.preventDefault();var m=document.getElementById('rgpd-motif').value;if(m.length<8){alert('Motif trop court.');return;}var d=new FormData(this);fetch(CONSULTER_URL,{method:'POST',body:d}).then(r=>r.json()).then(j=>{var el=document.getElementById('rgpd-result');el.style.display='block';if(j.status==='success'){el.innerHTML='<strong>CV: '+j.titre+'</strong><br>'+j.prenom+' '+j.nom+'<br>Email: '+j.email;}else{el.innerHTML='<span style=color:#B91C1C>'+j.message+'</span>';}});})
 document.getElementById('modal-rgpd').addEventListener('click',function(e){if(e.target===this)fermerModalRGPD();});
 </script>
 {% endblock %}

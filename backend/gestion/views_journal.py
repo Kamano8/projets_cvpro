@@ -1,4 +1,4 @@
-"""
+﻿"""
 Consultation et exploration du Journal d'Audit immuable (/gestion/journal/).
 Fournit une traçabilité intégrale, des filtres avancés et un export CSV contrôlé et journalisé.
 """
@@ -79,7 +79,7 @@ def journal_audit_vue(request):
         )
 
         response = HttpResponse(content_type='text/csv; charset=utf-8')
-        nom_fichier = f"audit_valorapro_{timezone.now().strftime('%Y%m%d_%H%M%S')}.csv"
+        nom_fichier = f"audit_CVPro_{timezone.now().strftime('%Y%m%d_%H%M%S')}.csv"
         response['Content-Disposition'] = f'attachment; filename="{nom_fichier}"'
         
         # BOM UTF-8 pour Excel

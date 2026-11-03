@@ -187,13 +187,9 @@
   </style>
 
   <div class="ops-sidebar">
-    {% if cv.photo or cv.prenom or cv.nom %}
+    {% if cv.prenom or cv.nom %}
     <div class="ops-photo-wrap">
-      {% if cv.photo %}
-        <img class="user-photo ops-photo" src="{{ cv.photo.url }}" alt="{{ cv.prenom }} {{ cv.nom }}">
-      {% elif cv.prenom or cv.nom %}
-        <div class="ops-monogram">{{ cv.prenom|slice:":1" }}{{ cv.nom|slice:":1" }}</div>
-      {% endif %}
+      <div class="ops-monogram">{{ cv.prenom|slice:":1" }}{{ cv.nom|slice:":1" }}</div>
     </div>
     {% endif %}
     {% if cv.email or cv.telephone or cv.adresse or cv.ville %}

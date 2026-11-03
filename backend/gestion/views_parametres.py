@@ -1,5 +1,5 @@
 """
-Gestion des Paramètres de la Plateforme ValoraPro (/gestion/parametres/).
+Gestion des Paramètres de la Plateforme CVPro (/gestion/parametres/).
 Réservé aux Super Administrateurs avec traçabilité intégrale dans le journal d'audit.
 """
 
@@ -77,9 +77,9 @@ def parametres_site_vue(request):
             return render(request, 'gestion/parametres.html', {'params': params})
 
         # Mise à jour
-        params.nom_site = nom_site or "ValoraPro"
+        params.nom_site = nom_site or "CVPro"
         params.slogan = slogan
-        params.email_support = email_support or "support@valorapro.com"
+        params.email_support = email_support or "support@CVPro.com"
         params.numero_whatsapp = numero_whatsapp
         params.telephone = telephone
         params.horaires_support = horaires_support
@@ -102,9 +102,30 @@ def parametres_site_vue(request):
         params.tentatives_connexion_max = tentatives_connexion_max
         params.duree_blocage_minutes = duree_blocage_minutes
 
+        # Paiement au téléchargement de CV
+        paiement_telechargement_actif = request.POST.get('paiement_telechargement_actif') == 'on'
+        try:
+            montant_telechargement = max(0, int(request.POST.get('montant_telechargement', 10000)))
+        except ValueError:
+            montant_telechargement = 10000
+        devise_telechargement = request.POST.get('devise_telechargement', 'GNF').strip() or 'GNF'
+
+        # Configuration Passerelle Djomy (Guinée)
+        passerelle_paiement = request.POST.get('passerelle_paiement', 'djomy').strip() or 'djomy'
+        djomy_client_id = request.POST.get('djomy_client_id', '').strip()
+        djomy_client_secret = request.POST.get('djomy_client_secret', '').strip()
+        djomy_mode_sandbox = request.POST.get('djomy_mode_sandbox') == 'on'
+
         params.mode_maintenance = mode_maintenance
         params.message_maintenance = message_maintenance
         params.inscriptions_ouvertes = inscriptions_ouvertes
+        params.paiement_telechargement_actif = paiement_telechargement_actif
+        params.montant_telechargement = montant_telechargement
+        params.devise_telechargement = devise_telechargement
+        params.passerelle_paiement = passerelle_paiement
+        params.djomy_client_id = djomy_client_id
+        params.djomy_client_secret = djomy_client_secret
+        params.djomy_mode_sandbox = djomy_mode_sandbox
 
         params.save()  # Purge automatiquement le cache global
 
@@ -123,7 +144,11 @@ def parametres_site_vue(request):
         messages.success(request, "Les paramètres ont été mis à jour et le cache a été instantanément synchronisé.")
         return redirect('gestion:parametres')
 
+    from services.currency_service import obtenir_tableau_conversions
+    conversions_devises = obtenir_tableau_conversions(params.montant_telechargement)
+
     return render(request, 'gestion/parametres.html', {
         'page_titre': 'Paramètres de la Plateforme',
         'params': params,
+        'conversions_devises': conversions_devises,
     })

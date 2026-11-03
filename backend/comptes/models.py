@@ -1,4 +1,4 @@
-from django.contrib.auth.models import AbstractUser
+﻿from django.contrib.auth.models import AbstractUser
 from django.db import models
 
 
@@ -23,7 +23,7 @@ class Utilisateur(AbstractUser):
     banniere_profil = models.ImageField(upload_to='bannieres_profil/', null=True, blank=True, verbose_name="Image de bannière de profil")
     theme_mode = models.CharField(max_length=20, default='light', choices=[('light', 'Clair'), ('dark', 'Sombre')], verbose_name="Thème de l'interface")
     
-    # Rôles d'administration ValoraPro
+    # Rôles d'administration CVPro
     ROLE_SUPER_ADMIN = 'super_admin'
     ROLE_SUPPORT = 'support'
     ROLE_ANALYSTE = 'analyste'
@@ -41,7 +41,7 @@ class Utilisateur(AbstractUser):
         choices=ROLES_CHOICES,
         default=ROLE_UTILISATEUR,
         verbose_name="Rôle d'administration",
-        help_text="Contrôle les droits d'accès à l'espace de gestion ValoraPro."
+        help_text="Contrôle les droits d'accès à l'espace de gestion CVPro."
     )
 
     # Sécurité & 2FA (TOTP)
@@ -106,7 +106,7 @@ class Utilisateur(AbstractUser):
         import pyotp
         totp = pyotp.TOTP(self.totp_secret)
         label = self.email if self.email else self.username
-        return totp.provisioning_uri(name=label, issuer_name="ValoraPro Admin")
+        return totp.provisioning_uri(name=label, issuer_name="CVPro Admin")
 
     def verifier_totp(self, code):
         """Valide un code TOTP à 6 chiffres avec tolérance temporelle."""

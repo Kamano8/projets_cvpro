@@ -40,6 +40,13 @@ def api_inscription(request):
     user = serializer.save()
     refresh = RefreshToken.for_user(user)
 
+    # Envoi de l'email de félicitations et bienvenue
+    try:
+        from services.email_service import envoyer_email_bienvenue
+        envoyer_email_bienvenue(user, request=request)
+    except Exception:
+        pass
+
     return succes(
         "Compte créé avec succès. Bienvenue sur CVPro !",
         data={

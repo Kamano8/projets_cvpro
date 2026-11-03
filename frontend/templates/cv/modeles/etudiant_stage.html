@@ -246,13 +246,10 @@
   <!-- SIDEBAR GAUCHE -->
   <aside class="stage-side">
     <div class="photo-wrap">
-      {% if cv.photo %}
-        <img src="{{ cv.photo.url }}" alt="Photo" class="user-photo">
-      {% else %}
+      
         <div class="monogram-box">
           {{ cv.prenom|default:''|slice:':1' }}{{ cv.nom|default:''|slice:':1' }}
         </div>
-      {% endif %}
     </div>
 
     <!-- Coordonnées -->

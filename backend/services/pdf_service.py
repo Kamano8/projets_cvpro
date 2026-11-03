@@ -5,65 +5,6 @@ from django.template.loader import render_to_string
 from django.core.files.base import ContentFile
 import PyPDF2
 from xhtml2pdf import pisa
-from certificats.champs import contexte_rendu
-
-def generer_pdf_certificat(diplome, formation, request=None):
-    """
-    Génère un PDF pour un diplôme avec xhtml2pdf et le sauvegarde sur le disque.
-    """
-    template_diplome = formation.template_diplome
-    template_path = f"certificats/modeles/{template_diplome.nom_modele_html}.html"
-    context = contexte_rendu(diplome, formation, template_diplome, request=request)
-    html = render_to_string(template_path, context)
-
-    pdf_file = io.BytesIO()
-    pisa_status = pisa.CreatePDF(io.BytesIO(html.encode("UTF-8")), dest=pdf_file)
-
-    if not pisa_status.err:
-        pdf_file.seek(0)
-        filename = (
-            f"certificat_{diplome.etudiant_nom}_{diplome.etudiant_prenom}.pdf"
-            .replace(" ", "_").lower()
-        )
-        diplome.fichier_pdf.save(filename, ContentFile(pdf_file.read()))
-        return True
-    return False
-
-def fusionner_pdfs(diplomes, formation=None, request=None):
-    """
-    Fusionne plusieurs certificats en un seul fichier PDF en mémoire.
-    Génère automatiquement les PDFs manquants si la formation est fournie.
-    Retourne un objet io.BytesIO contenant le PDF fusionné (positionné à 0), ou None si échec.
-    """
-    merger = PyPDF2.PdfMerger()
-    fichiers_valides = 0
-    for diplome in diplomes:
-        # Si le PDF n'existe pas encore sur le disque et qu'on a la formation, on le génère
-        if (not diplome.fichier_pdf or not os.path.exists(diplome.fichier_pdf.path)) and formation:
-            generer_pdf_certificat(diplome, formation, request)
-
-        if diplome.fichier_pdf and os.path.exists(diplome.fichier_pdf.path):
-            try:
-                merger.append(diplome.fichier_pdf.path)
-                fichiers_valides += 1
-            except Exception:
-                pass
-
-    if fichiers_valides == 0:
-        try:
-            merger.close()
-        except Exception:
-            pass
-        return None
-
-    output_buffer = io.BytesIO()
-    merger.write(output_buffer)
-    try:
-        merger.close()
-    except Exception:
-        pass
-    output_buffer.seek(0)
-    return output_buffer
 
 
 def generer_pdf_cv(cv, utilisateur=None, request=None, enregistrer_export=True):

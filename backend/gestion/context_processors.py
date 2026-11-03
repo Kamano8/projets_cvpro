@@ -1,5 +1,5 @@
-"""
-Context Processors pour injecter les Paramètres du site dans tous les templates ValoraPro.
+﻿"""
+Context Processors pour injecter les Paramètres du site dans tous les templates CVPro.
 """
 
 from .models import ParametresSite

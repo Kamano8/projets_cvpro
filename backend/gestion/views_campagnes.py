@@ -37,8 +37,8 @@ def resoudre_destinataires_segment(segment):
 
     if segment == 'tous':
         return qs
-    elif segment == 'formateurs':
-        return qs.filter(formations__isnull=False).distinct()
+    elif segment in ('formateurs', 'createurs_cv'):
+        return qs.filter(cvs__isnull=False).distinct()
     elif segment == 'inactifs':
         limite_inactifs = maintenant - timedelta(days=30)
         return qs.filter(Q(last_login__lt=limite_inactifs) | Q(last_login__isnull=True))
@@ -48,7 +48,7 @@ def resoudre_destinataires_segment(segment):
     return qs.none()
 
 
-def personnaliser_message(texte, utilisateur, site_nom="ValoraPro"):
+def personnaliser_message(texte, utilisateur, site_nom="CVPro"):
     """
     Remplace les variables {prenom}, {nom}, {email}, {site_nom} par les valeurs réelles.
     """

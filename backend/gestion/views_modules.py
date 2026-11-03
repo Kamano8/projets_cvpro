@@ -1,5 +1,5 @@
 """
-Gestion des Modules et Feature Flags de la Plateforme ValoraPro (/gestion/modules/).
+Gestion des Modules et Feature Flags de la Plateforme CVPro (/gestion/modules/).
 Permet d'activer/désactiver globalement des fonctionnalités et de piloter les modèles de CV et de Certificats.
 """
 
@@ -11,7 +11,6 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from cv.models import CV
-from certificats.models import Diplome, Formation
 from .audit import enregistrer_audit
 from .models import ModulePlateforme, ParametresSite
 from .permissions import admin_requis, super_admin_requis
@@ -29,13 +28,7 @@ def liste_modules_vue(request):
         'cv': {
             'total': CV.objects.count(),
             'recents_7j': CV.objects.filter(date_creation__gte=il_y_a_7j).count(),
-            'modeles_disponibles': 24,
-        },
-        'certificats': {
-            'total_formations': Formation.objects.count(),
-            'total_diplomes': Diplome.objects.count(),
-            'recents_7j': Diplome.objects.filter(date_creation__gte=il_y_a_7j).count(),
-            'modeles_disponibles': 4,
+            'modeles_disponibles': 32,
         },
         'lettres': {
             'total': 0,
@@ -53,19 +46,11 @@ def liste_modules_vue(request):
             'modeles_disponibles': 0,
         },
         'export_pdf': {
-            'total': CV.objects.count() + Diplome.objects.count(),
+            'total': CV.objects.count(),
             'recents_7j': 0,
             'modeles_disponibles': 0,
         }
     }
-
-    # Liste des 4 modèles officiels de certificats
-    modeles_certificats = [
-        {'id': 'classique', 'nom': 'Classique Académique', 'description': 'Cadre institutionnel noble avec filet doré', 'statut': True},
-        {'id': 'moderne', 'nom': 'Moderne Pro', 'description': 'Bandeau vertical bleu nuit et structure dynamique', 'statut': True},
-        {'id': 'elegant', 'nom': 'Élégant Floral', 'description': 'Ornements floraux et calligraphie raffinée', 'statut': True},
-        {'id': 'prestige', 'nom': 'Prestige Impérial', 'description': 'Double bordure dorée et couronnes royales', 'statut': True},
-    ]
 
     # Modèles de CV phares
     modeles_cv_phares = [
@@ -84,7 +69,6 @@ def liste_modules_vue(request):
         'params': params,
         'modules': modules,
         'stats_modules': stats_modules,
-        'modeles_certificats': modeles_certificats,
         'modeles_cv_phares': modeles_cv_phares,
     }
     return render(request, 'gestion/modules_liste.html', contexte)

@@ -1,4 +1,4 @@
-﻿{% load static %}
+{% load static %}
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -52,6 +52,23 @@
     border-radius: 50%;
     object-fit: cover;
     border: 2px solid var(--accent);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    margin: 0 auto;
+  }
+
+  .cv-tpl--etudiant-academique .acad-monogram {
+    width: 82px;
+    height: 82px;
+    border-radius: 50%;
+    background: #0f172a;
+    color: var(--accent);
+    border: 2px solid var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22pt;
+    font-weight: 700;
+    font-family: 'Playfair Display', serif;
     box-shadow: 0 4px 10px rgba(0,0,0,0.1);
     margin: 0 auto;
   }
@@ -208,9 +225,9 @@
 
   <!-- EN-TÊTE CENTRÉ -->
   <header class="acad-header">
-    {% if cv.photo %}
+    {% if cv.prenom or cv.nom %}
     <div class="acad-photo-wrap">
-      <img src="{{ cv.photo.url }}" alt="Photo" class="user-photo">
+      <div class="acad-monogram">{{ cv.prenom|slice:":1" }}{{ cv.nom|slice:":1" }}</div>
     </div>
     {% endif %}
 

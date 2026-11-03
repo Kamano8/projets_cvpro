@@ -252,13 +252,10 @@
   <!-- HEADER HAUT -->
   <header class="aurora-head">
     <div class="photo-wrap">
-      {% if cv.photo %}
-        <img src="{{ cv.photo.url }}" alt="Photo" class="user-photo">
-      {% else %}
+      
         <div class="monogram">
           {{ cv.prenom|default:''|slice:':1' }}{{ cv.nom|default:''|slice:':1' }}
         </div>
-      {% endif %}
     </div>
 
     <div class="h-info">

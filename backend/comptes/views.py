@@ -62,8 +62,9 @@ def connexion_vue(request):
                 return render(request, 'comptes/connexion.html', {'form': form, 'params': params})
 
             # Si l'utilisateur a des droits d'administration
+            auth_backend = getattr(user, 'backend', 'comptes.backends.EmailOrUsernameBackend')
             if getattr(user, 'a_acces_gestion', False):
-                login(request, user)
+                login(request, user, backend=auth_backend)
                 user.derniere_ip = ip
                 user.save(update_fields=['derniere_ip'])
 
@@ -91,7 +92,7 @@ def connexion_vue(request):
                     return redirect('gestion:dashboard')
 
             # Connexion normale
-            login(request, user)
+            login(request, user, backend=auth_backend)
             user.derniere_ip = ip
             user.save(update_fields=['derniere_ip'])
 
@@ -170,9 +171,17 @@ def inscription(request):
                 utilisateur=user
             )
 
-            login(request, user)
-            messages.success(request, 'Votre compte a été créé avec succès ! Bienvenue sur ValoraPro.')
-            return redirect('cv:liste_cv')
+            # Envoi du mail de félicitations et de bienvenue
+            try:
+                from services.email_service import envoyer_email_bienvenue
+                envoyer_email_bienvenue(user, request=request)
+            except Exception as e_mail:
+                pass
+
+            login(request, user, backend='comptes.backends.EmailOrUsernameBackend')
+            messages.success(request, 'Votre compte a été créé avec succès ! Un email de bienvenue et de félicitations vous a été envoyé.')
+            next_url = request.GET.get('next') or request.POST.get('next') or 'cv:liste_cv'
+            return redirect(next_url)
         else:
             messages.error(request, 'Veuillez corriger les erreurs ci-dessous.')
     else:

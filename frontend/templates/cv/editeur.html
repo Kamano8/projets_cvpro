@@ -103,6 +103,29 @@
         color: var(--accent);
     }
 
+    .top-bar-left .btn-retour-dashboard {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 12px;
+        border-radius: 8px;
+        background: rgba(16, 185, 129, 0.12);
+        color: #059669 !important;
+        border: 1px solid rgba(16, 185, 129, 0.35);
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+    .top-bar-left .btn-retour-dashboard:hover {
+        background: #059669;
+        color: #FFFFFF !important;
+        border-color: #059669;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+    }
+
     .top-bar-left .btn-retour-admin {
         display: inline-flex;
         align-items: center;
@@ -2524,12 +2547,21 @@
 <div class="top-bar">
     <div class="top-bar-left">
         <a href="{% url 'cv:liste_cv' %}" title="Retour à mes CVs">← Curriculum vitae</a>
+        <a href="{% url 'cv:tableau_de_bord' %}" class="btn-retour-dashboard" title="Retour au tableau de bord">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+            </svg>
+            <span>Tableau de bord</span>
+        </a>
         {% if user.a_acces_gestion %}
         <a href="{% url 'gestion:dashboard' %}" class="btn-retour-admin" title="Retourner à votre tableau de bord personnel d'administration">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
             </svg>
-            <span>Tableau de bord Admin</span>
+            <span>Admin</span>
         </a>
         {% endif %}
     </div>
@@ -2693,13 +2725,7 @@
                             value="{{ cv.date_naissance|date:'Y-m-d'|default:'' }}"
                             oninput="majCVTempsReel('date_naissance', this.value)" onchange="majCVTempsReel('date_naissance', this.value)"
                             class="form-date-input"></div>
-                    <div class="form-group"><label>Photo</label>
-                        <div class="photo-upload" onclick="document.getElementById('photo-input').click()">
-                            {% if cv.photo %}<img src="{{ cv.photo.url }}" alt="Photo">{% else %}📷 Ajouter{% endif %}
-                        </div>
-                        <input type="file" id="photo-input" style="display:none" accept="image/*"
-                            onchange="uploadPhoto(this)">
-                    </div>
+
                     <div class="form-group full"><label>Adresse</label><input type="text"
                             value="{{ cv.adresse|default:'' }}" oninput="majCVTempsReel('adresse', this.value)"
                             placeholder="12 Rue de Paris"></div>
@@ -4085,6 +4111,10 @@
 
     function telechargerPDF() {
         window.location.href = '{% url "export_pdf:telecharger_pdf" cv.pk %}';
+    }
+
+    function exportPDF() {
+        telechargerPDF();
     }
 
     // Fermeture globale des dropdowns au clic extérieur

@@ -1,5 +1,5 @@
-"""
-Vues d'authentification renforcée pour l'administration ValoraPro.
+﻿"""
+Vues d'authentification renforcée pour l'administration CVPro.
 - Connexion avec détection de force brute
 - Validation 2FA (TOTP) obligatoire avec codes de secours
 - Déconnexion sécurisée
@@ -57,7 +57,7 @@ def obtenir_lien_whatsapp_code_secours(user, code):
     if not num:
         num = "33612345678"
     msg = (
-        f"🔒 *ValoraPro Sécurité*\n\n"
+        f"🔒 *CVPro Sécurité*\n\n"
         f"Bonjour {user.get_full_name() or user.username},\n"
         f"Voici votre *code de secours administrateur* pour aujourd'hui :\n\n"
         f"👉 *{code}*\n\n"
@@ -86,7 +86,7 @@ def generer_qrcode_base64(uri):
 @require_http_methods(["GET", "POST"])
 def connexion_admin_vue(request):
     """
-    Page de connexion dédiée à l'administration ValoraPro (/gestion/connexion/).
+    Page de connexion dédiée à l'administration CVPro (/gestion/connexion/).
     Vérifie les droits admin et redirige immédiatement vers la 2FA TOTP.
     """
     # Si déjà connecté et 2FA validé
