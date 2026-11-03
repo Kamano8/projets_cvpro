@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════════════════════════
-   VALORAPRO — RESPONSIVE GENIUS ENGINE (VERSION HAUTE PRÉCISION)
+   CVPRO — RESPONSIVE GENIUS ENGINE (VERSION HAUTE PRÉCISION V1.0)
    Architecture universelle pour tous les écrans & marques du monde :
    - Itel / Tecno / Infinix / Petits Androids (320px - 360px)
    - Samsung Galaxy S / A / Note / Z Fold plié (360px - 414px)
@@ -168,15 +168,15 @@ img, svg, video, canvas, audio, iframe {
   }
 }
 
-/* ── B. ÉDITEUR DE CV (SPLIT SCREEN -> LAYOUT ADAPTATIF TACTILE) ── */
+/* ── B. ÉDITEUR DE CV (SPLIT SCREEN -> LAYOUT ADAPTATIF TACTILE & SMARTPHONE) ── */
 @media screen and (max-width: 992px) {
   .top-bar {
     height: auto !important;
-    min-height: 54px !important;
+    min-height: 52px !important;
     padding: 8px 12px !important;
     flex-direction: column !important;
     align-items: stretch !important;
-    gap: 10px !important;
+    gap: 8px !important;
   }
   .top-bar-left {
     width: 100% !important;
@@ -209,18 +209,45 @@ img, svg, video, canvas, audio, iframe {
   .panel-left {
     width: 100% !important;
     max-height: none !important;
-    padding: 10px 8px 25px !important;
+    padding: 12px 10px 25px !important;
+    border-radius: 12px !important;
   }
   .panel-right {
     width: 100% !important;
-    min-height: 480px !important;
-    overflow: hidden !important;
+    min-height: 520px !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    border-radius: 12px !important;
+    padding: 12px 6px !important;
   }
   /* Conteneur de prévisualisation CV A4 sur téléphone */
   .cv-preview-sheet,
   .cv-page-container {
     transform-origin: top center;
     max-width: 100% !important;
+    margin: 0 auto !important;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.15) !important;
+  }
+}
+
+/* Optimisation ultra-précise pour petits écrans tactiles (< 480px : Itel, Infinix, iPhone SE, Samsung A) */
+@media screen and (max-width: 480px) {
+  .top-bar-left .doc-title-input {
+    max-width: 140px !important;
+    font-size: 0.85rem !important;
+  }
+  .form-section {
+    margin: 10px 4px !important;
+    border-radius: 10px !important;
+  }
+  .form-header {
+    padding: 12px 14px !important;
+  }
+  .form-header h3 {
+    font-size: 0.95rem !important;
+  }
+  .font-grid {
+    grid-template-columns: 1fr !important;
   }
 }
 
