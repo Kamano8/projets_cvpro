@@ -1,0 +1,259 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ cv.prenom }} {{ cv.nom }} – CV</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+  :root {
+    --cv-color: #10b981;
+    --cv-font: '{{ cv.police|default:"Inter" }}', sans-serif;
+    --sidebar-bg: #064e3b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--cv-font); background: #f0fdf4; }
+
+  .cv-tpl--moderne-emerald {
+    width: 210mm;
+    min-height: 297mm;
+    display: flex;
+    flex-direction: row;
+    background: #fff;
+    box-shadow: 0 4px 32px rgba(0,0,0,0.13);
+    margin: 0 auto;
+  }
+
+  /* ── MAIN (LEFT) ── */
+  .cv-tpl--moderne-emerald .main {
+    flex: 1;
+    padding: 36px 28px 28px 36px;
+    display: flex; flex-direction: column; gap: 22px;
+  }
+
+  .cv-tpl--moderne-emerald .main-header { margin-bottom: 4px; }
+  .cv-tpl--moderne-emerald .main-name {
+    font-size: 28px; font-weight: 800; color: #064e3b; letter-spacing: -0.5px;
+  }
+  .cv-tpl--moderne-emerald .main-title {
+    font-size: 13px; color: var(--cv-color, #10b981); font-weight: 600;
+    letter-spacing: 0.5px; margin-top: 2px;
+  }
+  .cv-tpl--moderne-emerald .contact-bar {
+    display: flex; flex-wrap: wrap; gap: 6px 16px;
+    margin-top: 10px;
+  }
+  .cv-tpl--moderne-emerald .contact-bar span {
+    font-size: 11px; color: #6b7280; display: flex; align-items: center; gap: 5px;
+  }
+  .cv-tpl--moderne-emerald .contact-bar i { color: var(--cv-color, #10b981); font-size: 10px; }
+
+  .cv-tpl--moderne-emerald .divider {
+    height: 3px; background: linear-gradient(90deg, var(--cv-color, #10b981), transparent);
+    border-radius: 2px; margin-bottom: 2px;
+  }
+
+  .cv-tpl--moderne-emerald .section-title {
+    font-size: 12px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 1.5px; color: #064e3b; margin-bottom: 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .cv-tpl--moderne-emerald .section-title i { color: var(--cv-color, #10b981); }
+
+  .cv-tpl--moderne-emerald .profile-text {
+    font-size: 12px; line-height: 1.75; color: #4b5563;
+  }
+
+  /* Timeline */
+  .cv-tpl--moderne-emerald .timeline { position: relative; padding-left: 20px; }
+  .cv-tpl--moderne-emerald .timeline::before {
+    content: ''; position: absolute; left: 6px; top: 6px; bottom: 6px;
+    width: 2px; background: #d1fae5;
+  }
+  .cv-tpl--moderne-emerald .tl-entry { position: relative; margin-bottom: 16px; }
+  .cv-tpl--moderne-emerald .tl-dot {
+    position: absolute; left: -17px; top: 4px;
+    width: 11px; height: 11px; border-radius: 50%;
+    background: var(--cv-color, #10b981);
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 2px var(--cv-color, #10b981);
+  }
+  .cv-tpl--moderne-emerald .tl-header { display: flex; justify-content: space-between; align-items: flex-start; }
+  .cv-tpl--moderne-emerald .tl-title { font-size: 13px; font-weight: 700; color: #111827; }
+  .cv-tpl--moderne-emerald .tl-date {
+    font-size: 10px; color: #fff; background: var(--cv-color, #10b981);
+    padding: 2px 8px; border-radius: 20px; white-space: nowrap; margin-left: 6px;
+  }
+  .cv-tpl--moderne-emerald .tl-sub { font-size: 11px; color: var(--cv-color, #10b981); font-weight: 600; margin: 2px 0; }
+  .cv-tpl--moderne-emerald .tl-lieu { font-size: 10.5px; color: #9ca3af; margin-bottom: 3px; }
+  .cv-tpl--moderne-emerald .tl-desc { font-size: 11.5px; color: #4b5563; line-height: 1.6; }
+
+  /* ── SIDEBAR (RIGHT) ── */
+  .cv-tpl--moderne-emerald .sidebar {
+    width: 68mm;
+    background: var(--sidebar-bg, #064e3b);
+    color: #d1fae5;
+    padding: 0 0 28px 0;
+    display: flex; flex-direction: column;
+    flex-shrink: 0;
+  }
+  .cv-tpl--moderne-emerald .sidebar-top {
+    padding: 32px 20px 24px;
+    text-align: center;
+    border-bottom: 1px solid rgba(16,185,129,0.2);
+  }
+  .cv-tpl--moderne-emerald .photo-wrap {
+    width: 85px; height: 85px; border-radius: 50%;
+    border: 3px solid var(--cv-color, #10b981); overflow: hidden;
+    margin: 0 auto 14px; box-shadow: 0 0 0 5px rgba(16,185,129,0.15);
+  }
+  .cv-tpl--moderne-emerald .photo-wrap img { width: 100%; height: 100%; object-fit: cover; }
+  .cv-tpl--moderne-emerald .photo-placeholder {
+    width: 100%; height: 100%; background: rgba(16,185,129,0.1);
+    display: flex; align-items: center; justify-content: center; color: var(--cv-color, #10b981); font-size: 32px;
+  }
+  .cv-tpl--moderne-emerald .sb-name { font-size: 14px; font-weight: 700; color: #fff; }
+  .cv-tpl--moderne-emerald .sb-title { font-size: 10px; color: var(--cv-color, #10b981); font-weight: 500; text-transform: uppercase; letter-spacing: 1px; margin-top: 3px; }
+
+  .cv-tpl--moderne-emerald .sidebar-body { padding: 20px 20px; flex: 1; }
+  .cv-tpl--moderne-emerald .sb-section { margin-bottom: 20px; }
+  .cv-tpl--moderne-emerald .sb-section-title {
+    font-size: 10px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 1.5px; color: var(--cv-color, #10b981);
+    padding-bottom: 5px; border-bottom: 1px solid rgba(16,185,129,0.25);
+    margin-bottom: 10px;
+  }
+
+  .cv-tpl--moderne-emerald .skill-row { margin-bottom: 9px; }
+  .cv-tpl--moderne-emerald .skill-label { font-size: 11px; color: #d1fae5; margin-bottom: 3px; }
+  .cv-tpl--moderne-emerald .skill-bar-bg { height: 4px; background: rgba(16,185,129,0.15); border-radius: 99px; }
+  .cv-tpl--moderne-emerald .skill-bar-fill { height: 100%; background: var(--cv-color, #10b981); border-radius: 99px; }
+
+  .cv-tpl--moderne-emerald .lang-row {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 7px;
+  }
+  .cv-tpl--moderne-emerald .lang-name { font-size: 11px; color: #d1fae5; }
+  .cv-tpl--moderne-emerald .lang-badge {
+    font-size: 10px; font-weight: 600; color: #064e3b;
+    background: var(--cv-color, #10b981); padding: 2px 7px; border-radius: 20px;
+  }
+
+  .cv-tpl--moderne-emerald .hobby-item {
+    font-size: 11px; color: rgba(209,250,229,0.75);
+    display: flex; align-items: center; gap: 6px; margin-bottom: 5px;
+  }
+  .cv-tpl--moderne-emerald .hobby-item i { color: var(--cv-color, #10b981); font-size: 9px; }
+
+  @media print {
+    body { background: #fff; }
+    .cv-tpl--moderne-emerald { box-shadow: none; }
+    .cv-tpl--moderne-emerald .sidebar { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div class="cv-tpl--moderne-emerald">
+
+  <!-- MAIN LEFT -->
+  <main class="main">
+    <div class="main-header">
+      <div class="main-name">{{ cv.prenom }} {{ cv.nom }}</div>
+      <div class="main-title">{{ cv.titre_poste }}</div>
+      <div class="contact-bar">
+        {% if cv.email %}<span><i class="fa fa-envelope"></i>{{ cv.email }}</span>{% endif %}
+        {% if cv.telephone %}<span><i class="fa fa-phone"></i>{{ cv.telephone }}</span>{% endif %}
+        {% if cv.ville %}<span><i class="fa fa-map-marker-alt"></i>{{ cv.ville }}{% if cv.pays %}, {{ cv.pays }}{% endif %}</span>{% endif %}
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    {% if cv.resume_profil %}
+    <section>
+      <div class="section-title"><i class="fa fa-user"></i> Profil</div>
+      <p class="profile-text">{{ cv.resume_profil }}</p>
+    </section>
+    {% endif %}
+
+    {% for section in sections %}
+    <section>
+      <div class="section-title"><i class="fa fa-circle-dot"></i> {{ section.titre }}</div>
+      <div class="timeline">
+        {% for el in section.elements.all %}
+        <div class="tl-entry">
+          <div class="tl-dot"></div>
+          <div class="tl-header">
+            <div class="tl-title">{{ el.titre }}</div>
+            {% if el.date_debut or el.date_fin %}
+            <span class="tl-date">{{ el.date_debut }}{% if el.date_fin %} – {{ el.date_fin }}{% endif %}</span>
+            {% endif %}
+          </div>
+          {% if el.sous_titre %}<div class="tl-sub">{{ el.sous_titre }}</div>{% endif %}
+          {% if el.lieu %}<div class="tl-lieu"><i class="fa fa-map-marker-alt" style="font-size:9px;margin-right:3px;"></i>{{ el.lieu }}</div>{% endif %}
+          {% if el.description %}<div class="tl-desc">{{ el.description }}</div>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+    {% endfor %}
+  </main>
+
+  <!-- SIDEBAR RIGHT -->
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <div class="photo-wrap">
+        {% if cv.photo %}
+          <img src="{{ cv.photo.url }}" alt="Photo">
+        {% else %}
+          <div class="photo-placeholder"><i class="fa fa-user"></i></div>
+        {% endif %}
+      </div>
+      <div class="sb-name">{{ cv.prenom }} {{ cv.nom }}</div>
+      <div class="sb-title">{{ cv.titre_poste }}</div>
+    </div>
+    <div class="sidebar-body">
+      {% if competences %}
+      <div class="sb-section">
+        <div class="sb-section-title">Compétences</div>
+        {% for c in competences %}
+        <div class="skill-row">
+          <div class="skill-label">{{ c.nom }}</div>
+          <div class="skill-bar-bg">
+            <div class="skill-bar-fill" style="width:{% widthratio c.niveau 5 100 %}%"></div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% if langues %}
+      <div class="sb-section">
+        <div class="sb-section-title">Langues</div>
+        {% for l in langues %}
+        <div class="lang-row">
+          <span class="lang-name">{{ l.langue }}</span>
+          <span class="lang-badge">{{ l.niveau }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% if hobbies %}
+      <div class="sb-section">
+        <div class="sb-section-title">Loisirs</div>
+        {% for h in hobbies %}
+        <div class="hobby-item"><i class="fa fa-diamond"></i>{{ h.nom }}</div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </aside>
+
+</div>
+</body>
+</html>

@@ -55,14 +55,17 @@ def journal_audit_vue(request):
     if date_debut:
         try:
             d_start = datetime.strptime(date_debut, '%Y-%m-%d')
+            if timezone.is_naive(d_start):
+                d_start = timezone.make_aware(d_start)
             queryset = queryset.filter(date_creation__gte=d_start)
         except ValueError:
             pass
 
     if date_fin:
         try:
-            d_end = datetime.strptime(date_fin, '%Y-%m-%d')
-            d_end = d_end.replace(hour=23, minute=59, second=59)
+            d_end = datetime.strptime(date_fin, '%Y-%m-%d').replace(hour=23, minute=59, second=59)
+            if timezone.is_naive(d_end):
+                d_end = timezone.make_aware(d_end)
             queryset = queryset.filter(date_creation__lte=d_end)
         except ValueError:
             pass

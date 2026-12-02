@@ -12,3 +12,5 @@ media/exports/
 frontend/media/
 assets_motion_design/
 scratch/
+# Kimi project memory
+.kimi-memory/

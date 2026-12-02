@@ -228,9 +228,13 @@
   <!-- HEADER -->
   <header class="header-top">
     
+      {% if cv.photo %}
+      <img src="{{ cv.photo.url }}" alt="Photo de profil" class="user-photo cv-photo" data-cv="photo" style="object-fit:cover; display:block;">
+      {% else %}
       <div class="monogram-circle">
         {{ cv.prenom|default:''|slice:':1' }}{{ cv.nom|default:''|slice:':1' }}
       </div>
+      {% endif %}
         <div class="header-info">
       <h1 class="name-title">
         {% if cv.prenom or cv.nom %}

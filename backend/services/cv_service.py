@@ -1,4 +1,4 @@
-"""
+﻿"""
 Service CV — CVPro
 ==================
 Centralise la logique métier liée aux CVs :
@@ -25,32 +25,29 @@ SECTIONS_DEFAUT = [
 
 def initialiser_donnees_cv_defaut(cv, utilisateur=None):
     """
-    Pré-remplit un CV avec un profil complet, convaincant et prêt à l'emploi.
-    Utilise les données réelles et professionnelles de Tamba Amadou Kamano.
+    Pré-remplit un CV avec un profil d'exemple complet, prêt à personnaliser.
+    BUGFIX : les données sont désormais génériques pour ne pas exposer de PII.
     """
     from datetime import date
     from cv.models import ElementSection
 
     u = utilisateur or cv.utilisateur
-    cv.prenom = cv.prenom or getattr(u, 'first_name', '') or 'Tamba Amadou'
-    cv.nom = cv.nom or getattr(u, 'last_name', '') or 'Kamano'
+    cv.prenom = cv.prenom or getattr(u, 'first_name', '') or 'Jean'
+    cv.nom = cv.nom or getattr(u, 'last_name', '') or 'Dupont'
     if not cv.titre or cv.titre == 'CV sans titre':
-        cv.titre = f"CV Développeur Backend - {cv.prenom} {cv.nom}"
-    cv.poste_recherche = cv.poste_recherche or 'Développeur Backend'
-    cv.date_naissance = cv.date_naissance or date(2003, 11, 27)
-    cv.ville = cv.ville or 'Conakry'
-    cv.pays = cv.pays or 'Guinée'
-    cv.adresse = cv.adresse or 'Conakry, Guinée'
-    cv.linkedin = cv.linkedin or 'https://linkedin.com/in/tamba-amadou-kamano'
-    cv.site_web = cv.site_web or 'https://github.com/kamano8'
-    cv.email = cv.email or getattr(u, 'email', '') or 'amadoukamano224@gmail.com'
-    cv.telephone = cv.telephone or getattr(u, 'telephone', '') or '+224 623 06 55 02'
+        cv.titre = f"CV - {cv.prenom} {cv.nom}"
+    cv.poste_recherche = cv.poste_recherche or 'Votre poste recherché'
+    cv.date_naissance = cv.date_naissance or date(2000, 1, 1)
+    cv.ville = cv.ville or 'Votre ville'
+    cv.pays = cv.pays or 'Votre pays'
+    cv.adresse = cv.adresse or 'Votre adresse complète'
+    cv.linkedin = cv.linkedin or ''
+    cv.site_web = cv.site_web or ''
+    cv.email = cv.email or getattr(u, 'email', '') or 'votre@email.com'
+    cv.telephone = cv.telephone or getattr(u, 'telephone', '') or '+XX XXX XX XX XX'
     cv.description = cv.description or (
-        "Développeur backend de 22 ans, spécialisé en Python et Django. "
-        "Je conçois des applications web complètes, de la base de données à l’interface, "
-        "avec un goût pour l’automatisation et les projets qui relient le software au matériel (IoT). "
-        "Rigoureux et autonome, je cherche un stage ou un premier poste pour mettre mes compétences "
-        "au service d’une équipe technique."
+        "Professionnel motive et rigoureux, a la recherche d'une opportunite pour valoriser ses competences "
+        "au sein d'une equipe dynamique et innovante. Autonome et investi dans la reussite des projets."
     )
     cv.save()
 
@@ -227,6 +224,12 @@ def dupliquer_cv(cv_original: CV, utilisateur) -> CV:
                 lieu=element.lieu,
                 niveau=element.niveau,
                 pourcentage=element.pourcentage,
+                mois_debut=element.mois_debut,
+                annee_debut=element.annee_debut,
+                mois_fin=element.mois_fin,
+                annee_fin=element.annee_fin,
+                pays=element.pays,
+                site_web=element.site_web,
                 ordre=element.ordre,
             )
 
@@ -311,9 +314,9 @@ def calculer_score_completion(cv: CV) -> dict:
     details['langues'] = {'score': score_langues, 'max': 10, 'nb': nb_langues}
     score += score_langues
 
-    # Identité visuelle / initiales (5 points)
-    score_photo = 5 if (cv.prenom or cv.nom) else 0
-    details['photo'] = {'score': score_photo, 'max': 5}
+    # Identité visuelle / photo de profil (5 points)
+    score_photo = 5 if cv.photo else (3 if (cv.prenom or cv.nom) else 0)
+    details['photo'] = {'score': score_photo, 'max': 5, 'a_photo': bool(cv.photo)}
     score += score_photo
 
     return {

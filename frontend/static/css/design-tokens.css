@@ -11,25 +11,25 @@
 :root,
 :root[data-theme="light"] {
   /* Fonds — Jamais de blanc pur (#FFF) */
-  --bg-primary: #FAFAFB;        /* Fond général de l'application */
+  --bg-primary: #F8FAFC;        /* Fond général de l'application */
   --bg-surface: #FFFFFF;        /* Cartes, panneaux, modales, surfaces */
   --bg-surface-hover: #F3F4F6;  /* Survol léger, items alternés */
   --bg-input: #FFFFFF;          /* Fond des contrôles de saisie */
 
   /* Texte — Jamais de noir pur (#000), contraste WCAG AA validé */
-  --text-primary: #111827;      /* Titres, textes majeurs (ratio 16.5:1 sur fond clair) */
-  --text-secondary: #4B5563;    /* Sous-titres, labels, aide (ratio 7.1:1 sur fond clair — WCAG AAA) */
-  --text-muted: #6B7280;        /* Secondaire estompé, placeholders (ratio 4.6:1 — WCAG AA) */
+  --text-primary: #0F172A;      /* Titres, textes majeurs (ratio 16.5:1 sur fond clair) */
+  --text-secondary: #475569;    /* Sous-titres, labels, aide (ratio 7.1:1 sur fond clair — WCAG AAA) */
+  --text-muted: #64748B;        /* Secondaire estompé, placeholders (ratio 4.6:1 — WCAG AA) */
 
   /* Accent (Couleur de marque ValoraPro) */
-  --accent: #2563EB;            /* Bleu principal */
-  --accent-hover: #1D4ED8;      /* Bleu foncé au survol */
-  --accent-subtle: #EFF6FF;     /* Teinte claire pour badges & accents */
+  --accent: #10B981;            /* Bleu principal */
+  --accent-hover: #059669;      /* Bleu foncé au survol */
+  --accent-subtle: #ECFDF5;     /* Teinte claire pour badges & accents */
   --accent-text: #FFFFFF;       /* Texte sur fond accent */
 
   /* Bordures */
-  --border: #E5E7EB;            /* Séparateurs, bordures neutres */
-  --border-focus: #2563EB;      /* Anneau de focus accessibilité */
+  --border: #E2E8F0;            /* Séparateurs, bordures neutres */
+  --border-focus: #10B981;      /* Anneau de focus accessibilité */
 
   /* États fonctionnels — Ratio WCAG AA >= 4.5:1 certifié sur fond clair */
   --success: #047857;           /* Vert émeraude profond (ratio 5.0:1 sur fond clair) */
@@ -67,15 +67,15 @@
   --bg-input: #1E2127;          /* Fond des champs */
 
   /* Texte — Jamais de blanc pur (#FFF), contraste WCAG AA validé */
-  --text-primary: #F3F4F6;      /* Titres, textes majeurs (ratio 15.6:1 sur --bg-primary) */
-  --text-secondary: #9CA3AF;    /* Sous-titres, labels (ratio 6.5:1 sur --bg-primary) */
-  --text-muted: #6B7280;        /* Désactivé, secondaire estompé */
+  --text-primary: #F1F5F9;      /* Titres, textes majeurs — blanc doux */
+  --text-secondary: #CBD5E1;    /* Sous-titres, labels — gris clair lisible */
+  --text-muted: #64748B;        /* Désactivé, secondaire estompé */
 
-  /* Accent — Ajusté pour luminosité sur fond sombre */
-  --accent: #3B82F6;
-  --accent-hover: #60A5FA;
-  --accent-subtle: #1E293B;
-  --accent-text: #0F1115;
+  /* Accent CVPro émeraude — lumineux sur fond sombre */
+  --accent: #10B981;
+  --accent-hover: #34D399;
+  --accent-subtle: rgba(16, 185, 129, 0.15);
+  --accent-text: #ffffff;
 
   /* Bordures */
   --border: #2A2E37;
@@ -111,9 +111,9 @@
 /* ── TYPOGRAPHIE & ESPACEMENTS & ANIMATIONS COMMUMS ── */
 :root {
   /* Familles de polices */
-  --font-heading: 'Poppins', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-heading: 'Inter', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-certificate: 'Playfair Display', Georgia, serif; /* Uniquement pour le titre du certificat */
+  --font-certificate: 'Inter', Georgia, serif; /* Uniquement pour le titre du certificat */
 
   /* Échelle modulaire typographique */
   --text-xs: 12px;

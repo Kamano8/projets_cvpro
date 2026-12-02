@@ -35,6 +35,36 @@
 
         // ── Tableau de bord ──
         "Bonjour": "Hello",
+        "Bienvenue sur votre espace de création. Concevez des CV professionnels haute fidélité, personnalisez vos modèles et exportez des documents prêts pour vos candidatures.":
+            "Welcome to your creation space. Design high-fidelity professional resumes, customize your templates, and export documents ready for your applications.",
+        "Tableau de bord Admin": "Admin Dashboard",
+        "Modèles de CV": "CV Templates",
+        "CVs enregistrés dans votre espace": "Resumes saved in your workspace",
+        "Prêts au partage": "Ready to share",
+        "CVs Publiés": "Published Resumes",
+        "Accessibles en ligne et partageables": "Accessible online and shareable",
+        "Exports HD": "HD Exports",
+        "Téléchargements PDF": "PDF Downloads",
+        "Fichiers PDF vectoriels générés": "Generated vector PDF files",
+        "Audience": "Audience",
+        "Total Vues": "Total Views",
+        "Consultations de vos CV publics": "Views of your public resumes",
+        "🚀 Comment créer votre CV en 3 étapes": "🚀 How to create your CV in 3 steps",
+        "Comment créer votre CV en 3 étapes": "How to create your CV in 3 steps",
+        "Guide rapide": "Quick guide",
+        "Choisissez votre Modèle": "Choose your Template",
+        "Explorez plus de 32 designs modernes et professionnels adaptés à chaque secteur.": "Explore over 32 modern and professional designs tailored to every industry.",
+        "Renseignez vos Informations": "Fill in your Information",
+        "Ajoutez vos expériences, formations, compétences et personnalisez le style en direct.": "Add your experiences, education, skills, and customize styling in real time.",
+        "Téléchargez votre PDF": "Download your PDF",
+        "Exportez en haute définition aux standards des recruteurs internationaux.": "Export in high definition according to international recruiter standards.",
+        "Voir tous mes CV": "View all my CVs",
+        "Accès Rapide": "Quick Access",
+        "Galerie des 32 modèles": "Gallery of 32 templates",
+        "Gérer tous mes CV": "Manage all my CVs",
+        "Éditer": "Edit",
+        "Aperçu rapide": "Quick preview",
+        "CV sans titre": "Untitled CV",
         "Bienvenue sur votre espace de pilotage central. Concevez des CV professionnels haute fidélité, pilotez vos sessions de formation et générez des certificats officiels sécurisés.":
             "Welcome to your central workspace. Create high-fidelity professional resumes, manage training sessions, and generate official secure certificates.",
         "Créer un CV": "Create a CV",
@@ -412,6 +442,18 @@
                 if (TRANSLATIONS[trimmed]) {
                     if (!node._origText) node._origText = raw;
                     node.nodeValue = raw.replace(trimmed, TRANSLATIONS[trimmed]);
+                } else if (/^Bonjour,?\s+(.*?)\s*👋?$/i.test(trimmed)) {
+                    if (!node._origText) node._origText = raw;
+                    const m = trimmed.match(/^Bonjour,?\s+(.*?)\s*👋?$/i);
+                    node.nodeValue = raw.replace(trimmed, `Hello, ${m[1]} 👋`);
+                } else if (/^Modifi[ée] le\s+(.*)$/i.test(trimmed)) {
+                    if (!node._origText) node._origText = raw;
+                    const m = trimmed.match(/^Modifi[ée] le\s+(.*)$/i);
+                    node.nodeValue = raw.replace(trimmed, `Updated on ${m[1]}`);
+                } else if (/^(\d+)\s+CVs?$/i.test(trimmed)) {
+                    if (!node._origText) node._origText = raw;
+                    const m = trimmed.match(/^(\d+)\s+CVs?$/i);
+                    node.nodeValue = raw.replace(trimmed, `${m[1]} Resume${m[1] > 1 ? 's' : ''}`);
                 }
             } else if (lang === 'fr') {
                 if (node._origText) {

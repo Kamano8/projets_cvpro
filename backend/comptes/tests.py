@@ -1,4 +1,6 @@
 from django.test import TestCase, Client
+from django.test import override_settings
+from django.core import mail
 from django.urls import reverse
 from django.contrib.auth import get_user_model
 from rest_framework.test import APIClient
@@ -162,6 +164,40 @@ class ComptesVuesTests(TestCase):
 
         self.user.refresh_from_db()
         self.assertTrue(self.user.check_password('InitialPassword123!'))
+
+    def test_connexion_affiche_le_lien_mot_de_passe_oublie(self):
+        response = self.client.get(reverse('comptes:connexion'))
+
+        self.assertContains(response, reverse('comptes:password_reset'))
+        self.assertContains(response, 'Mot de passe oublié')
+
+    @override_settings(
+        EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend',
+        DEFAULT_FROM_EMAIL='CVPro <noreply@example.test>',
+    )
+    def test_reset_mot_de_passe_envoie_un_lien_sans_confirmer_le_compte(self):
+        response = self.client.post(
+            reverse('comptes:password_reset'),
+            {'email': self.user.email},
+        )
+
+        self.assertRedirects(response, reverse('comptes:password_reset_done'))
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn(self.user.username, mail.outbox[0].body)
+        self.assertIn('/comptes/mot-de-passe/reinitialiser/', mail.outbox[0].body)
+
+    @override_settings(
+        EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend',
+        DEFAULT_FROM_EMAIL='CVPro <noreply@example.test>',
+    )
+    def test_reset_inconnu_ne_revele_pas_si_le_compte_existe(self):
+        url = reverse('comptes:password_reset')
+        inconnu = self.client.post(url, {'email': 'absent@example.test'})
+        connu = self.client.post(url, {'email': self.user.email})
+
+        self.assertEqual(inconnu['Location'], connu['Location'])
+        self.assertEqual(inconnu['Location'], reverse('comptes:password_reset_done'))
+        self.assertEqual(len(mail.outbox), 1)
 
 
 class ComptesAPITests(TestCase):

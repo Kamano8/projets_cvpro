@@ -255,9 +255,13 @@
   <!-- SIDEBAR GAUCHE -->
   <aside class="side-col">
     <div class="side-photo-box">
+      {% if cv.photo %}
+      <img src="{{ cv.photo.url }}" alt="Photo de profil" class="user-photo cv-photo" data-cv="photo" style="object-fit:cover; display:block;">
+      {% else %}
       <div class="monogram-hero">
         {{ cv.prenom|default:''|slice:':1' }}{{ cv.nom|default:''|slice:':1' }}
       </div>
+      {% endif %}
     </div>
 
     <div class="side-content">

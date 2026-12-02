@@ -15,4 +15,6 @@ ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'testserver']
 
 # Envoi réel des emails via SMTP Gmail (hérité de base.py)
 # EMAIL_BACKEND est défini dans base.py avec django.core.mail.backends.smtp.EmailBackend
+if not (EMAIL_HOST_USER and EMAIL_HOST_PASSWORD):
+	EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 

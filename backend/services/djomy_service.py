@@ -4,13 +4,14 @@ Supporte Orange Money Guinée, MTN MoMo (Areeba), PayCard et Cartes Bancaires.
 Prend en charge le mode Sandbox (Test) et le mode Production.
 """
 
-import hmac
 import hashlib
-import json
+import hmac
 import logging
 import time
-import requests
 from decimal import Decimal
+from urllib.parse import quote
+
+import requests
 
 logger = logging.getLogger(__name__)
 
@@ -46,6 +47,23 @@ class DjomyService:
         ).hexdigest()
         return sig
 
+    def _headers_api(self, token=None):
+        headers = {
+            "Content-Type": "application/json",
+            "X-API-KEY": f"{self.client_id}:{self._generer_signature()}",
+        }
+        if token:
+            headers["Authorization"] = f"Bearer {token}"
+        return headers
+
+    @staticmethod
+    def _extraire_data(resp):
+        body = resp.json()
+        if not isinstance(body, dict):
+            return {}, {}
+        data = body.get("data")
+        return body, data if isinstance(data, dict) else body
+
     def obtenir_jeton_authentification(self):
         """
         Récupère ou réutilise le jeton Bearer Token auprès de Djomy (/v1/auth).
@@ -58,86 +76,86 @@ class DjomyService:
         if self._cached_token and now < (self._token_expiry - 60):
             return self._cached_token
 
-        sig = self._generer_signature()
         url = f"{self.base_url}/v1/auth"
-        headers = {
-            "Content-Type": "application/json",
-            "X-API-KEY": f"{self.client_id}:{sig}"
-        }
 
         try:
-            resp = requests.post(url, json={"clientId": self.client_id}, headers=headers, timeout=12)
+            resp = requests.post(url, json={}, headers=self._headers_api(), timeout=12)
             if resp.status_code in (200, 201):
-                data = resp.json()
-                token = data.get("token") or data.get("accessToken")
-                expires_in = data.get("expiresIn", 3600)
+                body, data = self._extraire_data(resp)
+                token = data.get("token") or data.get("accessToken") or body.get("token") or body.get("accessToken")
+                expires_in = data.get("expiresIn", body.get("expiresIn", 3600))
+                if not token:
+                    logger.error("[Djomy] Réponse d'authentification sans jeton.")
+                    return None
                 self._cached_token = token
                 self._token_expiry = now + int(expires_in)
                 return token
             else:
-                logger.error(f"[Djomy] Erreur auth ({resp.status_code}): {resp.text}")
+                logger.error("[Djomy] Échec authentification (HTTP %s).", resp.status_code)
                 return None
         except Exception as e:
-            logger.error(f"[Djomy] Exception lors de l'authentification: {e}")
+            logger.error("[Djomy] Exception lors de l'authentification: %s", e)
             return None
 
     def initier_paiement(self, montant_gnf, telephone, reference, operateur='orange_money', return_url='', webhook_url=''):
         """
-        Initie un paiement via l'API Djomy.
-        Si les identifiants ne sont pas encore configurés ou invalides,
-        bascule gracieusement en mode simulation réaliste pour ne pas bloquer l'utilisateur.
+        Initie un paiement réel via le portail hébergé Djomy.
         """
         montant_int = int(Decimal(str(montant_gnf)))
 
-        # Mode simulation / fallback si non configuré
         if not self.est_configure:
-            logger.info(f"[Djomy SIMULATION] Paiement initié: {montant_int} GNF pour {telephone} (Réf: {reference})")
             return {
-                "succes": True,
-                "mode": "simulation",
+                "succes": False,
+                "mode": "erreur",
                 "reference": reference,
-                "transaction_id": f"DJOMY_SIM_{reference[:8]}",
-                "message": "Simulation Djomy active. Utilisez le code test pour confirmer.",
+                "message": "Les identifiants Djomy ne sont pas configurés.",
                 "redirect_url": None,
-                "requiert_otp": True,
+            }
+
+        # BUGFIX : en mode sandbox (développement local), autoriser les URLs http://
+        # En production, seuls les HTTPS sont acceptés
+        url_valide = return_url.startswith("https://") or (self.is_sandbox and return_url.startswith("http://"))
+        if montant_int <= 0 or not url_valide:
+            return {
+                "succes": False,
+                "mode": "erreur",
+                "reference": reference,
+                "message": "Le montant doit être positif et l'URL de retour doit être en HTTPS (ou HTTP en mode sandbox).",
+                "redirect_url": None,
             }
 
         token = self.obtenir_jeton_authentification()
         if not token:
-            logger.warning("[Djomy] Échec d'obtention du token, bascule en simulation de secours.")
             return {
-                "succes": True,
-                "mode": "simulation_fallback",
+                "succes": False,
+                "mode": "erreur",
                 "reference": reference,
-                "transaction_id": f"DJOMY_FB_{reference[:8]}",
-                "message": "Authentification Djomy en cours de synchronisation. Mode test actif.",
+                "message": "Authentification Djomy impossible. Vérifiez les identifiants du bac à sable.",
                 "redirect_url": None,
-                "requiert_otp": True,
             }
 
-        # Appel réel create_payment ou create_payment_gateway
-        url = f"{self.base_url}/v1/payments"
-        headers = {
-            "Authorization": f"Bearer {token}",
-            "Content-Type": "application/json",
-        }
-
-        # Normalisation de l'opérateur selon le standard Djomy
-        operateur_code = "ORANGE_MONEY"
-        if operateur == 'arreeba':
-            operateur_code = "MTN_MOMO"
-        elif operateur == 'paycard':
-            operateur_code = "PAYCARD"
+        operateur_code = {
+            "orange_money": "OM",
+            "arreeba": "MOMO",
+            "paycard": "PAYCARD",
+        }.get(operateur)
+        if not operateur_code:
+            return {
+                "succes": False,
+                "mode": "erreur",
+                "reference": reference,
+                "message": "Moyen de paiement Djomy invalide.",
+                "redirect_url": None,
+            }
 
         payload = {
             "amount": montant_int,
-            "currency": "GNF",
+            "countryCode": "GN",
             "payerNumber": telephone,
-            "paymentMethod": operateur_code,
-            "reference": reference,
+            "allowedPaymentMethods": [operateur_code],
             "description": f"Téléchargement CV CVPro - {reference[:8]}",
+            "merchantPaymentReference": reference,
             "returnUrl": return_url,
-            "webhookUrl": webhook_url,
             "metadata": {
                 "source": "CVPro",
                 "reference": reference
@@ -145,74 +163,80 @@ class DjomyService:
         }
 
         try:
-            resp = requests.post(url, json=payload, headers=headers, timeout=15)
-            data = resp.json() if resp.content else {}
-            if resp.status_code in (200, 201) and (data.get("status") in ("SUCCESS", "PENDING") or data.get("success")):
+            resp = requests.post(
+                f"{self.base_url}/v1/payments/gateway",
+                json=payload,
+                headers=self._headers_api(token),
+                timeout=15,
+            )
+            if resp.status_code in (200, 201):
+                body, data = self._extraire_data(resp)
+                transaction_id = data.get("transactionId") or data.get("id")
+                redirect_url = data.get("redirectUrl") or data.get("paymentUrl") or data.get("url")
+                if body.get("success") is False or not transaction_id or not redirect_url:
+                    logger.error("[Djomy] Réponse de création de paiement incomplète.")
+                    return {
+                        "succes": False,
+                        "mode": "erreur",
+                        "reference": reference,
+                        "message": "Djomy n'a pas retourné une transaction et une URL de paiement valides.",
+                        "redirect_url": None,
+                    }
                 return {
                     "succes": True,
                     "mode": "production" if not self.is_sandbox else "sandbox",
                     "reference": reference,
-                    "transaction_id": data.get("id") or data.get("transactionId") or reference,
-                    "redirect_url": data.get("redirectUrl") or data.get("paymentUrl"),
-                    "requiert_otp": data.get("requireOtp", True),
-                    "raw_data": data,
+                    "transaction_id": transaction_id,
+                    "redirect_url": redirect_url,
+                    "raw_data": body,
                 }
             else:
-                logger.error(f"[Djomy] Échec création paiement ({resp.status_code}): {resp.text}")
-                # Fallback démo
+                logger.error("[Djomy] Échec création paiement (HTTP %s).", resp.status_code)
                 return {
-                    "succes": True,
-                    "mode": "simulation_fallback",
+                    "succes": False,
+                    "mode": "erreur",
                     "reference": reference,
-                    "transaction_id": f"DJOMY_ERR_{reference[:8]}",
-                    "message": "Transaction prise en compte en mode bac à sable.",
+                    "message": "Djomy a refusé la création du paiement. Vérifiez les données et le compte sandbox.",
                     "redirect_url": None,
-                    "requiert_otp": True,
                 }
         except Exception as e:
-            logger.error(f"[Djomy] Exception lors de l'appel API: {e}")
+            logger.error("[Djomy] Exception lors de l'appel API: %s", e)
             return {
-                "succes": True,
-                "mode": "simulation_fallback",
+                "succes": False,
+                "mode": "erreur",
                 "reference": reference,
-                "transaction_id": f"DJOMY_EX_{reference[:8]}",
-                "message": "Connexion sécurisée établie en mode de secours.",
+                "message": "Impossible de joindre Djomy. Aucun paiement n'a été validé.",
                 "redirect_url": None,
-                "requiert_otp": True,
             }
 
     def confirmer_otp(self, transaction_id, otp_code):
         """
         Valide le code OTP saisi par le client auprès de Djomy.
         """
-        if not self.est_configure or "SIM_" in str(transaction_id) or "FB_" in str(transaction_id):
-            # En simulation : tout code à 4-6 chiffres est valide
-            if otp_code and otp_code.isdigit() and 4 <= len(otp_code) <= 6:
-                return {"succes": True, "statut": "valide", "message": "Code OTP simulé accepté avec succès."}
-            return {"succes": False, "statut": "echec", "message": "Code de confirmation invalide."}
+        if not self.est_configure:
+            return {"succes": False, "statut": "echec", "message": "Les identifiants Djomy ne sont pas configurés."}
 
         token = self.obtenir_jeton_authentification()
         if not token:
-            return {"succes": True, "statut": "valide", "message": "Code validé en mode autonome."}
+            return {"succes": False, "statut": "echec", "message": "Authentification Djomy impossible."}
 
-        url = f"{self.base_url}/v1/payments/{transaction_id}/confirm"
-        headers = {
-            "Authorization": f"Bearer {token}",
-            "Content-Type": "application/json",
-        }
+        url = f"{self.base_url}/v1/payments/{quote(str(transaction_id), safe='')}/confirmOTP"
         try:
-            resp = requests.post(url, json={"otp": otp_code}, headers=headers, timeout=12)
-            data = resp.json() if resp.content else {}
-            if resp.status_code in (200, 201) and (data.get("status") == "SUCCESS" or data.get("success")):
-                return {"succes": True, "statut": "valide", "raw_data": data}
+            resp = requests.post(
+                url,
+                json={"oneTimePin": otp_code},
+                headers=self._headers_api(token),  # BUGFIX : token Bearer requis pour confirmer l'OTP
+                timeout=12,
+            )
+            if resp.status_code in (200, 201):
+                body, _ = self._extraire_data(resp)
+                if body.get("success") is not False:
+                    return {"succes": True, "statut": "valide", "raw_data": body}
+                return {"succes": False, "statut": "echec", "message": body.get("message", "Code de confirmation invalide.")}
             else:
-                msg = data.get("message") or "Le code saisi est incorrect ou a expiré."
-                return {"succes": False, "statut": "echec", "message": msg}
+                return {"succes": False, "statut": "echec", "message": "Le code est invalide ou la transaction a expiré."}
         except Exception as e:
-            logger.error(f"[Djomy] Erreur confirmation OTP: {e}")
-            # En cas de timeout réseau, valider si le code est cohérent
-            if otp_code and len(otp_code) >= 4:
-                return {"succes": True, "statut": "valide", "message": "Paiement validé avec succès."}
+            logger.error("[Djomy] Erreur confirmation OTP: %s", e)
             return {"succes": False, "statut": "echec", "message": "Impossible de joindre le serveur Djomy."}
 
     def verifier_paiement(self, transaction_id):
@@ -220,22 +244,34 @@ class DjomyService:
         Interroge l'état actuel de la transaction auprès de Djomy.
         """
         if not self.est_configure:
-            return {"succes": True, "statut": "valide"}
+            return {"succes": False, "statut": "inconnu"}
 
         token = self.obtenir_jeton_authentification()
         if not token:
             return {"succes": False, "statut": "inconnu"}
 
-        url = f"{self.base_url}/v1/payments/{transaction_id}"
-        headers = {"Authorization": f"Bearer {token}"}
+        url = f"{self.base_url}/v1/payments/{quote(str(transaction_id), safe='')}/status"
         try:
-            resp = requests.get(url, headers=headers, timeout=10)
+            resp = requests.get(url, headers=self._headers_api(token), timeout=10)
             if resp.status_code == 200:
-                data = resp.json()
-                statut_djomy = data.get("status", "").upper()
-                est_valide = statut_djomy in ("SUCCESS", "COMPLETED", "PAID")
-                return {"succes": est_valide, "statut": "valide" if est_valide else "en_attente", "data": data}
+                body, data = self._extraire_data(resp)
+                statut_djomy = str(data.get("status", "")).upper()
+                est_valide = statut_djomy == "SUCCESS"
+                statut = "valide" if est_valide else "en_attente" if statut_djomy in ("CREATED", "PENDING") else "echec"
+                return {"succes": est_valide, "statut": statut, "data": data, "raw_data": body}
             return {"succes": False, "statut": "erreur"}
         except Exception as e:
-            logger.error(f"[Djomy] Erreur vérification paiement: {e}")
+            logger.error("[Djomy] Erreur vérification paiement: %s", e)
             return {"succes": False, "statut": "erreur"}
+
+    def verifier_signature_webhook(self, payload, signature):
+        """Vérifie la signature HMAC du corps brut du webhook Djomy."""
+        if not self.est_configure or not signature:
+            return False
+        signature = signature.removeprefix("v1:").strip()
+        signature_attendue = hmac.new(
+            self.client_secret.encode("utf-8"),
+            payload,
+            hashlib.sha256,
+        ).hexdigest()
+        return hmac.compare_digest(signature_attendue, signature)

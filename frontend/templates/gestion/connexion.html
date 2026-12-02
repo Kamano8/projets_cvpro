@@ -1,0 +1,50 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Connexion admin — CVPro</title>
+	<link rel="stylesheet" href="{% static 'css/design-tokens.css' %}">
+	<style>
+		:root { color-scheme: light; }
+		* { box-sizing: border-box; }
+		body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: #f3f6f7; color: #17212b; font-family: "Segoe UI", sans-serif; }
+		main { width: min(100%, 420px); }
+		.brand { display: block; margin: 0 0 24px; color: #153c42; font-size: 24px; font-weight: 750; text-align: center; text-decoration: none; }
+		.panel { padding: 32px; border: 1px solid #dce5e5; border-radius: 12px; background: #fff; box-shadow: 0 16px 40px rgb(23 33 43 / 8%); }
+		h1 { margin: 0; font-size: 24px; }
+		.sub { margin: 8px 0 24px; color: #607076; line-height: 1.5; }
+		label { display: block; margin: 16px 0 6px; font-size: 14px; font-weight: 650; }
+		input { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #bbc9cb; border-radius: 6px; font: inherit; }
+		input:focus { outline: 3px solid rgb(19 112 112 / 18%); border-color: #137070; }
+		button { width: 100%; min-height: 46px; margin-top: 22px; border: 0; border-radius: 6px; background: #137070; color: white; font: inherit; font-weight: 700; cursor: pointer; }
+		button:hover { background: #105d5d; }
+		.messages, .error { margin: 14px 0; padding: 10px 12px; border-radius: 6px; background: #fff2f0; color: #8a2a20; }
+		.forgot { display: block; margin-top: 18px; color: #126767; text-align: center; font-size: 14px; font-weight: 600; }
+		@media (max-width: 480px) { .panel { padding: 24px 20px; } }
+	</style>
+</head>
+<body>
+<main>
+	<a class="brand" href="/">CVPro <span aria-hidden="true">·</span> Gestion</a>
+	<section class="panel" aria-labelledby="title">
+		<h1 id="title">Connexion administrateur</h1>
+		<p class="sub">Connectez-vous avec votre compte autorisé à accéder à l’espace de gestion.</p>
+		{% if messages %}
+			{% for message in messages %}<div class="messages" role="status">{{ message }}</div>{% endfor %}
+		{% endif %}
+		<form method="post">
+			{% csrf_token %}
+			<input type="hidden" name="next" value="{{ next }}">
+			<label for="identifiant">Nom d’utilisateur ou e-mail</label>
+			<input id="identifiant" name="identifiant" type="text" autocomplete="username" required autofocus value="{{ identifiant|default:'' }}">
+			<label for="mot_de_passe">Mot de passe</label>
+			<input id="mot_de_passe" name="mot_de_passe" type="password" autocomplete="current-password" required>
+			<button type="submit">Se connecter</button>
+		</form>
+		<a class="forgot" href="{% url 'gestion:password_reset' %}">Mot de passe oublié ?</a>
+	</section>
+</main>
+</body>
+</html>

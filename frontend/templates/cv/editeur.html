@@ -1,7 +1,29 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block titre %}{{ cv.titre|default:"CV sans titre" }} - CVPro{% endblock %}
+{% block titre %}{{ cv.titre|default:"CV sans titre" }} - CVPro
+<!-- Modal Confirmation Suppression Photo Pro -->
+<div id="modalConfirmSupprimerPhoto" style="display:none; position:fixed; inset:0; z-index:99999; background:rgba(15,23,42,0.6); backdrop-filter:blur(4px); align-items:center; justify-content:center;">
+    <div style="background:#FFFFFF; border-radius:1.25rem; max-width:400px; width:90%; padding:1.75rem; box-shadow:0 25px 50px -12px rgba(0,0,0,0.25); text-align:center; transform:scale(0.95); transition:transform 0.2s ease;">
+        <div style="width:52px; height:52px; border-radius:50%; background:#FEE2E2; color:#DC2626; display:flex; align-items:center; justify-content:center; margin:0 auto 1rem auto; font-size:1.4rem;">
+            <i class="fa-solid fa-trash-can"></i>
+        </div>
+        <h3 style="font-size:1.15rem; font-weight:800; color:#0F172A; margin:0 0 0.5rem 0;">Supprimer la photo ?</h3>
+        <p style="font-size:0.85rem; color:#64748B; margin:0 0 1.5rem 0; line-height:1.45;">
+            Voulez-vous vraiment retirer votre photo de profil ? Le CV affichera vos initiales à la place.
+        </p>
+        <div style="display:flex; gap:0.75rem; justify-content:center;">
+            <button type="button" onclick="fermerModalSupprimerPhoto()" style="flex:1; padding:0.65rem 1rem; border-radius:8px; border:1px solid #CBD5E1; background:#FFFFFF; color:#475569; font-weight:700; font-size:0.85rem; cursor:pointer;">
+                Annuler
+            </button>
+            <button type="button" id="btnConfirmerSuppressionPhoto" onclick="confirmerSupprimerPhotoEffectif()" style="flex:1; padding:0.65rem 1rem; border-radius:8px; border:none; background:#DC2626; color:#FFFFFF; font-weight:700; font-size:0.85rem; cursor:pointer;">
+                Supprimer
+            </button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
@@ -2592,7 +2614,7 @@
         <div class="top-dropdown-wrap" id="lang-dropdown-wrap">
             <button type="button" class="btn-lang" id="btn-lang-trigger" onclick="toggleTopDropdown('lang-menu')" title="Changer la langue du CV">
                 <span>🌐</span>
-                <span id="current-lang-code">{{ cv.langue|default:'fr'|upper }}</span>
+                <span>Langue : <strong id="current-lang-code">{{ cv.langue|default:'fr'|upper }}</strong></span>
                 <i class="fa-solid fa-chevron-down" style="font-size:0.65rem; margin-left:2px; opacity:0.7;"></i>
             </button>
             <div class="top-menu-dropdown" id="lang-menu">
@@ -2666,13 +2688,6 @@
                         <span class="tmd-sub">Téléchargement direct instantané</span>
                     </div>
                 </a>
-                <a href="{% url 'export_pdf:exporter_pdf' cv.pk %}" class="tmd-item">
-                    <i class="fa-solid fa-print tmd-icon" style="color:#3B82F6;"></i>
-                    <div class="tmd-text">
-                        <span class="tmd-label">Page d'impression & export</span>
-                        <span class="tmd-sub">Aperçu A4 haute définition</span>
-                    </div>
-                </a>
             </div>
         </div>
     </div>
@@ -2706,11 +2721,39 @@
                 <span class="toggle-icon">▾</span>
             </div>
             <div class="form-body">
+                <div class="photo-upload-wrapper" style="margin-bottom: 20px; display: flex; align-items: center; gap: 16px; padding: 12px; background: rgba(0,0,0,0.02); border: 1px solid var(--border); border-radius: 10px;">
+                    <div class="photo-upload {% if cv.photo %}has-photo{% endif %}" onclick="document.getElementById('input-photo-cv').click()" title="Cliquez pour changer la photo" style="position: relative; overflow: hidden; cursor: pointer; flex-shrink: 0;">
+                        {% if cv.photo %}
+                            <img src="{{ cv.photo.url }}" alt="Photo de profil" id="preview-photo-img">
+                        {% else %}
+                            <div style="display:flex; flex-direction:column; align-items:center; gap:4px; padding:6px;">
+                                <i class="fa-solid fa-camera" style="font-size: 1.4rem;"></i>
+                                <span style="font-size: 0.72rem; font-weight: 500;">Ajouter photo</span>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <input type="file" id="input-photo-cv" accept="image/*" style="display: none;" onchange="uploadPhoto(this)">
+                    <div style="flex: 1;">
+                        <div style="font-weight: 600; font-size: 0.95rem; margin-bottom: 4px;">Photo de profil</div>
+                        <div style="font-size: 0.8rem; color: var(--muted); margin-bottom: 8px;">Formats acceptés : JPG, PNG ou WEBP (max 5 Mo).</div>
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                            <button type="button" class="btn btn-sm" style="background: var(--accent); color: #fff; border: none; padding: 6px 14px; border-radius: 6px; font-size: 0.8rem; cursor: pointer;" onclick="document.getElementById('input-photo-cv').click()">
+                                <i class="fa-solid fa-upload"></i> {% if cv.photo %}Remplacer la photo{% else %}Importer une photo{% endif %}
+                            </button>
+                            {% if cv.photo %}
+                            <button type="button" class="btn btn-sm" style="background: #ef4444; color: #fff; border: none; padding: 6px 14px; border-radius: 6px; font-size: 0.8rem; cursor: pointer;" onclick="supprimerPhoto()">
+                                <i class="fa-solid fa-trash"></i> Supprimer
+                            </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
                 <div class="form-grid">
                     <div class="form-group"><label>Prénom</label><input type="text" value="{{ cv.prenom|default:'' }}"
-                            oninput="majCVTempsReel('prenom', this.value)" onchange="majCVTempsReel('prenom', this.value)" placeholder="Amadou"></div>
+                            oninput="majCVTempsReel('prenom', this.value)" onchange="majCVTempsReel('prenom', this.value)" placeholder="Jean"></div>
                     <div class="form-group"><label>Nom</label><input type="text" value="{{ cv.nom|default:'' }}"
-                            oninput="majCVTempsReel('nom', this.value)" onchange="majCVTempsReel('nom', this.value)" placeholder="Kamano"></div>
+                            oninput="majCVTempsReel('nom', this.value)" onchange="majCVTempsReel('nom', this.value)" placeholder="Dupont"></div>
                     <div class="form-group full"><label>Titre du poste recherché</label><input type="text"
                             value="{{ cv.poste_recherche|default:'' }}"
                             oninput="majCVTempsReel('poste_recherche', this.value)" onchange="majCVTempsReel('poste_recherche', this.value)" placeholder="Développeur Web"></div>
@@ -4041,12 +4084,70 @@
             if (cloudText) cloudText.textContent = 'Erreur';
         });
     }
+    function supprimerPhoto() {
+        const modal = document.getElementById('modalConfirmSupprimerPhoto');
+        if (modal) {
+            modal.style.display = 'flex';
+        } else {
+            if (confirm('Voulez-vous vraiment supprimer votre photo de profil ?')) {
+                confirmerSupprimerPhotoEffectif();
+            }
+        }
+    }
+
+    function fermerModalSupprimerPhoto() {
+        const modal = document.getElementById('modalConfirmSupprimerPhoto');
+        if (modal) modal.style.display = 'none';
+    }
+
+    function confirmerSupprimerPhotoEffectif() {
+        const btn = document.getElementById('btnConfirmerSuppressionPhoto');
+        if (btn) {
+            btn.disabled = true;
+            btn.textContent = 'Suppression...';
+        }
+        fetch('{% url "cv:api_supprimer_photo" cv.pk %}', {
+            method: 'POST',
+            headers: { 'X-CSRFToken': '{{ csrf_token }}' }
+        })
+        .then(r => r.json())
+        .then(d => {
+            if (d.success) {
+                if (typeof showToast === 'function') showToast('✓ Photo supprimée');
+                setTimeout(() => location.reload(), 400);
+            } else {
+                if (typeof showToast === 'function') showToast('⚠️ ' + (d.error || 'Erreur'));
+                fermerModalSupprimerPhoto();
+            }
+        })
+        .catch(() => {
+            if (typeof showToast === 'function') showToast('⚠️ Erreur réseau');
+            fermerModalSupprimerPhoto();
+        });
+    }
+
     function uploadPhoto(input) {
         if (!input || !input.files || !input.files.length) return;
-        const fd = new FormData(); fd.append('photo', input.files[0]);
-        fetch('{% url "cv:api_upload_photo" cv.pk %}', { method: 'POST', body: fd, headers: { 'X-CSRFToken': '{{ csrf_token }}' } })
-            .then(r => r.json()).then(d => { if (d.success) location.reload(); else alert('Erreur : ' + (d.error || 'inconnue')); })
-            .catch(() => alert('Erreur de connexion'));
+        if (typeof showToast === 'function') showToast('⏳ Téléversement de la photo...');
+        const fd = new FormData(); 
+        fd.append('photo', input.files[0]);
+        fetch('{% url "cv:api_upload_photo" cv.pk %}', { 
+            method: 'POST', 
+            body: fd, 
+            headers: { 'X-CSRFToken': '{{ csrf_token }}' } 
+        })
+        .then(r => r.json())
+        .then(d => { 
+            if (d.success) {
+                if (typeof showToast === 'function') showToast('✓ Photo mise à jour');
+                setTimeout(() => location.reload(), 400);
+            } else { 
+                if (typeof showToast === 'function') showToast('⚠️ ' + (d.error || 'Erreur de téléversement'));
+            } 
+        })
+        .catch(() => {
+            if (typeof showToast === 'function') showToast('⚠️ Erreur de connexion');
+        });
     }
     // ===== Fonctions Barre Supérieure (Top Bar) =====
     function toggleTopDropdown(menuId) {
@@ -4084,6 +4185,26 @@
             showToast(code === 'en' ? '✓ Language : English' : '✓ Langue : Français');
         }
     }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const siteLang = localStorage.getItem('valora_site_lang') || 'fr';
+        const cvLang = '{{ cv.langue|default:"fr" }}';
+        const el = document.getElementById('current-lang-code');
+        if (el) el.textContent = siteLang === 'en' ? 'EN' : 'FR';
+        if (siteLang !== cvLang && typeof majCV === 'function') {
+            majCV('langue', siteLang);
+        }
+        if (typeof window.setSiteLanguage === 'function') {
+            const origSetSiteLanguage = window.setSiteLanguage;
+            window.setSiteLanguage = function(lang) {
+                origSetSiteLanguage(lang);
+                if (el) el.textContent = lang === 'en' ? 'EN' : 'FR';
+                if (typeof majCV === 'function') {
+                    majCV('langue', lang);
+                }
+            };
+        }
+    });
 
     function imprimerCVDirection() {
         closeTopDropdowns();

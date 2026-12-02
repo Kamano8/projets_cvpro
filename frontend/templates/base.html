@@ -1,4 +1,4 @@
-{% load static %}
+﻿{% load static %}
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -8,21 +8,21 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <title>{% block titre %}CVPro{% endblock %}</title>
-    <meta name="description" content="CVPro — Créez votre CV professionnel en ligne, gratuitement, en quelques minutes.">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📄</text></svg>">
+    <meta name="description" content="CVPro â€” CrÃ©ez votre CV professionnel en ligne, gratuitement, en quelques minutes.">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>ðŸ“„</text></svg>">
 
-    <!-- ── Google Fonts : Inter, Poppins, Playfair Display & Plus Jakarta Sans ── -->
+    <!-- â”€â”€ Google Fonts : Inter, Poppins, Playfair Display & Plus Jakarta Sans â”€â”€ -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Poppins:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
-    <!-- ── Design Tokens Globaux ValoraPro ── -->
+    <!-- â”€â”€ Design Tokens Globaux ValoraPro â”€â”€ -->
     <link rel="stylesheet" href="{% static 'css/design-tokens.css' %}">
     <link rel="stylesheet" href="{% static 'css/theme-tokens.css' %}">
-    <!-- ── Responsive Universel Genius (Samsung, iPhone, Tecno, Itel, Tablettes, PC) ── -->
+    <!-- â”€â”€ Responsive Universel Genius (Samsung, iPhone, Tecno, Itel, Tablettes, PC) â”€â”€ -->
     <link rel="stylesheet" href="{% static 'css/responsive-genius.css' %}">
 
-    <!-- ── Anti-Flash Script (thème avant premier rendu + préférence système) ── -->
+    <!-- â”€â”€ Anti-Flash Script (thÃ¨me avant premier rendu + prÃ©fÃ©rence systÃ¨me) â”€â”€ -->
     <script>
         (function() {
             try {
@@ -44,65 +44,100 @@
     </script>
 
     <style>
-        /* ══════════════════════════════════════════
-           CVPRO — DESIGN TOKENS SYSTÈME
-           2 thèmes : Ivoire (clair) & Ardoise (sombre)
-           Échelle : 14 / 16 / 20 / 24 / 32 / 48 / 64 px
+        /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+           CVPRO â€” DESIGN TOKENS SYSTÃˆME
+           2 thÃ¨mes : Ivoire (clair) & Ardoise (sombre)
+           Ã‰chelle : 14 / 16 / 20 / 24 / 32 / 48 / 64 px
            Grille 8px, arrondis 8px/16px
-        ══════════════════════════════════════════ */
+        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 
-        /* ── Thème Ivoire (clair, défaut) ── */
+        /* â”€â”€ ThÃ¨me Ivoire (clair, dÃ©faut) â”€â”€ */
         :root,
         [data-theme="light"] {
-            --bg-body:        #FAFAF7;
+            --bg-body:        #F8FAFC;
             --bg-surface:     #FFFFFF;
-            --bg-surface-2:   #F5F5F2;
-            --text-primary:   #14213D;
-            --text-secondary: #5B6475;
-            --text-muted:     #8E96A3;
-            --border:         #E7E5DF;
-            --border-strong:  #CCCAC2;
-            --accent:         #2F5BEA;
-            --accent-hover:   #1E4BD8;
-            --accent-subtle:  #EEF2FF;
+            --bg-surface-2:   #F1F5F9;
+            --text-primary:   #0F172A;
+            --text-secondary: #475569;
+            --text-muted:     #64748B;
+            --border:         #E2E8F0;
+            --border-strong:  #CBD5E1;
+            --accent:         #10B981;
+            --accent-hover:   #059669;
+            --accent-subtle:  #ECFDF5;
             --accent-text:    #FFFFFF;
-            --success:        #16A34A;
-            --success-subtle: #F0FDF4;
-            --error:          #DC2626;
+            --brand-primary:  #0F172A;
+            --brand-accent:   #10B981;
+            --brand-accent-hover: #059669;
+            --brand-blue:     #2563EB;
+            --brand-gradient: linear-gradient(135deg, #10B981 0%, #059669 100%);
+            --brand-gradient-subtle: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
+            --bg-pure:        #FFFFFF;
+            --bg-light:       #F8FAFC;
+            --border-light:   #E2E8F0;
+            --border-focus:   #10B981;
+            --text-main:      #0F172A;
+            --success:        #10B981;
+            --success-subtle: #ECFDF5;
+            --error:          #EF4444;
             --error-subtle:   #FEF2F2;
-            --shadow-sm:      0 1px 3px rgba(20, 33, 61, 0.06), 0 1px 2px rgba(20, 33, 61, 0.04);
-            --shadow-md:      0 4px 12px rgba(20, 33, 61, 0.08);
-            --radius-sm:      6px;
-            --radius-md:      8px;
-            --radius-lg:      16px;
+            --shadow-sm:      0 1px 3px rgba(0,0,0,0.05);
+            --shadow-md:      0 10px 30px -10px rgba(0,0,0,0.08);
+            --shadow-lg:      0 20px 40px -15px rgba(0,0,0,0.12);
+            --radius-pill:    9999px;
+            --radius-card:    1.25rem;
+            --radius-sm:      8px;
+            --radius-md:      12px;
+            --radius-lg:      1.25rem;
             --radius-xl:      24px;
             --sidebar-width:  260px;
         }
 
-        /* ── Thème Ardoise (sombre) ── */
-        [data-theme="dark"] {
-            --bg-body:        #0F1420;
-            --bg-surface:     #171D2C;
-            --bg-surface-2:   #1E2638;
-            --text-primary:   #EEF1F7;
-            --text-secondary: #9AA3B5;
-            --text-muted:     #677080;
-            --border:         #262E42;
-            --border-strong:  #364054;
-            --accent:         #6C8CFF;
-            --accent-hover:   #8BA5FF;
-            --accent-subtle:  rgba(108, 140, 255, 0.12);
-            --accent-text:    #0F1420;
-            --success:        #22C55E;
-            --success-subtle: rgba(34, 197, 94, 0.12);
+        /* â”€â”€ ThÃ¨me Ardoise (sombre) â”€â”€ */
+        [		data-theme="dark"] {
+            /* ── Fonds sombres ── */
+            --bg-body:        #0F1115;
+            --bg-surface:     #1A1D23;
+            --bg-surface-2:   #22262E;
+            --bg-card:        #1A1D23;
+            --bg-input:       #1E2127;
+
+            /* ── Texte toujours visible en mode sombre ── */
+            --text-primary:   #F1F5F9;   /* Blanc cassé doux, ratio 15:1 */
+            --text-secondary: #CBD5E1;   /* Gris clair, ratio 8:1        */
+            --text-muted:     #94A3B8;   /* Gris moyen, ratio 5:1        */
+
+            /* ── Bordures ── */
+            --border:         #2D3748;
+            --border-strong:  #3D4A63;
+            --border-color:   #2D3748;
+
+            /* ── Accent CVPro émeraude ── */
+            --accent:         #10B981;
+            --accent-hover:   #34D399;
+            --accent-subtle:  rgba(16, 185, 129, 0.15);
+            --accent-text:    #fff;
+            --primary:        #10B981;
+            --primary-hover:  #059669;
+            --primary-glow:   rgba(16, 185, 129, 0.25);
+
+            /* ── États ── */
+            --success:        #10B981;
+            --success-subtle: rgba(16, 185, 129, 0.15);
+            --danger:         #F87171;
             --error:          #F87171;
-            --error-subtle:   rgba(248, 113, 113, 0.12);
-            --shadow-sm:      0 1px 3px rgba(0, 0, 0, 0.24);
-            --shadow-md:      0 4px 12px rgba(0, 0, 0, 0.32);
+            --error-subtle:   rgba(248, 113, 113, 0.15);
+            --warning:        #FBBF24;
+
+            /* ── Ombres ── */
+            --shadow-sm:      0 1px 3px rgba(0, 0, 0, 0.35);
+            --shadow-md:      0 4px 16px rgba(0, 0, 0, 0.45);
+            --shadow-lg:      0 12px 32px rgba(0, 0, 0, 0.55);
+
             color-scheme: dark;
         }
 
-        /* ── Reset minimal ── */
+        /* â”€â”€ Reset minimal â”€â”€ */
         *, *::before, *::after {
             margin: 0; padding: 0;
             box-sizing: border-box;
@@ -126,19 +161,19 @@
             transition: background-color 0.2s ease, color 0.2s ease;
         }
 
-        /* ── Typographie globale ── */
+        /* â”€â”€ Typographie globale â”€â”€ */
         h1, h2, h3, h4, h5, h6 {
-            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            font-family: 'Inter', 'Inter', sans-serif;
             font-weight: 700;
             line-height: 1.25;
             color: var(--text-primary);
         }
 
-        /* ── Liens par défaut ── */
+        /* â”€â”€ Liens par dÃ©faut â”€â”€ */
         a { color: var(--accent); text-decoration: none; }
         a:hover { color: var(--accent-hover); }
 
-        /* ── Composants globaux : Boutons ── */
+        /* â”€â”€ Composants globaux : Boutons â”€â”€ */
         .btn {
             display: inline-flex;
             align-items: center;
@@ -214,7 +249,7 @@
             padding: 7px 14px;
         }
 
-        /* ── Composants globaux : Cartes ── */
+        /* â”€â”€ Composants globaux : Cartes â”€â”€ */
         .card {
             background: var(--bg-surface);
             border: 1px solid var(--border);
@@ -222,7 +257,7 @@
             box-shadow: var(--shadow-sm);
         }
 
-        /* ── Composants globaux : Inputs ── */
+        /* â”€â”€ Composants globaux : Inputs â”€â”€ */
         .input,
         input[type="text"],
         input[type="email"],
@@ -270,7 +305,7 @@
             padding-right: 36px;
         }
 
-        /* ── Messages Django ── */
+        /* â”€â”€ Messages Django â”€â”€ */
         .messages-container {
             position: fixed;
             top: 16px;
@@ -325,7 +360,7 @@
             to   { opacity: 1; transform: translateX(0); }
         }
 
-        /* ── Utilitaires ── */
+        /* â”€â”€ Utilitaires â”€â”€ */
         .sr-only {
             position: absolute; width: 1px; height: 1px;
             padding: 0; margin: -1px; overflow: hidden;
@@ -342,7 +377,7 @@
         {% for message in messages %}
         <div class="message {{ message.tags }}" role="alert">
             <span>{{ message }}</span>
-            <button type="button" class="message-close" onclick="this.parentElement.remove()" aria-label="Fermer">×</button>
+            <button type="button" class="message-close" onclick="this.parentElement.remove()" aria-label="Fermer">Ã—</button>
         </div>
         {% endfor %}
     </div>
@@ -364,13 +399,13 @@
 
     {% block contenu %}{% endblock %}
 
-    <!-- ── Bouclier Anti-Capture d'Écran CVPro (Actif pour tous) ── -->
+    <!-- â”€â”€ Bouclier Anti-Capture d'Ã‰cran CVPro (Actif pour tous) â”€â”€ -->
     <script src="{% static 'js/anti-screenshot.js' %}"></script>
 
 
     <script src="{% static 'js/i18n.js' %}"></script>
     <script>
-        /* ── Système de thème global ── */
+        /* â”€â”€ SystÃ¨me de thÃ¨me global â”€â”€ */
         function basculerThemeGlobal(themeChoisi) {
             let nouveau = themeChoisi;
             if (!nouveau) {
@@ -383,7 +418,7 @@
             document.querySelectorAll('[data-theme-btn]').forEach(btn => {
                 btn.classList.toggle('active', btn.getAttribute('data-theme-btn') === nouveau);
             });
-            // Sync icônes soleil/lune dans les toggles
+            // Sync icÃ´nes soleil/lune dans les toggles
             document.querySelectorAll('.theme-toggle-btn').forEach(btn => {
                 const isDark = nouveau === 'dark';
                 btn.setAttribute('aria-label', isDark ? 'Activer le mode clair' : 'Activer le mode sombre');
@@ -403,8 +438,16 @@
             return c ? decodeURIComponent(c.trim().split('=')[1]) : null;
         }
 
-        // Ancienne compatibilité pour les scripts existants
+        // CompatibilitÃ© globale pour le changement de langue
         function changerLangueGlobale(lang) {
+            if (typeof setSiteLanguage === 'function') {
+                setSiteLanguage(lang);
+            } else if (typeof setLanguage === 'function') {
+                setLanguage(lang);
+            } else {
+                localStorage.setItem('valora_site_lang', lang);
+                location.reload();
+            }
             document.querySelectorAll('[data-lang]').forEach(b => {
                 b.classList.toggle('active', b.getAttribute('data-lang') === lang);
             });
@@ -418,7 +461,7 @@
         });
     </script>
 
-    <!-- Widget Universel Aide, Support & Signalement (Affiché sur le tableau de bord) -->
+    <!-- Widget Universel Aide, Support & Signalement (AffichÃ© sur le tableau de bord) -->
     {% if user.is_authenticated %}
         {% if request.resolver_match.url_name == 'tableau_de_bord' or '/tableau-de-bord/' in request.path %}
             {% include 'partials/widget_support.html' %}
@@ -428,3 +471,4 @@
     {% block extra_js %}{% endblock %}
 </body>
 </html>
+

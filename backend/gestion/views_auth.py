@@ -12,6 +12,9 @@ import urllib.parse
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.forms import PasswordResetForm
+from django.contrib.auth.views import PasswordResetView
+from django.core.cache import cache
 from django.http import JsonResponse
 from django.shortcuts import render, redirect
 from django.urls import reverse
@@ -21,6 +24,40 @@ import qrcode.image.svg
 
 from .models import ParametresSite
 from .audit import enregistrer_audit, obtenir_ip_client
+
+
+class AdminPasswordResetForm(PasswordResetForm):
+    """N'envoie un lien qu'aux comptes actifs autorisés dans l'espace gestion."""
+
+    def get_users(self, email):
+        return (
+            user for user in super().get_users(email)
+            if getattr(user, 'a_acces_gestion', False)
+        )
+
+
+class AdminPasswordResetView(PasswordResetView):
+    form_class = AdminPasswordResetForm
+    template_name = 'gestion/password_reset_form.html'
+    email_template_name = 'gestion/password_reset_email.html'
+    subject_template_name = 'gestion/password_reset_subject.txt'
+    from_email = settings.DEFAULT_FROM_EMAIL
+
+    def post(self, request, *args, **kwargs):
+        ip = request.META.get('REMOTE_ADDR') or 'unknown'
+        cache_key = f'gestion-password-reset:{ip}'
+        if cache.add(cache_key, 1, timeout=3600):
+            tentatives = 1
+        else:
+            try:
+                tentatives = cache.incr(cache_key)
+            except ValueError:
+                cache.set(cache_key, 2, timeout=3600)
+                tentatives = 2
+
+        if tentatives > 5:
+            return redirect('gestion:password_reset_done')
+        return super().post(request, *args, **kwargs)
 
 
 def generer_nouveau_otp_email(user):

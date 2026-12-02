@@ -1,0 +1,189 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ cv.prenom }} {{ cv.nom }} – CV</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+  :root {
+    --cv-color: #0f766e;
+    --cv-font: '{{ cv.police|default:"Source Sans 3" }}', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--cv-font); background: #f0fdfa; }
+
+  .cv-tpl--professionnel-finance {
+    width: 210mm; min-height: 297mm;
+    background: #fff; box-shadow: 0 4px 32px rgba(0,0,0,0.1);
+    margin: 0 auto; padding: 0;
+  }
+
+  /* HEADER */
+  .cv-tpl--professionnel-finance .cv-header {
+    padding: 32px 44px 20px; border-bottom: 3px solid var(--cv-color, #0f766e);
+    display: flex; align-items: flex-start; gap: 20px;
+  }
+  .cv-tpl--professionnel-finance .photo-wrap {
+    width: 75px; height: 75px; border-radius: 4px;
+    border: 2px solid var(--cv-color, #0f766e); overflow: hidden; flex-shrink: 0;
+  }
+  .cv-tpl--professionnel-finance .photo-wrap img { width: 100%; height: 100%; object-fit: cover; }
+  .cv-tpl--professionnel-finance .photo-placeholder {
+    width: 100%; height: 100%; background: #f0fdfa;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--cv-color, #0f766e); font-size: 28px;
+  }
+  .cv-tpl--professionnel-finance .header-text { flex: 1; }
+  .cv-tpl--professionnel-finance .cv-name {
+    font-family: 'Libre Baskerville', serif; font-size: 24px; font-weight: 700;
+    color: #134e4a; letter-spacing: 0;
+  }
+  .cv-tpl--professionnel-finance .cv-title {
+    font-size: 12px; color: var(--cv-color, #0f766e); font-weight: 500;
+    text-transform: uppercase; letter-spacing: 1px; margin-top: 4px;
+  }
+  .cv-tpl--professionnel-finance .cv-contact {
+    display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 10px;
+  }
+  .cv-tpl--professionnel-finance .cv-contact span {
+    font-size: 11px; color: #6b7280; display: flex; align-items: center; gap: 5px;
+  }
+  .cv-tpl--professionnel-finance .cv-contact i { color: var(--cv-color, #0f766e); font-size: 10px; }
+
+  /* BODY */
+  .cv-tpl--professionnel-finance .cv-body { padding: 24px 44px 32px; }
+
+  .cv-tpl--professionnel-finance .section { margin-bottom: 22px; }
+  .cv-tpl--professionnel-finance .section-title {
+    font-family: 'Libre Baskerville', serif; font-size: 13px; font-weight: 700;
+    color: var(--cv-color, #0f766e); text-transform: uppercase; letter-spacing: 1px;
+    margin-bottom: 10px; padding-bottom: 4px;
+    border-bottom: 1px solid var(--cv-color, #0f766e);
+  }
+  .cv-tpl--professionnel-finance .profile-text { font-size: 12px; line-height: 1.75; color: #374151; }
+
+  /* Table-like experience */
+  .cv-tpl--professionnel-finance .exp-table { width: 100%; border-collapse: collapse; margin-bottom: 4px; }
+  .cv-tpl--professionnel-finance .exp-table td { padding: 8px 10px; vertical-align: top; }
+  .cv-tpl--professionnel-finance .exp-table td:first-child {
+    width: 90px; font-size: 10.5px; color: #6b7280; white-space: nowrap;
+    border-right: 2px solid var(--cv-color, #0f766e);
+    text-align: right; padding-right: 12px;
+  }
+  .cv-tpl--professionnel-finance .exp-title { font-size: 13px; font-weight: 600; color: #134e4a; }
+  .cv-tpl--professionnel-finance .exp-sub { font-size: 11.5px; color: var(--cv-color, #0f766e); margin: 2px 0; }
+  .cv-tpl--professionnel-finance .exp-lieu { font-size: 10.5px; color: #9ca3af; margin-bottom: 3px; }
+  .cv-tpl--professionnel-finance .exp-desc { font-size: 11.5px; color: #4b5563; line-height: 1.6; }
+
+  .cv-tpl--professionnel-finance .bottom-grid { display: flex; gap: 32px; }
+  .cv-tpl--professionnel-finance .bottom-col { flex: 1; }
+
+  .cv-tpl--professionnel-finance .skill-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 1px solid #f0fdfa; }
+  .cv-tpl--professionnel-finance .skill-name { font-size: 12px; color: #374151; }
+  .cv-tpl--professionnel-finance .skill-dots { display: flex; gap: 3px; }
+  .cv-tpl--professionnel-finance .dot { width: 8px; height: 8px; border-radius: 2px; background: #ccfbf1; }
+  .cv-tpl--professionnel-finance .dot.filled { background: var(--cv-color, #0f766e); }
+
+  .cv-tpl--professionnel-finance .lang-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 1px solid #f0fdfa; font-size: 12px; color: #374151; }
+  .cv-tpl--professionnel-finance .lang-level { font-size: 11px; color: var(--cv-color, #0f766e); font-weight: 600; }
+
+  .cv-tpl--professionnel-finance .hobby-item { font-size: 12px; color: #4b5563; padding: 4px 0; border-bottom: 1px solid #f0fdfa; display: flex; align-items: center; gap: 7px; }
+  .cv-tpl--professionnel-finance .hobby-item i { color: var(--cv-color, #0f766e); font-size: 10px; }
+
+  @media print {
+    body { background: #fff; }
+    .cv-tpl--professionnel-finance { box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+<div class="cv-tpl--professionnel-finance">
+  <div class="cv-header">
+    <div class="photo-wrap">
+      {% if cv.photo %}
+        <img src="{{ cv.photo.url }}" alt="Photo">
+      {% else %}
+        <div class="photo-placeholder"><i class="fa fa-user"></i></div>
+      {% endif %}
+    </div>
+    <div class="header-text">
+      <div class="cv-name">{{ cv.prenom }} {{ cv.nom }}</div>
+      <div class="cv-title">{{ cv.titre_poste }}</div>
+      <div class="cv-contact">
+        {% if cv.email %}<span><i class="fa fa-envelope"></i>{{ cv.email }}</span>{% endif %}
+        {% if cv.telephone %}<span><i class="fa fa-phone"></i>{{ cv.telephone }}</span>{% endif %}
+        {% if cv.ville %}<span><i class="fa fa-map-marker-alt"></i>{{ cv.ville }}{% if cv.pays %}, {{ cv.pays }}{% endif %}</span>{% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="cv-body">
+    {% if cv.resume_profil %}
+    <div class="section">
+      <div class="section-title">Profil</div>
+      <p class="profile-text">{{ cv.resume_profil }}</p>
+    </div>
+    {% endif %}
+
+    {% for section in sections %}
+    <div class="section">
+      <div class="section-title">{{ section.titre }}</div>
+      {% for el in section.elements.all %}
+      <table class="exp-table">
+        <tr>
+          <td>{{ el.date_debut }}{% if el.date_fin %}<br>{{ el.date_fin }}{% endif %}</td>
+          <td>
+            <div class="exp-title">{{ el.titre }}</div>
+            {% if el.sous_titre %}<div class="exp-sub">{{ el.sous_titre }}</div>{% endif %}
+            {% if el.lieu %}<div class="exp-lieu"><i class="fa fa-map-marker-alt" style="font-size:9px;margin-right:3px;"></i>{{ el.lieu }}</div>{% endif %}
+            {% if el.description %}<div class="exp-desc">{{ el.description }}</div>{% endif %}
+          </td>
+        </tr>
+      </table>
+      {% endfor %}
+    </div>
+    {% endfor %}
+
+    <div class="bottom-grid">
+      {% if competences %}
+      <div class="bottom-col">
+        <div class="section-title">Compétences</div>
+        {% for c in competences %}
+        <div class="skill-row">
+          <span class="skill-name">{{ c.nom }}</span>
+          <div class="skill-dots">
+            {% for i in "12345" %}<div class="dot {% if forloop.counter <= c.niveau %}filled{% endif %}"></div>{% endfor %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+      <div class="bottom-col">
+        {% if langues %}
+        <div class="section" style="margin-bottom:16px;">
+          <div class="section-title">Langues</div>
+          {% for l in langues %}
+          <div class="lang-row">
+            <span>{{ l.langue }}</span>
+            <span class="lang-level">{{ l.niveau }}</span>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+        {% if hobbies %}
+        <div class="section">
+          <div class="section-title">Loisirs</div>
+          {% for h in hobbies %}<div class="hobby-item"><i class="fa fa-angle-right"></i>{{ h.nom }}</div>{% endfor %}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

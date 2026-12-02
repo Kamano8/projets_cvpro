@@ -332,9 +332,13 @@
   <aside class="campus-side">
     <div class="photo-block">
       
-        <div class="avatar-monogram">
+        {% if cv.photo %}
+      <img src="{{ cv.photo.url }}" alt="Photo de profil" class="user-photo cv-photo" data-cv="photo" style="object-fit:cover; display:block;">
+      {% else %}
+      <div class="avatar-monogram">
           {{ cv.prenom|default:''|slice:':1' }}{{ cv.nom|default:''|slice:':1' }}
         </div>
+      {% endif %}
     </div>
 
     <!-- Coordonnées -->

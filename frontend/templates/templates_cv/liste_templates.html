@@ -150,7 +150,13 @@
 
 {% block contenu %}
 <div class="gallery-container">
-    <div class="gallery-header">
+<div class="gallery-top-nav" style="margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between;">
+        <a href="{% url 'cv:tableau_de_bord' %}" class="btn-retour-nav" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.6rem 1.25rem; border-radius: 9999px; background: #FFFFFF; border: 1.5px solid #E2E8F0; color: #0F172A; font-weight: 700; font-size: 0.88rem; text-decoration: none; box-shadow: 0 1px 3px rgba(0,0,0,0.05); transition: all 0.2s ease;">
+            <i class="fa-solid fa-arrow-left" style="color: #10B981;"></i>
+            <span>Retour au Tableau de bord</span>
+        </a>
+    </div>
+        <div class="gallery-header">
         <h1>Modèles de CV Professionnels</h1>
         <p>Sélectionnez un design adapté à votre profil et créez un CV percutant en quelques clics</p>
     </div>

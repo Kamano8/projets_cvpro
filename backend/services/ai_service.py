@@ -1,4 +1,4 @@
-"""
+﻿"""
 Service IA — CVPro
 ==================
 Centralise toute la logique d'appel aux LLMs (Gemini, OpenAI)
@@ -258,7 +258,7 @@ def appeler_service_ia(action: str, texte: str, champ: str, mots_cles: str = Non
                     data=json.dumps(data).encode('utf-8'),
                     headers={'Content-Type': 'application/json'}
                 )
-                with urllib.request.urlopen(req, timeout=5) as response:
+                with urllib.request.urlopen(req, timeout=20) as response:
                     res_data = json.loads(response.read().decode('utf-8'))
                     result = res_data['candidates'][0]['content']['parts'][0]['text'].strip()
                     result = result.strip('"')
@@ -306,7 +306,7 @@ def appeler_service_ia(action: str, texte: str, champ: str, mots_cles: str = Non
                     'Authorization': f'Bearer {openai_key}',
                 }
             )
-            with urllib.request.urlopen(req, timeout=5) as response:
+            with urllib.request.urlopen(req, timeout=20) as response:
                 res_data = json.loads(response.read().decode('utf-8'))
                 result = res_data['choices'][0]['message']['content'].strip().strip('"')
                 return {"corrected": result}

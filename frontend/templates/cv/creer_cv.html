@@ -6,7 +6,7 @@
 {% block extra_css %}
 <style>
     .page-creer {
-        background: #f8f9fa;
+        background: #F8FAFC;
         min-height: 100vh;
     }
     
@@ -33,7 +33,7 @@
         padding: 6px 14px;
         border-radius: 8px;
         background: rgba(37, 99, 235, 0.08);
-        color: #2563EB;
+        color: #10B981;
         border: 1px solid rgba(59, 130, 246, 0.3);
         font-size: 0.82rem;
         font-weight: 700;
@@ -43,9 +43,9 @@
     }
 
     .btn-retour-admin:hover {
-        background: #2563EB;
+        background: linear-gradient(135deg, #10B981, #059669);
         color: #FFFFFF;
-        border-color: #2563EB;
+        border-color: #10B981;
         transform: translateY(-1px);
         box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
     }
@@ -348,6 +348,10 @@
 <div class="page-creer">
     <div class="header-creer">
         <div class="header-creer-left">
+            <a href="{% url 'cv:tableau_de_bord' %}" class="btn-retour-nav" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.55rem 1.15rem; border-radius: 9999px; background: #FFFFFF; border: 1.5px solid #E2E8F0; color: #0F172A; font-weight: 700; font-size: 0.85rem; text-decoration: none; box-shadow: 0 1px 3px rgba(0,0,0,0.05); transition: all 0.2s ease;">
+                <i class="fa-solid fa-arrow-left" style="color: #10B981;"></i>
+                <span>Retour au Tableau de bord</span>
+            </a>
             <a href="{% url 'cv:accueil' %}" class="logo">CV<span>Pro</span></a>
             {% if user.a_acces_gestion %}
             <a href="{% url 'gestion:dashboard' %}" class="btn-retour-admin" title="Retourner à votre tableau de bord admin">

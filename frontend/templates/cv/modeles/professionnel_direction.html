@@ -223,7 +223,11 @@
     </div>
     {% if cv.prenom or cv.nom %}
     <div class="photo-container">
-        <div class="dir-monogram">{{ cv.prenom|slice:":1" }}{{ cv.nom|slice:":1" }}</div>
+        {% if cv.photo %}
+      <img src="{{ cv.photo.url }}" alt="Photo de profil" class="user-photo cv-photo" data-cv="photo" style="object-fit:cover; display:block;">
+      {% else %}
+      <div class="dir-monogram">{{ cv.prenom|slice:":1" }}{{ cv.nom|slice:":1" }}</div>
+      {% endif %}
     </div>
     {% endif %}
   </div>

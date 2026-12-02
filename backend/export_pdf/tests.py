@@ -1,12 +1,19 @@
 import io
+import hashlib
+import hmac
+import json
+from unittest.mock import Mock, patch
+
 from django.test import TestCase, Client
 from django.urls import reverse
 from django.contrib.auth import get_user_model
 from django.conf import settings
 from cv.models import CV, Section
 from templates_cv.models import TemplateCV
-from export_pdf.models import ExportPDF
+from export_pdf.models import ExportPDF, PaiementTelechargement
+from gestion.models import ParametresSite
 from services.pdf_service import generer_pdf_cv
+from services.djomy_service import DjomyService
 
 Utilisateur = get_user_model()
 
@@ -191,3 +198,158 @@ class ExportPDFVuesTests(TestCase):
         data = response.json()
         self.assertTrue(data['success'])
         self.assertGreaterEqual(len(data['exports']), 1)
+
+
+class DjomyServiceTests(TestCase):
+    def setUp(self):
+        self.djomy = DjomyService("sandbox-client", "sandbox-secret", is_sandbox=True)
+
+    def test_creation_utilise_le_contrat_officiel_gateway(self):
+        self.djomy.obtenir_jeton_authentification = Mock(return_value="token-test")
+        response = Mock(status_code=201)
+        response.json.return_value = {
+            "success": True,
+            "data": {
+                "transactionId": "txn-123",
+                "redirectUrl": "https://sandbox.djomy.africa/pay/txn-123",
+            },
+        }
+
+        with patch("services.djomy_service.requests.post", return_value=response) as post:
+            result = self.djomy.initier_paiement(
+                10000,
+                "00224620000000",
+                "ref-123",
+                operateur="orange_money",
+                return_url="https://cvpro.example/export/retour/",
+            )
+
+        self.assertTrue(result["succes"])
+        self.assertEqual(result["transaction_id"], "txn-123")
+        self.assertEqual(post.call_args.args[0], "https://sandbox-api.djomy.africa/v1/payments/gateway")
+        self.assertEqual(post.call_args.kwargs["json"]["countryCode"], "GN")
+        self.assertEqual(post.call_args.kwargs["json"]["allowedPaymentMethods"], ["OM"])
+        self.assertEqual(post.call_args.kwargs["json"]["merchantPaymentReference"], "ref-123")
+        self.assertEqual(post.call_args.kwargs["headers"]["Authorization"], "Bearer token-test")
+        self.assertIn("X-API-KEY", post.call_args.kwargs["headers"])
+
+    def test_erreur_api_ne_devient_pas_un_succes_simule(self):
+        self.djomy.obtenir_jeton_authentification = Mock(return_value=None)
+
+        result = self.djomy.initier_paiement(
+            10000,
+            "00224620000000",
+            "ref-123",
+            return_url="https://cvpro.example/export/retour/",
+        )
+
+        self.assertFalse(result["succes"])
+        self.assertEqual(result["mode"], "erreur")
+
+    def test_verification_interroge_le_endpoint_status_officiel(self):
+        self.djomy.obtenir_jeton_authentification = Mock(return_value="token-test")
+        response = Mock(status_code=200)
+        response.json.return_value = {"success": True, "data": {"status": "SUCCESS"}}
+
+        with patch("services.djomy_service.requests.get", return_value=response) as get:
+            result = self.djomy.verifier_paiement("txn/123")
+
+        self.assertTrue(result["succes"])
+        self.assertEqual(get.call_args.args[0], "https://sandbox-api.djomy.africa/v1/payments/txn%2F123/status")
+        self.assertIn("X-API-KEY", get.call_args.kwargs["headers"])
+
+    def test_signature_webhook_hmac(self):
+        body = b'{"eventType":"payment.success"}'
+        signature = hmac.new(b"sandbox-secret", body, hashlib.sha256).hexdigest()
+
+        self.assertTrue(self.djomy.verifier_signature_webhook(body, f"v1:{signature}"))
+        self.assertFalse(self.djomy.verifier_signature_webhook(body, "v1:invalid"))
+
+
+class DjomyWebhookTests(TestCase):
+    def setUp(self):
+        self.user = Utilisateur.objects.create_user(
+            username="djomy_webhook",
+            email="djomy-webhook@test.com",
+            password="Password123!",
+        )
+        template = TemplateCV.objects.create(
+            nom="Classique",
+            slug="djomy-classique",
+            fichier_template="cv/modeles/classique.html",
+            est_actif=True,
+        )
+        self.cv = CV.objects.create(
+            utilisateur=self.user,
+            titre="CV test Djomy",
+            template=template,
+            prenom="Test",
+            nom="Djomy",
+        )
+        self.params = ParametresSite.get_solo()
+        self.params.djomy_client_id = "sandbox-client"
+        self.params.djomy_client_secret = "sandbox-secret"
+        self.params.save()
+        self.paiement = PaiementTelechargement.objects.create(
+            cv=self.cv,
+            utilisateur=self.user,
+            operateur="orange_money",
+            numero_paiement="00224620000000",
+            montant=10000,
+            devise="GNF",
+            reference_transaction="ref-123",
+            djomy_transaction_id="txn-123",
+        )
+
+    def _poster_webhook(self, payload):
+        raw_body = json.dumps(payload).encode("utf-8")
+        signature = hmac.new(b"sandbox-secret", raw_body, hashlib.sha256).hexdigest()
+        return self.client.post(
+            reverse("export_pdf:djomy_webhook"),
+            data=raw_body,
+            content_type="application/json",
+            HTTP_X_WEBHOOK_SIGNATURE=f"v1:{signature}",
+        )
+
+    def test_webhook_non_signe_ne_valide_pas_le_paiement(self):
+        response = self.client.post(
+            reverse("export_pdf:djomy_webhook"),
+            data=json.dumps({"eventType": "payment.success"}),
+            content_type="application/json",
+        )
+
+        self.assertEqual(response.status_code, 401)
+        self.paiement.refresh_from_db()
+        self.assertEqual(self.paiement.statut, "en_attente")
+
+    def test_webhook_signe_valide_le_paiement_correspondant(self):
+        response = self._poster_webhook({
+            "eventType": "payment.success",
+            "data": {
+                "transactionId": "txn-123",
+                "status": "SUCCESS",
+                "merchantPaymentReference": "ref-123",
+                "paidAmount": 10000,
+                "currency": "GNF",
+            },
+        })
+
+        self.assertEqual(response.status_code, 200)
+        self.paiement.refresh_from_db()
+        self.assertEqual(self.paiement.statut, "valide")
+
+    def test_webhook_signe_avec_mauvais_montant_est_refuse(self):
+        response = self._poster_webhook({
+            "eventType": "payment.success",
+            "data": {
+                "transactionId": "txn-123",
+                "status": "SUCCESS",
+                "merchantPaymentReference": "ref-123",
+                "paidAmount": 1,
+                "currency": "GNF",
+            },
+        })
+
+        self.assertEqual(response.status_code, 400)
+        self.paiement.refresh_from_db()
+        self.assertEqual(self.paiement.statut, "en_attente")

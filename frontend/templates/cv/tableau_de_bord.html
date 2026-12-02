@@ -27,7 +27,7 @@
         --primary: var(--accent);
         --primary-hover: var(--accent-hover);
         --primary-light: var(--accent-subtle);
-        --primary-glow: rgba(47, 91, 234, 0.25);
+        --primary-glow: rgba(16, 185, 129, 0.25);
         --success: var(--success);
         --success-light: var(--success-subtle);
         --purple: #8B5CF6;
@@ -98,7 +98,6 @@
 
     /* ─── Hero Bannière d'Accueil ─────────────────────────────── */
     .hero-welcome {
-        background: linear-gradient(135deg, #0F172A 0%, #1E293B 45%, #312E81 100%);
         border-radius: 22px;
         padding: 2.2rem 2.8rem;
         color: #ffffff;
@@ -110,6 +109,42 @@
         align-items: center;
         gap: 2rem;
         box-shadow: 0 12px 30px -8px rgba(15, 23, 42, 0.25);
+        /* Thème par défaut */
+        background: linear-gradient(135deg, #0F172A 0%, #1E293B 45%, #312E81 100%);
+    }
+
+    /* ─── Thèmes de bannière (identiques au profil) ─── */
+    .hero-welcome.theme-signature,
+    .hero-welcome.theme-ocean,
+    .hero-welcome.theme-gradient-ocean {
+        background: linear-gradient(135deg, #0F172A 0%, #1E293B 60%, #0F172A 100%);
+    }
+    .hero-welcome.theme-emeraude,
+    .hero-welcome.theme-emerald,
+    .hero-welcome.theme-gradient-emerald,
+    .hero-welcome.theme-aurore,
+    .hero-welcome.theme-aurora,
+    .hero-welcome.theme-maille,
+    .hero-welcome.theme-mesh {
+        background: linear-gradient(135deg, #064E3B 0%, #047857 55%, #10B981 100%);
+    }
+    .hero-welcome.theme-crepuscule,
+    .hero-welcome.theme-royal,
+    .hero-welcome.theme-gradient-royal,
+    .hero-welcome.theme-cyber,
+    .hero-welcome.theme-neon,
+    .hero-welcome.theme-coucher-de-soleil,
+    .hero-welcome.theme-sunset {
+        background: linear-gradient(135deg, #1E0A3C 0%, #3B0F6B 55%, #6D28D9 100%);
+    }
+    .hero-welcome.theme-ardoise,
+    .hero-welcome.theme-slate,
+    .hero-welcome.theme-gradient-slate,
+    .hero-welcome.theme-aube,
+    .hero-welcome.theme-menthe,
+    .hero-welcome.theme-lavande,
+    .hero-welcome.theme-ciel {
+        background: linear-gradient(135deg, #1E293B 0%, #334155 60%, #475569 100%);
     }
 
     .hero-welcome::before {
@@ -182,22 +217,25 @@
         border: none;
     }
 
+    /* ─── Bouton Créer un CV — adaptatif light/dark ─── */
     .hero-btn-white {
-        background: #ffffff;
-        color: var(--dark-900);
-        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+        background: linear-gradient(135deg, #10B981, #059669);
+        color: #ffffff;
+        box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+        border: none;
     }
 
     .hero-btn-white:hover {
         transform: translateY(-3px);
-        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.2);
-        color: var(--dark-900);
+        box-shadow: 0 8px 22px rgba(16, 185, 129, 0.45);
+        background: linear-gradient(135deg, #059669, #047857);
+        color: #ffffff;
     }
 
     .hero-btn-glass {
         background: rgba(255, 255, 255, 0.12);
         color: #ffffff;
-        border: 1px solid rgba(255, 255, 255, 0.2);
+        border: 1.5px solid rgba(255, 255, 255, 0.25);
         backdrop-filter: blur(8px);
     }
 
@@ -205,6 +243,18 @@
         background: rgba(255, 255, 255, 0.22);
         transform: translateY(-3px);
         color: #ffffff;
+    }
+
+    /* Adaptation thème sombre */
+    [data-theme="dark"] .hero-btn-white {
+        background: linear-gradient(135deg, #10B981, #059669);
+        color: #ffffff;
+        box-shadow: 0 4px 18px rgba(16, 185, 129, 0.4);
+    }
+    [data-theme="dark"] .hero-btn-glass {
+        background: rgba(255, 255, 255, 0.08);
+        border-color: rgba(255, 255, 255, 0.18);
+        color: #F1F5F9;
     }
 
     /* ─── KPI Stats Grid ─────────────────────────────────────── */
@@ -583,7 +633,7 @@
     .ri-name {
         font-size: 0.86rem;
         font-weight: 700;
-        color: var(--text-primary);
+        color: #ffffff;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -621,20 +671,21 @@
     }
 
     .action-pill-primary {
-        background: var(--primary);
+        background: linear-gradient(135deg, #10B981, #059669);
         color: #ffffff;
-        box-shadow: 0 2px 6px var(--primary-glow);
+        box-shadow: 0 2px 8px rgba(16,185,129,0.3);
     }
     .action-pill-primary:hover {
-        background: var(--primary-hover);
+        background: linear-gradient(135deg, #059669, #047857);
         color: #ffffff;
         transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(16,185,129,0.4);
     }
 
     .action-pill-purple {
         background: #8B5CF6;
         color: #ffffff;
-        box-shadow: 0 2px 6px rgba(139, 92, 246, 0.25);
+        box-shadow: 0 2px 6px rgba(139, 92, 246, 0.3);
     }
     .action-pill-purple:hover {
         background: #7C3AED;
@@ -643,31 +694,78 @@
     }
 
     .action-icon-btn {
-        width: 28px;
-        height: 28px;
-        border-radius: 6px;
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        background: var(--bg-surface-2);
-        color: var(--text-secondary);
-        border: 1px solid var(--border);
+        background: rgba(100,116,139,0.15);
+        color: var(--text-secondary, #64748B);
+        border: 1.5px solid var(--border, #E2E8F0);
         text-decoration: none;
-        font-size: 0.76rem;
+        font-size: 0.8rem;
         cursor: pointer;
         transition: all 0.15s ease;
     }
 
     .action-icon-btn:hover {
-        background: var(--border);
-        color: var(--text-primary);
+        background: rgba(100,116,139,0.28);
+        color: var(--text-primary, #0F172A);
+        border-color: var(--border-strong, #CBD5E1);
         transform: translateY(-1px);
     }
 
-    .action-icon-btn.danger:hover {
-        background: var(--rose-light);
-        color: var(--rose);
-        border-color: rgba(239, 68, 68, 0.3);
+    /* Dark mode — boutons action lisibles */
+    [data-theme="dark"] .action-icon-btn {
+        background: rgba(255,255,255,0.08);
+        color: #CBD5E1;
+        border-color: #2D3748;
+    }
+    [data-theme="dark"] .action-icon-btn:hover {
+        background: rgba(255,255,255,0.15);
+        color: #F1F5F9;
+        border-color: #3D4A63;
+    }
+    [data-theme="dark"] .recent-item {
+        border-color: #2D3748;
+    }
+    [data-theme="dark"] .recent-item:hover {
+        background: rgba(255,255,255,0.04);
+    }
+    [data-theme="dark"] .recent-card {
+        background: #1A1D23;
+        border-color: #2D3748;
+    }
+    [data-theme="dark"] .kpi-card {
+        background: #1A1D23;
+        border-color: #2D3748;
+    }
+    [data-theme="dark"] .kpi-number,
+    [data-theme="dark"] .kpi-label {
+        color: #F1F5F9;
+    }
+    [data-theme="dark"] .kpi-sub {
+        color: #94A3B8;
+    }
+    [data-theme="dark"] .guide-card {
+        background: #1A1D23;
+        border-color: #2D3748;
+    }
+    [data-theme="dark"] .guide-card h4 {
+        color: #F1F5F9;
+    }
+    [data-theme="dark"] .guide-card p {
+        color: #94A3B8;
+    }
+    [data-theme="dark"] .hero-welcome {
+        border-color: rgba(16,185,129,0.2);
+    }
+    [data-theme="dark"] .hero-greeting {
+        color: #F1F5F9;
+    }
+    [data-theme="dark"] .hero-subtitle {
+        color: #CBD5E1;
     }
 
     .status-dot {
@@ -769,7 +867,11 @@
 
     <main class="dashboard-main">
         <!-- ─── Hero Bannière d'Accueil ──────────────────────────────────── -->
-        <section class="hero-welcome">
+        <section class="hero-welcome theme-{{ request.user.fond_profil|default:'signature' }}"
+            {% if request.user.fond_profil == 'custom-color' %}
+            style="background: linear-gradient(135deg, #0e275e 0%, {{ request.user.couleur_fond_profil|default:'#2563EB' }} 50%, #60a5fa 100%);"
+            {% endif %}
+        >
             <div class="hero-text">
                 <h1 class="hero-greeting">Bonjour, {{ request.user.first_name|default:request.user.username }} 👋</h1>
                 <p class="hero-subtitle">
@@ -911,6 +1013,9 @@
                             </div>
                         </div>
                         <div class="ri-actions">
+                          <a href="{% url 'cv:supprimer_cv' cv.pk %}" title="Supprimer ce CV" style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:8px;background:rgba(239,68,68,.1);color:#EF4444;border:1.5px solid rgba(239,68,68,.25);font-size:.85rem;text-decoration:none;transition:all .2s;" onmouseover="this.style.background='rgba(239,68,68,.2)'" onmouseout="this.style.background='rgba(239,68,68,.1)'">
+                              <i class="fa-solid fa-trash-can"></i>
+                          </a>
                             <a href="{% url 'cv:editeur' cv.pk %}" class="action-pill action-pill-primary" title="Modifier le CV">
                                 <i class="fa-solid fa-pen-to-square"></i> <span>Éditer</span>
                             </a>

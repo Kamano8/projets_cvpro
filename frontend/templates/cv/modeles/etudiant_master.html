@@ -214,9 +214,13 @@
   <!-- HEADER SOMBRE -->
   <header class="master-header">
     
+      {% if cv.photo %}
+      <img src="{{ cv.photo.url }}" alt="Photo de profil" class="user-photo cv-photo" data-cv="photo" style="object-fit:cover; display:block;">
+      {% else %}
       <div class="monogram-box">
         {{ cv.prenom|default:''|slice:':1' }}{{ cv.nom|default:''|slice:':1' }}
       </div>
+      {% endif %}
         <div class="h-info">
       <h1 class="name">
         {% if cv.prenom or cv.nom %}

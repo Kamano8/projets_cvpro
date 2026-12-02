@@ -49,7 +49,7 @@ class ExportPDF(models.Model):
 class PaiementTelechargement(models.Model):
     """
     Enregistrement de chaque tentative de paiement avant téléchargement PDF.
-    Simule les opérateurs mobiles (Orange Money, Arreeba, Paycard).
+    Suit les paiements Djomy (Orange Money, Arreeba, Paycard).
     """
 
     OPERATEUR_CHOICES = [

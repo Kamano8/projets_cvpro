@@ -3,7 +3,7 @@ from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.db import transaction
-from django.http import JsonResponse
+from django.http import JsonResponse, HttpResponse
 from django.views.decorators.http import require_POST
 
 from .models import CV, Section, ElementSection, Competence, Langue, Hobbie, SocialLink
@@ -159,7 +159,36 @@ def editeur_cv(request, pk):
         }
 
         template_path = cv.template.fichier_template if (cv.template and cv.template.fichier_template) else 'cv/modeles/moderne_aurora.html'
-        return render(request, template_path, context)
+        html = render_to_string(template_path, context, request=request)
+        if cv.langue == 'en':
+            traductions = [
+                ('Expériences Professionnelles', 'Work Experience'),
+                ('EXPÉRIENCES PROFESSIONNELLES', 'WORK EXPERIENCE'),
+                ('Expériences', 'Experience'),
+                ('EXPÉRIENCES', 'EXPERIENCE'),
+                ('Formation & Diplômes', 'Education'),
+                ('Formation', 'Education'),
+                ('FORMATION', 'EDUCATION'),
+                ('Compétences', 'Skills'),
+                ('COMPÉTENCES', 'SKILLS'),
+                ('Langues', 'Languages'),
+                ('LANGUES', 'LANGUAGES'),
+                ("Centres d'intérêt", 'Interests'),
+                ("CENTRES D'INTÉRÊT", 'INTERESTS'),
+                ('Intérêts', 'Interests'),
+                ('INTÉRÊTS', 'INTERESTS'),
+                ('Profil', 'Profile'),
+                ('PROFIL', 'PROFILE'),
+                ('Projets', 'Projects'),
+                ('PROJETS', 'PROJECTS'),
+                ('Réseaux', 'Social'),
+                ('RÉSEAUX', 'SOCIAL'),
+                ('En cours', 'Present'),
+                ('Présent', 'Present'),
+            ]
+            for fr, en in traductions:
+                html = html.replace(fr, en)
+        return HttpResponse(html)
 
     # Si requete GET normal avec ?template= -> redirection
     template_slug = request.GET.get('template')
@@ -700,7 +729,36 @@ def preview_cv(request, pk):
         'social_links': cv.social_links.all(),
         'is_preview': True,
     }
-    return render(request, template_path, context)
+    html = render_to_string(template_path, context, request=request)
+    if cv.langue == 'en':
+        traductions = [
+            ('Expériences Professionnelles', 'Work Experience'),
+            ('EXPÉRIENCES PROFESSIONNELLES', 'WORK EXPERIENCE'),
+            ('Expériences', 'Experience'),
+            ('EXPÉRIENCES', 'EXPERIENCE'),
+            ('Formation & Diplômes', 'Education'),
+            ('Formation', 'Education'),
+            ('FORMATION', 'EDUCATION'),
+            ('Compétences', 'Skills'),
+            ('COMPÉTENCES', 'SKILLS'),
+            ('Langues', 'Languages'),
+            ('LANGUES', 'LANGUAGES'),
+            ("Centres d'intérêt", 'Interests'),
+            ("CENTRES D'INTÉRÊT", 'INTERESTS'),
+            ('Intérêts', 'Interests'),
+            ('INTÉRÊTS', 'INTERESTS'),
+            ('Profil', 'Profile'),
+            ('PROFIL', 'PROFILE'),
+            ('Projets', 'Projects'),
+            ('PROJETS', 'PROJECTS'),
+            ('Réseaux', 'Social'),
+            ('RÉSEAUX', 'SOCIAL'),
+            ('En cours', 'Present'),
+            ('Présent', 'Present'),
+        ]
+        for fr, en in traductions:
+            html = html.replace(fr, en)
+    return HttpResponse(html)
 
 
 # ========== PREVIEW TEMPLATE - DONNEES UNIFORMES POUR TOUS LES MODELES ==========
@@ -739,22 +797,20 @@ def preview_template(request, slug):
         url = _photo_url
 
     class DemoCV:
-        prenom = 'Tamba Amadou'
-        nom = 'Kamano'
-        poste_recherche = 'Développeur Backend'
-        email = 'amadoukamano224@gmail.com'
-        telephone = '+224 623 06 55 02'
-        adresse = 'Conakry, Guinée'
-        ville = 'Conakry'
-        code_postal = ''
-        pays = 'Guinée'
-        linkedin = 'linkedin.com/in/tamba-amadou-kamano'
-        site_web = 'github.com/kamano8'
-        description = ('Développeur backend de 22 ans, spécialisé en Python et Django. '
-                       'Je conçois des applications web complètes, de la base de données à l’interface, '
-                       'avec un goût pour l’automatisation et les projets qui relient le software au matériel (IoT). '
-                       'Rigoureux et autonome, je cherche un stage ou un premier poste pour mettre mes compétences '
-                       'au service d’une équipe technique.')
+        prenom = 'Jean'
+        nom = 'Dupont'
+        poste_recherche = 'Développeur Full Stack'
+        email = 'contact@exemple.com'
+        telephone = '+33 6 12 34 56 78'
+        adresse = 'Paris, France'
+        ville = 'Paris'
+        code_postal = '75000'
+        pays = 'France'
+        linkedin = ''
+        site_web = ''
+        description = ('Professionnel rigoureux et passionné par les technologies du web. '
+                       'Conception et développement d\'applications performantes, intuitives et évolutives. '
+                       'Autonome, force de proposition et engagé dans la réussite de projets ambitieux.')
         couleur_principale = '#2563eb'
         couleur_secondaire = '#1e40af'
         couleur_entete = '#ffffff'
@@ -913,7 +969,36 @@ def preview_template(request, slug):
         'police': cv.police,
     }
 
-    return render(request, template_path, context)
+    html = render_to_string(template_path, context, request=request)
+    if cv.langue == 'en':
+        traductions = [
+            ('Expériences Professionnelles', 'Work Experience'),
+            ('EXPÉRIENCES PROFESSIONNELLES', 'WORK EXPERIENCE'),
+            ('Expériences', 'Experience'),
+            ('EXPÉRIENCES', 'EXPERIENCE'),
+            ('Formation & Diplômes', 'Education'),
+            ('Formation', 'Education'),
+            ('FORMATION', 'EDUCATION'),
+            ('Compétences', 'Skills'),
+            ('COMPÉTENCES', 'SKILLS'),
+            ('Langues', 'Languages'),
+            ('LANGUES', 'LANGUAGES'),
+            ("Centres d'intérêt", 'Interests'),
+            ("CENTRES D'INTÉRÊT", 'INTERESTS'),
+            ('Intérêts', 'Interests'),
+            ('INTÉRÊTS', 'INTERESTS'),
+            ('Profil', 'Profile'),
+            ('PROFIL', 'PROFILE'),
+            ('Projets', 'Projects'),
+            ('PROJETS', 'PROJECTS'),
+            ('Réseaux', 'Social'),
+            ('RÉSEAUX', 'SOCIAL'),
+            ('En cours', 'Present'),
+            ('Présent', 'Present'),
+        ]
+        for fr, en in traductions:
+            html = html.replace(fr, en)
+    return HttpResponse(html)
 
 
 # ============================================================

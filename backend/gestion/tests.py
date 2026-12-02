@@ -10,10 +10,14 @@ Vérifie :
 
 import pyotp
 from django.contrib.auth import get_user_model
+from django.contrib.auth.tokens import default_token_generator
+from django.core import mail
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
-from django.test import TestCase, Client
+from django.test import TestCase, Client, override_settings
 from django.urls import reverse
+from django.utils.encoding import force_bytes
+from django.utils.http import urlsafe_base64_encode
 
 from .models import ParametresSite, JournalAudit, CLE_CACHE_PARAMETRES
 
@@ -285,4 +289,79 @@ class Phase3SupportEtCommunicationTests(TestCase):
         modele = "Bonjour {prenom} {nom}, bienvenue sur {site_nom} !"
         rendu = personnaliser_message(modele, self.user_client, site_nom="CVPro")
         self.assertEqual(rendu, "Bonjour Alice Dubois, bienvenue sur CVPro !")
+
+
+@override_settings(
+    EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend',
+    DEFAULT_FROM_EMAIL='CVPro <noreply@example.test>',
+)
+class AdminPasswordResetTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.admin = Utilisateur.objects.create_user(
+            username='reset_admin',
+            email='reset-admin@example.test',
+            password='OldStrongPassword123!',
+            is_staff=True,
+            is_superuser=True,
+            role_admin=Utilisateur.ROLE_SUPER_ADMIN,
+        )
+        self.user = Utilisateur.objects.create_user(
+            username='reset_user',
+            email='reset-user@example.test',
+            password='OldStrongPassword123!',
+        )
+
+    def test_connexion_affiche_le_lien_mot_de_passe_oublie(self):
+        response = self.client.get(reverse('gestion:connexion'))
+
+        self.assertContains(response, reverse('gestion:password_reset'))
+        self.assertContains(response, 'Mot de passe oublié')
+
+    def test_reset_envoie_un_lien_seulement_a_un_admin(self):
+        response = self.client.post(
+            reverse('gestion:password_reset'),
+            {'email': self.admin.email},
+        )
+
+        self.assertRedirects(response, reverse('gestion:password_reset_done'))
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn(self.admin.username, mail.outbox[0].body)
+        self.assertIn('/gestion/mot-de-passe/reinitialiser/', mail.outbox[0].body)
+
+    def test_adresse_inconnue_et_compte_non_admin_ne_sont_pas_reveles(self):
+        url = reverse('gestion:password_reset')
+        inconnu = self.client.post(url, {'email': 'absent@example.test'})
+        non_admin = self.client.post(url, {'email': self.user.email})
+
+        self.assertEqual(inconnu.status_code, 302)
+        self.assertEqual(inconnu['Location'], non_admin['Location'])
+        self.assertEqual(inconnu['Location'], reverse('gestion:password_reset_done'))
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_lien_valide_change_le_mot_de_passe_et_est_a_usage_unique(self):
+        uid = urlsafe_base64_encode(force_bytes(self.admin.pk))
+        token = default_token_generator.make_token(self.admin)
+        url = reverse(
+            'gestion:password_reset_confirm',
+            kwargs={'uidb64': uid, 'token': token},
+        )
+        response = self.client.get(url)
+        self.assertRedirects(
+            response,
+            reverse('gestion:password_reset_confirm', kwargs={'uidb64': uid, 'token': 'set-password'}),
+        )
+
+        response = self.client.post(reverse(
+            'gestion:password_reset_confirm',
+            kwargs={'uidb64': uid, 'token': 'set-password'},
+        ), {
+            'new_password1': 'NewSecurePassword987!X',
+            'new_password2': 'NewSecurePassword987!X',
+        })
+
+        self.assertRedirects(response, reverse('gestion:password_reset_complete'))
+        self.admin.refresh_from_db()
+        self.assertTrue(self.admin.check_password('NewSecurePassword987!X'))
+        self.assertFalse(default_token_generator.check_token(self.admin, token))
 

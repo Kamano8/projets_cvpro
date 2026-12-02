@@ -1,4 +1,4 @@
-"""
+﻿"""
 Gestion des Modules et Feature Flags de la Plateforme CVPro (/gestion/modules/).
 Permet d'activer/désactiver globalement des fonctionnalités et de piloter les modèles de CV et de Certificats.
 """
@@ -11,6 +11,10 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from cv.models import CV
+try:
+    from export_pdf.models import ExportPDF
+except ImportError:
+    ExportPDF = None
 from .audit import enregistrer_audit
 from .models import ModulePlateforme, ParametresSite
 from .permissions import admin_requis, super_admin_requis
@@ -46,9 +50,9 @@ def liste_modules_vue(request):
             'modeles_disponibles': 0,
         },
         'export_pdf': {
-            'total': CV.objects.count(),
-            'recents_7j': 0,
-            'modeles_disponibles': 0,
+            'total': ExportPDF.objects.count() if ExportPDF else CV.objects.count(),
+            'recents_7j': ExportPDF.objects.filter(date_creation__gte=il_y_a_7j).count() if ExportPDF else 0,
+            'modeles_disponibles': 32,
         }
     }
 

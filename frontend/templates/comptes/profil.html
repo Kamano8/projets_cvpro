@@ -26,7 +26,7 @@
     }
 
     body {
-        font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+        font-family: 'Inter', -apple-system, sans-serif;
         background-color: var(--bg-main);
         color: var(--text-dark);
         min-height: 100vh;
@@ -53,111 +53,82 @@
         transition: all 0.3s ease;
     }
 
-    /* ─── 12 Thèmes de Prestige pour la Bannière (Gradients Spécifiés) ─── */
-    .theme-ocean, .theme-gradient-ocean {
-        background: linear-gradient(135deg, #0F2A4A 0%, #1E5A8E 55%, #2B8AC4 100%) !important;
-        color: #FFFFFF !important;
+    /* ─── 4 Thèmes de Bannière — Adaptatifs Light & Dark ─── */
+
+    /* SIGNATURE : Noir de nuit profond */
+    .theme-signature {
+        background: linear-gradient(135deg, #0F172A 0%, #1E293B 60%, #0F172A 100%);
+        color: #FFFFFF;
     }
-    .theme-aurore, .theme-aurora, .theme-gradient-aurora {
-        background: linear-gradient(135deg, #2A1B4D 0%, #5B2A9E 55%, #8B3FD9 100%) !important;
-        color: #FFFFFF !important;
+    /* ÉMERAUDE : Vert emeraude CVPro */
+    .theme-emeraude,
+    .theme-emerald,
+    .theme-gradient-emerald,
+    .theme-ocean,
+    .theme-gradient-ocean,
+    .theme-aurore,
+    .theme-aurora,
+    .theme-gradient-aurora,
+    .theme-maille,
+    .theme-mesh,
+    .theme-gradient-mesh {
+        background: linear-gradient(135deg, #064E3B 0%, #047857 55%, #10B981 100%);
+        color: #FFFFFF;
     }
-    .theme-emeraude, .theme-emerald, .theme-gradient-emerald {
-        background: linear-gradient(135deg, #064E3B 0%, #047857 55%, #10B981 100%) !important;
-        color: #FFFFFF !important;
+    /* CRÉPUSCULE : Violet royal */
+    .theme-crepuscule,
+    .theme-royal,
+    .theme-gradient-royal,
+    .theme-cyber,
+    .theme-neon,
+    .theme-gradient-neon,
+    .theme-coucher-de-soleil,
+    .theme-sunset,
+    .theme-gradient-sunset {
+        background: linear-gradient(135deg, #1E0A3C 0%, #3B0F6B 55%, #6D28D9 100%);
+        color: #FFFFFF;
     }
-    .theme-coucher-de-soleil, .theme-sunset, .theme-gradient-sunset {
-        background: linear-gradient(135deg, #7C2D12 0%, #C2410C 55%, #F59E0B 100%) !important;
-        color: #FFFFFF !important;
-    }
-    .theme-cyber, .theme-neon, .theme-gradient-neon {
-        background: linear-gradient(135deg, #0B1220 0%, #0E3A4F 55%, #06B6D4 100%) !important;
-        color: #FFFFFF !important;
-    }
-    .theme-ardoise, .theme-slate, .theme-gradient-slate {
-        background: linear-gradient(135deg, #1E293B 0%, #334155 55%, #475569 100%) !important;
-        color: #FFFFFF !important;
-    }
-    .theme-maille, .theme-mesh, .theme-gradient-mesh {
-        background: linear-gradient(135deg, #4338CA 0%, #BE185D 55%, #F97316 100%) !important;
-        color: #FFFFFF !important;
-    }
-    .theme-royal, .theme-gradient-royal {
-        background: linear-gradient(135deg, #111114 0%, #2A2118 55%, #B45309 100%) !important;
-        color: #FFFFFF !important;
-    }
-    .theme-aube {
-        background: linear-gradient(135deg, #FDE68A 0%, #FDBA74 100%) !important;
-        color: #1F2937 !important;
-    }
-    .theme-menthe {
-        background: linear-gradient(135deg, #A7F3D0 0%, #6EE7B7 100%) !important;
-        color: #064E3B !important;
-    }
-    .theme-lavande {
-        background: linear-gradient(135deg, #DDD6FE 0%, #C4B5FD 100%) !important;
-        color: #3B0764 !important;
-    }
+    /* ARDOISE : Gris anthracite moderne */
+    .theme-ardoise,
+    .theme-slate,
+    .theme-gradient-slate,
+    .theme-aube,
+    .theme-menthe,
+    .theme-lavande,
     .theme-ciel {
-        background: linear-gradient(135deg, #BAE6FD 0%, #7DD3FC 100%) !important;
-        color: #0C4A6E !important;
+        background: linear-gradient(135deg, #1E293B 0%, #334155 60%, #475569 100%);
+        color: #FFFFFF;
     }
 
-    /* Adaptations de contraste pour les thèmes clairs (Aube, Menthe, Lavande, Ciel) et couleur sur-mesure claire */
-    .theme-aube .profile-user-info h1,
-    .theme-menthe .profile-user-info h1,
-    .theme-lavande .profile-user-info h1,
-    .theme-ciel .profile-user-info h1,
-    .banner-text-dark .profile-user-info h1 {
-        color: inherit !important;
-        text-shadow: none !important;
+    /* Adaptation thème clair : inverser la bannière (fond blanc/gris) */
+    [data-theme="light"] .theme-signature {
+        background: linear-gradient(135deg, #0F172A 0%, #1E293B 60%, #0F172A 100%);
+        color: #fff;
     }
-    .theme-aube .profile-user-info p,
-    .theme-menthe .profile-user-info p,
-    .theme-lavande .profile-user-info p,
-    .theme-ciel .profile-user-info p,
-    .banner-text-dark .profile-user-info p {
-        color: inherit !important;
-        opacity: 0.88;
-        text-shadow: none !important;
+    [data-theme="light"] .theme-emeraude,
+    [data-theme="light"] .theme-emerald,
+    [data-theme="light"] .theme-gradient-emerald,
+    [data-theme="light"] .theme-ocean,
+    [data-theme="light"] .theme-gradient-ocean,
+    [data-theme="light"] .theme-aurore,
+    [data-theme="light"] .theme-aurora,
+    [data-theme="light"] .theme-maille {
+        background: linear-gradient(135deg, #064E3B 0%, #059669 55%, #34D399 100%);
+        color: #fff;
     }
-    .theme-aube .profile-banner-inner,
-    .theme-menthe .profile-banner-inner,
-    .theme-lavande .profile-banner-inner,
-    .theme-ciel .profile-banner-inner,
-    .banner-text-dark .profile-banner-inner {
-        background: rgba(255, 255, 255, 0.45) !important;
-        backdrop-filter: blur(6px);
+    [data-theme="light"] .theme-crepuscule,
+    [data-theme="light"] .theme-royal,
+    [data-theme="light"] .theme-cyber,
+    [data-theme="light"] .theme-coucher-de-soleil {
+        background: linear-gradient(135deg, #2E0F5A 0%, #5B21B6 55%, #8B5CF6 100%);
+        color: #fff;
     }
-    .theme-aube .stat-glass-card,
-    .theme-menthe .stat-glass-card,
-    .theme-lavande .stat-glass-card,
-    .theme-ciel .stat-glass-card,
-    .banner-text-dark .stat-glass-card {
-        background: rgba(255, 255, 255, 0.65) !important;
-        border-color: rgba(0, 0, 0, 0.12) !important;
-        color: inherit !important;
-    }
-    .theme-aube .stat-value,
-    .theme-menthe .stat-value,
-    .theme-lavande .stat-value,
-    .theme-ciel .stat-value,
-    .banner-text-dark .stat-value,
-    .theme-aube .stat-label,
-    .theme-menthe .stat-label,
-    .theme-lavande .stat-label,
-    .theme-ciel .stat-label,
-    .banner-text-dark .stat-label {
-        color: inherit !important;
-    }
-    .theme-aube .btn-edit-banner-quick,
-    .theme-menthe .btn-edit-banner-quick,
-    .theme-lavande .btn-edit-banner-quick,
-    .theme-ciel .btn-edit-banner-quick,
-    .banner-text-dark .btn-edit-banner-quick {
-        background: rgba(0, 0, 0, 0.08) !important;
-        border-color: rgba(0, 0, 0, 0.2) !important;
-        color: inherit !important;
+    [data-theme="light"] .theme-ardoise,
+    [data-theme="light"] .theme-slate,
+    [data-theme="light"] .theme-aube,
+    [data-theme="light"] .theme-ciel {
+        background: linear-gradient(135deg, #1E293B 0%, #475569 60%, #64748B 100%);
+        color: #fff;
     }
 
     .profile-banner-inner {
@@ -425,94 +396,66 @@
     }
 
     /* Sélecteur visuel des 12 Thèmes de Prestige */
-    .theme-grid {
+    /* ─── Sélecteur de bannière (4 cartes) ─── */
+    .banner-selector {
         display: grid;
         grid-template-columns: repeat(4, 1fr);
         gap: 12px;
-        margin-bottom: 1.5rem;
+        margin-bottom: 1.25rem;
     }
-    @media (max-width: 900px) {
-        .theme-grid {
-            grid-template-columns: repeat(3, 1fr);
-            gap: 10px;
-        }
+    @media (max-width: 700px) {
+        .banner-selector { grid-template-columns: repeat(2, 1fr); }
     }
-    @media (max-width: 540px) {
-        .theme-grid {
-            grid-template-columns: repeat(2, 1fr);
-            gap: 8px;
-        }
-    }
-    .theme-item {
+    .banner-card {
         position: relative;
-        border-radius: var(--radius-md);
-        min-height: 82px;
+        height: 72px;
+        border-radius: 14px;
         cursor: pointer;
-        border: 2px solid transparent;
-        transition: transform var(--duration-fast) var(--ease-standard),
-                    box-shadow var(--duration-fast) var(--ease-standard),
-                    border-color var(--duration-fast) var(--ease-standard);
         overflow: hidden;
-        display: flex;
-        flex-direction: column;
-        justify-content: flex-end;
-        padding: 10px 10px 8px 10px;
-        box-shadow: var(--shadow-sm);
+        border: 2.5px solid transparent;
+        transition: all 0.22s cubic-bezier(.4,0,.2,1);
+        box-shadow: 0 2px 8px rgba(0,0,0,.12);
     }
-    .theme-item:hover {
-        transform: translateY(-2px);
-        box-shadow: var(--shadow-md);
+    .banner-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 24px rgba(0,0,0,.18);
     }
-    .theme-item.active {
-        border-color: #FFFFFF;
-        box-shadow: 0 0 0 3px var(--accent), 0 8px 20px rgba(37, 99, 235, 0.35);
-        transform: translateY(-2px);
+    .banner-card.active {
+        border-color: var(--accent, #10B981);
+        box-shadow: 0 0 0 3px rgba(16,185,129,.22), 0 8px 24px rgba(0,0,0,.18);
     }
-    .theme-item-name {
-        font-size: 0.80rem;
-        font-weight: 700;
-        line-height: 1.25;
-        letter-spacing: -0.01em;
-        white-space: normal;
-        word-break: break-word;
-        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
-    }
-    .theme-item.theme-aube .theme-item-name,
-    .theme-item.theme-menthe .theme-item-name,
-    .theme-item.theme-lavande .theme-item-name,
-    .theme-item.theme-ciel .theme-item-name {
-        text-shadow: none !important;
-    }
-    .theme-item .theme-check {
+    .banner-card-label {
         position: absolute;
-        top: 6px;
-        right: 6px;
-        width: 22px;
-        height: 22px;
-        border-radius: var(--radius-full);
-        background: #FFFFFF;
-        color: var(--accent);
+        bottom: 0; left: 0; right: 0;
+        padding: 5px 10px;
         font-size: 0.72rem;
-        display: flex;
+        font-weight: 700;
+        color: #fff;
+        background: rgba(0,0,0,.35);
+        backdrop-filter: blur(4px);
+        letter-spacing: .02em;
+        text-transform: uppercase;
+    }
+    .banner-card-check {
+        position: absolute;
+        top: 7px; right: 7px;
+        width: 22px; height: 22px;
+        background: var(--accent, #10B981);
+        border-radius: 50%;
+        display: none;
         align-items: center;
         justify-content: center;
-        box-shadow: 0 2px 5px rgba(0,0,0,0.25);
-        opacity: 0;
-        transform: scale(0.6);
-        transition: opacity var(--duration-fast) var(--ease-standard),
-                    transform var(--duration-fast) var(--ease-standard);
+        font-size: .7rem;
+        color: #fff;
+        box-shadow: 0 2px 6px rgba(0,0,0,.2);
     }
-    .theme-item.active .theme-check {
-        opacity: 1;
-        transform: scale(1);
-    }
-    .theme-item.theme-aube .theme-check,
-    .theme-item.theme-menthe .theme-check,
-    .theme-item.theme-lavande .theme-check,
-    .theme-item.theme-ciel .theme-check {
-        background: #111827;
-        color: #FFFFFF;
-    }
+    .banner-card.active .banner-card-check { display: flex; }
+
+    /* Gradients des 4 cartes */
+    .banner-card-signature { background: linear-gradient(135deg, #0F172A 0%, #1E293B 60%, #0F172A 100%); }
+    .banner-card-emeraude  { background: linear-gradient(135deg, #064E3B 0%, #047857 55%, #10B981 100%); }
+    .banner-card-crepuscule{ background: linear-gradient(135deg, #1E0A3C 0%, #3B0F6B 55%, #6D28D9 100%); }
+    .banner-card-ardoise   { background: linear-gradient(135deg, #1E293B 0%, #334155 60%, #475569 100%); }
 
     /* ─── Zone d'Upload de la Photo de Profil ─── */
     .photo-upload-box {
@@ -752,6 +695,76 @@
         color: var(--text-muted);
         line-height: 1.3;
     }
+
+    /* ═══ Thème Sombre — Visibilité complète profil ═══ */
+    [data-theme="dark"] .profile-card {
+        background: #1A1D23 !important;
+        border-color: #2D3748 !important;
+        color: #F1F5F9 !important;
+    }
+    [data-theme="dark"] .card-title {
+        color: #F1F5F9 !important;
+    }
+    [data-theme="dark"] .card-subtitle {
+        color: #CBD5E1 !important;
+    }
+    [data-theme="dark"] label,
+    [data-theme="dark"] .form-group label {
+        color: #CBD5E1 !important;
+    }
+    [data-theme="dark"] .form-control,
+    [data-theme="dark"] input[type="text"],
+    [data-theme="dark"] input[type="email"],
+    [data-theme="dark"] input[type="password"],
+    [data-theme="dark"] textarea,
+    [data-theme="dark"] select {
+        background: #1E2127 !important;
+        color: #F1F5F9 !important;
+        border-color: #2D3748 !important;
+    }
+    [data-theme="dark"] input::placeholder,
+    [data-theme="dark"] textarea::placeholder {
+        color: #64748B !important;
+    }
+    [data-theme="dark"] .stat-glass-card {
+        background: rgba(255,255,255,0.06) !important;
+        border-color: rgba(255,255,255,0.1) !important;
+    }
+    [data-theme="dark"] .stat-value { color: #F1F5F9 !important; }
+    [data-theme="dark"] .stat-label { color: #94A3B8 !important; }
+    [data-theme="dark"] .profile-user-info h1 { color: #F1F5F9 !important; }
+    [data-theme="dark"] .profile-user-info p  { color: rgba(241,245,249,.85) !important; }
+    [data-theme="dark"] .app-theme-card {
+        background: #22262E !important;
+        border-color: #2D3748 !important;
+        color: #F1F5F9 !important;
+    }
+    [data-theme="dark"] .app-theme-card.active { border-color: #10B981 !important; }
+    [data-theme="dark"] .theme-card-title { color: #F1F5F9 !important; }
+    [data-theme="dark"] .theme-card-desc  { color: #94A3B8 !important; }
+    [data-theme="dark"] .custom-color-card {
+        background: #22262E !important;
+        border-color: #2D3748 !important;
+        color: #CBD5E1 !important;
+    }
+    [data-theme="dark"] .btn-submit {
+        background: linear-gradient(135deg,#059669,#10B981) !important;
+        color: #fff !important;
+    }
+    [data-theme="dark"] .btn-submit-danger {
+        background: linear-gradient(135deg,#B91C1C,#EF4444) !important;
+        color: #fff !important;
+    }
+    [data-theme="dark"] .profile-avatar {
+        border-color: #10B981 !important;
+        box-shadow: 0 0 0 3px rgba(16,185,129,.2), 0 4px 16px rgba(0,0,0,.4) !important;
+    }
+    [data-theme="dark"] .banner-card-label { color: #fff !important; }
+    [data-theme="dark"] p { color: var(--text-secondary); }
+    [data-theme="dark"] h1,[data-theme="dark"] h2,
+    [data-theme="dark"] h3,[data-theme="dark"] h4 {
+        color: var(--text-primary) !important;
+    }
 </style>
 {% endblock %}
 
@@ -759,6 +772,12 @@
 {% include 'partials/sidebar.html' %}
 
 <main class="profile-layout">
+    <div style="margin-bottom:18px;">
+      <a href="{% url 'cv:tableau_de_bord' %}" style="display:inline-flex;align-items:center;gap:8px;padding:9px 20px;border-radius:10px;background:var(--bg-card);border:1.5px solid var(--border-color);color:var(--text-primary);font-size:.875rem;font-weight:600;text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,.07);">
+        <i class="fa-solid fa-arrow-left" style="font-size:.8rem;"></i> Retour au tableau de bord
+      </a>
+    </div>
+
     <!-- En-tête profil dynamique avec bannière / fond personnalisable -->
     <div id="live-profile-banner" 
          class="profile-banner-header theme-{{ user.fond_profil|default:'ocean' }}"
@@ -951,61 +970,38 @@
                 </h2>
                 <p class="card-subtitle">Personnalisez l'ambiance visuelle de votre profil et votre photo de compte.</p>
 
-                <form method="POST" action="{% url 'comptes:profil' %}" enctype="multipart/form-data">
+                <form method="POST" action="{% url 'comptes:profil' %}" enctype="multipart/form-data" id="form-fond-profil">
                     {% csrf_token %}
                     <input type="hidden" name="action" value="fond_profil">
                     <input type="hidden" name="fond_profil" id="selected-fond-input" value="{{ user.fond_profil|default:'ocean' }}">
 
-                    <label style="margin-bottom: 0.6rem; font-weight: 700; color: var(--text-primary);">Choisissez un thème de prestige :</label>
-                    <div class="theme-grid">
-                        <div class="theme-item theme-ocean {% if user.fond_profil == 'ocean' or user.fond_profil == 'gradient-ocean' or not user.fond_profil %}active{% endif %}" onclick="selectProfileTheme('ocean', this)">
-                            <div class="theme-check"><i class="fa-solid fa-check"></i></div>
-                            <span class="theme-item-name">Océan</span>
+                    <label style="margin-bottom:1rem;font-weight:700;font-size:.9rem;color:var(--text-primary);display:block;">Choisissez votre bannière :</label>
+                    <div class="banner-selector">
+
+                        <div class="banner-card banner-card-signature {% if user.fond_profil == 'signature' or user.fond_profil == 'ocean' or not user.fond_profil %}active{% endif %}"
+                             onclick="selectBannerTheme('signature', this)" title="Signature — Noir élégant">
+                            <div class="banner-card-check"><i class="fa-solid fa-check"></i></div>
+                            <div class="banner-card-label">Signature</div>
                         </div>
-                        <div class="theme-item theme-aurore {% if user.fond_profil == 'aurore' or user.fond_profil == 'gradient-aurora' or user.fond_profil == 'aurora' %}active{% endif %}" onclick="selectProfileTheme('aurore', this)">
-                            <div class="theme-check"><i class="fa-solid fa-check"></i></div>
-                            <span class="theme-item-name">Aurore</span>
+
+                        <div class="banner-card banner-card-emeraude {% if user.fond_profil == 'emeraude' or user.fond_profil == 'emerald' or user.fond_profil == 'aurore' or user.fond_profil == 'maille' %}active{% endif %}"
+                             onclick="selectBannerTheme('emeraude', this)" title="Émeraude — Vert CVPro">
+                            <div class="banner-card-check"><i class="fa-solid fa-check"></i></div>
+                            <div class="banner-card-label">Émeraude</div>
                         </div>
-                        <div class="theme-item theme-emeraude {% if user.fond_profil == 'emeraude' or user.fond_profil == 'gradient-emerald' or user.fond_profil == 'emerald' %}active{% endif %}" onclick="selectProfileTheme('emeraude', this)">
-                            <div class="theme-check"><i class="fa-solid fa-check"></i></div>
-                            <span class="theme-item-name">Émeraude</span>
+
+                        <div class="banner-card banner-card-crepuscule {% if user.fond_profil == 'crepuscule' or user.fond_profil == 'royal' or user.fond_profil == 'cyber' or user.fond_profil == 'coucher-de-soleil' %}active{% endif %}"
+                             onclick="selectBannerTheme('crepuscule', this)" title="Crépuscule — Violet royal">
+                            <div class="banner-card-check"><i class="fa-solid fa-check"></i></div>
+                            <div class="banner-card-label">Crépuscule</div>
                         </div>
-                        <div class="theme-item theme-coucher-de-soleil {% if user.fond_profil == 'coucher-de-soleil' or user.fond_profil == 'sunset' or user.fond_profil == 'gradient-sunset' %}active{% endif %}" onclick="selectProfileTheme('coucher-de-soleil', this)">
-                            <div class="theme-check"><i class="fa-solid fa-check"></i></div>
-                            <span class="theme-item-name">Coucher de soleil</span>
+
+                        <div class="banner-card banner-card-ardoise {% if user.fond_profil == 'ardoise' or user.fond_profil == 'slate' or user.fond_profil == 'aube' or user.fond_profil == 'ciel' or user.fond_profil == 'menthe' or user.fond_profil == 'lavande' %}active{% endif %}"
+                             onclick="selectBannerTheme('ardoise', this)" title="Ardoise — Gris anthracite">
+                            <div class="banner-card-check"><i class="fa-solid fa-check"></i></div>
+                            <div class="banner-card-label">Ardoise</div>
                         </div>
-                        <div class="theme-item theme-cyber {% if user.fond_profil == 'cyber' or user.fond_profil == 'neon' or user.fond_profil == 'gradient-neon' %}active{% endif %}" onclick="selectProfileTheme('cyber', this)">
-                            <div class="theme-check"><i class="fa-solid fa-check"></i></div>
-                            <span class="theme-item-name">Cyber</span>
-                        </div>
-                        <div class="theme-item theme-ardoise {% if user.fond_profil == 'ardoise' or user.fond_profil == 'slate' or user.fond_profil == 'gradient-slate' %}active{% endif %}" onclick="selectProfileTheme('ardoise', this)">
-                            <div class="theme-check"><i class="fa-solid fa-check"></i></div>
-                            <span class="theme-item-name">Ardoise</span>
-                        </div>
-                        <div class="theme-item theme-maille {% if user.fond_profil == 'maille' or user.fond_profil == 'mesh' or user.fond_profil == 'gradient-mesh' %}active{% endif %}" onclick="selectProfileTheme('maille', this)">
-                            <div class="theme-check"><i class="fa-solid fa-check"></i></div>
-                            <span class="theme-item-name">Maille</span>
-                        </div>
-                        <div class="theme-item theme-royal {% if user.fond_profil == 'royal' or user.fond_profil == 'gradient-royal' %}active{% endif %}" onclick="selectProfileTheme('royal', this)">
-                            <div class="theme-check"><i class="fa-solid fa-check"></i></div>
-                            <span class="theme-item-name">Royal</span>
-                        </div>
-                        <div class="theme-item theme-aube {% if user.fond_profil == 'aube' %}active{% endif %}" onclick="selectProfileTheme('aube', this)">
-                            <div class="theme-check"><i class="fa-solid fa-check"></i></div>
-                            <span class="theme-item-name">Aube</span>
-                        </div>
-                        <div class="theme-item theme-menthe {% if user.fond_profil == 'menthe' %}active{% endif %}" onclick="selectProfileTheme('menthe', this)">
-                            <div class="theme-check"><i class="fa-solid fa-check"></i></div>
-                            <span class="theme-item-name">Menthe</span>
-                        </div>
-                        <div class="theme-item theme-lavande {% if user.fond_profil == 'lavande' %}active{% endif %}" onclick="selectProfileTheme('lavande', this)">
-                            <div class="theme-check"><i class="fa-solid fa-check"></i></div>
-                            <span class="theme-item-name">Lavande</span>
-                        </div>
-                        <div class="theme-item theme-ciel {% if user.fond_profil == 'ciel' %}active{% endif %}" onclick="selectProfileTheme('ciel', this)">
-                            <div class="theme-check"><i class="fa-solid fa-check"></i></div>
-                            <span class="theme-item-name">Ciel</span>
-                        </div>
+
                     </div>
 
                     <!-- Couleur sur-mesure -->
@@ -1181,24 +1177,76 @@
     }
 
     // ─── Gestion des 12 Thèmes de Prestige ──────────────────────────────
-    function selectProfileTheme(themeKey, el) {
-        document.querySelectorAll('.theme-item').forEach(item => item.classList.remove('active'));
+    function selectBannerTheme(themeKey, el) {
+        document.querySelectorAll('.banner-card').forEach(item => item.classList.remove('active'));
         if (el) el.classList.add('active');
 
-        document.getElementById('selected-fond-input').value = themeKey;
+        const hiddenInput = document.getElementById('selected-fond-input');
+        if (hiddenInput) hiddenInput.value = themeKey;
 
+        // Mise à jour visuelle instantanée de la bannière
         const banner = document.getElementById('live-profile-banner');
         if (banner) {
-            banner.className = 'profile-banner-header theme-' + themeKey;
-            banner.style.backgroundImage = 'none';
+            const themeMap = {
+                'signature':  'theme-signature',
+                'emeraude':   'theme-emeraude',
+                'crepuscule': 'theme-crepuscule',
+                'ardoise':    'theme-ardoise'
+            };
+            banner.className = 'profile-banner-header ' + (themeMap[themeKey] || 'theme-signature');
+            banner.style.backgroundImage = '';
             banner.style.background = '';
             banner.style.color = '';
         }
+
+        // Auto-sauvegarde instantanée via AJAX POST
+        const form = document.getElementById('form-fond-profil');
+        if (form) {
+            const formData = new FormData(form);
+            fetch(form.action, {
+                method: 'POST',
+                body: formData,
+                headers: { 'X-CSRFToken': formData.get('csrfmiddlewaretoken') }
+            }).then(r => {
+                if (r.ok) {
+                    // Feedback visuel de sauvegarde
+                    if (el) {
+                        const orig = el.style.outline;
+                        el.style.outline = '3px solid #10B981';
+                        setTimeout(() => { el.style.outline = orig; }, 1200);
+                    }
+                    showBannerToast('✅ Bannière sauvegardée !');
+                }
+            }).catch(() => {
+                // Fallback : soumission classique du formulaire
+                if (form) form.submit();
+            });
+        }
+    }
+
+    function showBannerToast(msg) {
+        let toast = document.getElementById('banner-save-toast');
+        if (!toast) {
+            toast = document.createElement('div');
+            toast.id = 'banner-save-toast';
+            toast.style.cssText = 'position:fixed;bottom:24px;right:24px;padding:12px 20px;'
+                + 'background:#10B981;color:#fff;border-radius:12px;font-size:.875rem;'
+                + 'font-weight:700;z-index:9999;box-shadow:0 8px 24px rgba(16,185,129,.35);'
+                + 'transition:all .3s ease;';
+            document.body.appendChild(toast);
+        }
+        toast.textContent = msg;
+        toast.style.opacity = '1';
+        toast.style.transform = 'translateY(0)';
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            toast.style.transform = 'translateY(8px)';
+        }, 2500);
     }
 
     // ─── Couleur Sur-Mesure avec Dégradé Automatique & Contraste WCAG ────
     function applyCustomColor(hex) {
-        document.querySelectorAll('.theme-item').forEach(item => item.classList.remove('active'));
+        document.querySelectorAll('.banner-card').forEach(item => item.classList.remove('active'));
         document.getElementById('selected-fond-input').value = 'custom-color';
 
         const res = computeGradientAndLuminance(hex);

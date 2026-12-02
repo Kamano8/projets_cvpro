@@ -1,34 +1,14 @@
-import os
 import logging
 from django.core.mail import EmailMessage
 from django.conf import settings
 
-from pathlib import Path
-from dotenv import load_dotenv
-
 logger = logging.getLogger(__name__)
 
 
-def recharger_config_email():
-    """Recharge à chaud le fichier .env pour prendre en compte les changements sans redémarrer Django."""
-    try:
-        base_dir = getattr(settings, 'BASE_DIR', None)
-        if base_dir:
-            env_file = Path(base_dir).parent / '.env'
-            if env_file.exists():
-                load_dotenv(env_file, override=True)
-                settings.EMAIL_BACKEND = os.environ.get('EMAIL_BACKEND', getattr(settings, 'EMAIL_BACKEND', 'django.core.mail.backends.smtp.EmailBackend'))
-                settings.EMAIL_HOST = os.environ.get('EMAIL_HOST', getattr(settings, 'EMAIL_HOST', 'smtp.gmail.com'))
-                settings.EMAIL_PORT = int(os.environ.get('EMAIL_PORT', getattr(settings, 'EMAIL_PORT', 587)))
-                settings.EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', 'True') == 'True'
-                settings.EMAIL_USE_SSL = os.environ.get('EMAIL_USE_SSL', 'False') == 'True'
-                settings.EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '').strip()
-                settings.EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '').replace(' ', '').strip()
-                settings.DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL') or (
-                    f'CVPro <{settings.EMAIL_HOST_USER}>' if settings.EMAIL_HOST_USER else 'CVPro <noreply@CVPro.com>'
-                )
-    except Exception as e:
-        logger.warning("Impossible de recharger la configuration email depuis .env : %s", e)
+# BUGFIX : La fonction recharger_config_email() a été supprimée.
+# Elle modifiait settings.* à chaud depuis un service, ce qui est thread-unsafe
+# avec Gunicorn multi-workers. Les settings email sont correctement chargés
+# depuis les variables d'environnement dans base.py au démarrage du serveur.
 
 
 
@@ -43,8 +23,8 @@ def envoyer_email_bienvenue(user, request=None):
         logger.warning("Impossible d'envoyer l'email de bienvenue : utilisateur %s sans email.", getattr(user, 'username', 'inconnu'))
         return False
 
-    recharger_config_email()
-
+    # BUGFIX : recharger_config_email() supprimée (thread-unsafe en prod multi-workers).
+    # Les settings email sont correctement chargés depuis .env au démarrage.
     try:
         from gestion.models import ParametresSite
         params = ParametresSite.get_solo()

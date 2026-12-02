@@ -208,9 +208,13 @@
 
     <div class="photo-frame">
       
-        <div class="monogram">
+        {% if cv.photo %}
+      <img src="{{ cv.photo.url }}" alt="Photo de profil" class="user-photo cv-photo" data-cv="photo" style="object-fit:cover; display:block;">
+      {% else %}
+      <div class="monogram">
           {{ cv.prenom|default:''|slice:':1' }}{{ cv.nom|default:''|slice:':1' }}
         </div>
+      {% endif %}
     </div>
   </header>
 

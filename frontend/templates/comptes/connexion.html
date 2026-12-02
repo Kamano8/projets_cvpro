@@ -213,6 +213,17 @@
         transition: color 0.15s;
     }
     .auth-back a:hover { color: var(--text-primary); }
+
+    .forgot-password {
+        display: block;
+        margin: -8px 0 18px;
+        color: var(--accent);
+        font-size: 13px;
+        font-weight: 600;
+        text-align: right;
+        text-decoration: none;
+    }
+    .forgot-password:hover { text-decoration: underline; }
 </style>
 {% endblock %}
 
@@ -272,6 +283,8 @@
                            autocomplete="current-password"
                            placeholder="Votre mot de passe">
                 </div>
+
+                <a class="forgot-password" href="{% url 'comptes:password_reset' %}">Mot de passe oublié ?</a>
 
                 <button type="submit" class="btn-auth">Se connecter</button>
             </form>

@@ -3,6 +3,8 @@ Routage d'URL pour l'espace d'administration CVPro (/gestion/).
 """
 
 from django.urls import path
+from django.urls import reverse_lazy
+from django.contrib.auth import views as auth_views
 from . import (
     views_auth, views_dashboard, views_parametres, views_journal,
     views_utilisateurs, views_modules, views_support, views_campagnes
@@ -16,6 +18,21 @@ urlpatterns = [
 
     # Authentification & 2FA
     path('connexion/', views_auth.connexion_admin_vue, name='connexion'),
+    path('mot-de-passe/oublie/', views_auth.AdminPasswordResetView.as_view(
+        success_url=reverse_lazy('gestion:password_reset_done'),
+    ), name='password_reset'),
+    path('mot-de-passe/oublie/termine/', auth_views.PasswordResetDoneView.as_view(
+        template_name='gestion/password_reset_status.html',
+        extra_context={'reset_complete': False},
+    ), name='password_reset_done'),
+    path('mot-de-passe/reinitialiser/<uidb64>/<token>/', auth_views.PasswordResetConfirmView.as_view(
+        template_name='gestion/password_reset_confirm.html',
+        success_url=reverse_lazy('gestion:password_reset_complete'),
+    ), name='password_reset_confirm'),
+    path('mot-de-passe/reinitialiser/termine/', auth_views.PasswordResetCompleteView.as_view(
+        template_name='gestion/password_reset_status.html',
+        extra_context={'reset_complete': True},
+    ), name='password_reset_complete'),
     path('2fa/', views_auth.verification_2fa_vue, name='verification_2fa'),
     path('2fa/whatsapp/', views_auth.envoyer_code_whatsapp_vue, name='envoyer_code_whatsapp'),
     path('2fa/email-secours/', views_auth.envoyer_code_email_vue, name='envoyer_code_email'),

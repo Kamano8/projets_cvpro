@@ -3,15 +3,16 @@
 {% block titre %}Curriculum vitae - CVPro{% endblock %}
 
 {% block extra_css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    
+
     .dashboard {
         display: flex;
         min-height: 100vh;
         background: var(--bg-body);
     }
-    
+
     /* ===== MAIN CONTENT ===== */
     .main-content {
         flex: 1;
@@ -19,7 +20,7 @@
         padding: 2.2rem 3rem 4rem;
         max-width: 1400px;
     }
-    
+
     .main-header {
         display: flex;
         justify-content: space-between;
@@ -28,7 +29,7 @@
         flex-wrap: wrap;
         gap: 1rem;
     }
-    
+
     .main-header-title {
         display: flex;
         align-items: baseline;
@@ -50,8 +51,8 @@
         padding: 0.25rem 0.65rem;
         border-radius: 9999px;
     }
-    
-    /* ===== VIEW TOGGLE CONTROLS (Grille / Liste) ===== */
+
+    /* ===== VIEW TOGGLE ===== */
     .view-toggle {
         display: inline-flex;
         background: var(--bg-surface-2);
@@ -61,7 +62,7 @@
         gap: 4px;
         box-shadow: var(--shadow-sm);
     }
-    
+
     .view-btn {
         background: transparent;
         border: none;
@@ -78,193 +79,64 @@
         transition: all 0.18s ease;
         line-height: 1;
     }
-    
+
     .view-btn:hover {
         color: var(--text-primary);
         background: var(--bg-surface);
     }
-    
+
     .view-btn.active {
         background: var(--accent) !important;
-        color: var(--accent-text) !important;
+        color: var(--accent-text, #ffffff) !important;
         box-shadow: 0 2px 8px rgba(47, 91, 234, 0.28);
     }
 
-    .view-btn svg {
-        transition: transform 0.15s ease;
-    }
-    .view-btn:hover svg {
-        transform: scale(1.05);
-    }
+    .view-btn svg { transition: transform 0.15s ease; }
+    .view-btn:hover svg { transform: scale(1.05); }
 
-    /* ===== MODE 1 : GRILLE (DEFAULT) ===== */
+    /* ===== GRILLE (DEFAULT) ===== */
     .cv-container {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
         gap: 1.75rem;
         transition: all 0.25s ease;
     }
-    
+
     .cv-card {
         background: var(--bg-surface);
         border: 1px solid var(--border);
         border-radius: 16px;
-        overflow: hidden;
+        overflow: visible;
         box-shadow: var(--shadow-sm);
         transition: all 0.22s ease;
         cursor: pointer;
         display: flex;
         flex-direction: column;
+        position: relative;
     }
-    
+
     .cv-card:hover {
         transform: translateY(-4px);
         border-color: var(--accent);
         box-shadow: var(--shadow-md);
     }
-    
+
+    .cv-card.menu-open,
+    .cv-card:has(.cv-card-menu-wrapper.open) {
+        z-index: 50;
+    }
+
+    /* ===== PREVIEW ===== */
     .cv-card-preview {
-        height: 290px;
+        height: 260px;
         background: var(--bg-preview, #EDEBE6);
-        padding: 12px;
+        padding: 10px;
         position: relative;
         overflow: hidden;
         border-bottom: 1px solid var(--border);
-    }
-    
-    .cv-card-actions {
-        position: absolute;
-        bottom: 12px;
-        right: 12px;
-        display: flex;
-        gap: 0.4rem;
-        opacity: 0;
-        transform: translateY(4px);
-        transition: all 0.2s ease;
-        z-index: 10;
-    }
-    
-    .cv-card:hover .cv-card-actions {
-        opacity: 1;
-        transform: translateY(0);
-    }
-    
-    .cv-card-actions button,
-    .cv-card-actions a {
-        width: 32px;
-        height: 32px;
-        border-radius: 10px;
-        border: 1px solid rgba(0,0,0,0.06);
-        background: #ffffff;
-        box-shadow: 0 4px 10px rgba(0,0,0,0.12);
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 0.85rem;
-        text-decoration: none;
-        color: #334155;
-        transition: all 0.18s ease;
-    }
-    
-    .cv-card-actions button:hover,
-    .cv-card-actions a:hover {
-        transform: scale(1.1);
-        background: #0F172A;
-        color: #ffffff;
+        border-radius: 16px 16px 0 0;
     }
 
-    .cv-card-actions button.btn-delete:hover,
-    .cv-card-actions a.btn-delete:hover {
-        background: #EF4444 !important;
-        color: #ffffff !important;
-    }
-    
-    .cv-card-info {
-        padding: 1.1rem 1.25rem;
-        background: #ffffff;
-    }
-    
-    .cv-card-info h3 {
-        font-size: 0.98rem;
-        font-weight: 700;
-        color: #0F172A;
-        margin-bottom: 0.35rem;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-    
-    .cv-card-info p {
-        color: #64748B;
-        font-size: 0.8rem;
-        display: flex;
-        align-items: center;
-        gap: 4px;
-    }
-
-    .cv-card-meta-extra {
-        display: none;
-    }
-    
-    /* Card Nouveau en Grille */
-    .cv-card-new {
-        border: 2px dashed #CBD5E1;
-        background: rgba(255, 255, 255, 0.6);
-        border-radius: 16px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        height: 100%;
-        min-height: 360px;
-        color: #4F46E5;
-        text-decoration: none;
-        transition: all 0.22s ease;
-        padding: 2rem 1.5rem;
-        text-align: center;
-    }
-    
-    .cv-card-new:hover {
-        border-color: #4F46E5;
-        background: rgba(79, 70, 229, 0.04);
-        transform: translateY(-4px);
-        box-shadow: 0 10px 25px rgba(79, 70, 229, 0.1);
-    }
-    
-    .cv-card-new .plus-icon-circle {
-        width: 58px;
-        height: 58px;
-        border-radius: 50%;
-        background: rgba(79, 70, 229, 0.1);
-        color: #4F46E5;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.8rem;
-        margin-bottom: 1rem;
-        transition: all 0.22s ease;
-    }
-
-    .cv-card-new:hover .plus-icon-circle {
-        background: #4F46E5;
-        color: #ffffff;
-        transform: scale(1.08);
-    }
-    
-    .cv-card-new span.new-cv-title {
-        font-size: 0.95rem;
-        font-weight: 700;
-        color: #0F172A;
-    }
-
-    .cv-card-new span.new-cv-sub {
-        font-size: 0.8rem;
-        color: #64748B;
-        margin-top: 0.25rem;
-    }
-    
-    /* Mini CV dans preview via iframe */
     .template-iframe-container {
         width: 100%;
         height: 100%;
@@ -278,7 +150,7 @@
     .template-iframe-scale {
         width: 794px;
         height: 1123px;
-        transform: scale(0.32);
+        transform: scale(0.30);
         transform-origin: top left;
         pointer-events: none;
     }
@@ -290,11 +162,222 @@
         background: white;
     }
 
-    /* ===== MODE 2 : VUE EN LISTE (DYNAMIQUE) ===== */
+    /* ===== INFO + MENU ===== */
+    .cv-card-info {
+        padding: 0.9rem 1rem;
+        background: var(--bg-surface);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        justify-content: space-between;
+        border-radius: 0 0 16px 16px;
+        flex-shrink: 0;
+    }
+
+    .cv-card-info-text {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .cv-card-info-text h3 {
+        font-size: 0.92rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin: 0 0 0.2rem 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .cv-card-info-text p {
+        color: var(--text-secondary);
+        font-size: 0.75rem;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .cv-card-meta-extra {
+        display: none;
+    }
+
+    /* ===== MENU TROIS POINTS ===== */
+    .cv-card-menu-wrapper {
+        position: relative;
+        flex-shrink: 0;
+    }
+
+    .cv-menu-trigger {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        border: 1.5px solid var(--border, #E2E8F0);
+        background: var(--bg-surface-2, #F1F5F9);
+        color: var(--text-secondary, #64748B);
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.9rem;
+        transition: all 0.18s ease;
+        flex-shrink: 0;
+    }
+
+    .cv-menu-trigger:hover,
+    .cv-card-menu-wrapper.open .cv-menu-trigger {
+        background: #10B981;
+        border-color: #10B981;
+        color: #ffffff;
+    }
+
+    .cv-dropdown-menu {
+        position: absolute;
+        bottom: calc(100% + 6px);
+        top: auto;
+        right: 0;
+        min-width: 185px;
+        background: var(--bg-surface, #ffffff);
+        border: 1px solid var(--border, #E2E8F0);
+        border-radius: 12px;
+        padding: 6px;
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+        display: none;
+        flex-direction: column;
+        gap: 2px;
+        z-index: 999;
+    }
+
+    .cv-card-menu-wrapper.open .cv-dropdown-menu {
+        display: flex;
+        animation: cvMenuFadeIn 0.15s ease-out;
+    }
+
+    @keyframes cvMenuFadeIn {
+        from { opacity: 0; transform: translateY(-4px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .cv-dropdown-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 12px;
+        border-radius: 8px;
+        font-size: 0.83rem;
+        font-weight: 600;
+        color: var(--text-primary, #0F172A);
+        text-decoration: none;
+        background: transparent;
+        border: none;
+        width: 100%;
+        text-align: left;
+        cursor: pointer;
+        transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .cv-dropdown-item:hover {
+        background: var(--bg-surface-2, #F1F5F9);
+        color: #10B981;
+    }
+
+    .cv-dropdown-item.danger { color: #EF4444; }
+    .cv-dropdown-item.danger:hover {
+        background: rgba(239, 68, 68, 0.12);
+        color: #EF4444;
+    }
+
+    .cv-dropdown-divider {
+        height: 1px;
+        background: var(--border, #E2E8F0);
+        margin: 4px 0;
+    }
+
+    /* Dark mode menu */
+    [data-theme="dark"] .cv-menu-trigger {
+        background: #22262E;
+        border-color: #2D3748;
+        color: #94A3B8;
+    }
+    [data-theme="dark"] .cv-dropdown-menu {
+        background: #1A1D23;
+        border-color: #2D3748;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    }
+    [data-theme="dark"] .cv-dropdown-item { color: #F1F5F9; }
+    [data-theme="dark"] .cv-dropdown-item:hover { background: #22262E; color: #10B981; }
+    [data-theme="dark"] .cv-dropdown-item.danger { color: #F87171; }
+    [data-theme="dark"] .cv-dropdown-item.danger:hover {
+        background: rgba(239, 68, 68, 0.18);
+        color: #F87171;
+    }
+    [data-theme="dark"] .cv-dropdown-divider { background: #2D3748; }
+
+    /* ===== CARD CRÉER NOUVEAU ===== */
+    .cv-card-new {
+        border: 2px dashed var(--border, #CBD5E1);
+        background: var(--bg-surface, rgba(255,255,255,0.6));
+        border-radius: 16px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        min-height: 350px;
+        color: var(--accent, #4F46E5);
+        text-decoration: none;
+        transition: all 0.22s ease;
+        padding: 2rem 1.5rem;
+        text-align: center;
+        gap: 0;
+    }
+
+    .cv-card-new:hover {
+        border-color: var(--accent, #4F46E5);
+        background: rgba(79, 70, 229, 0.04);
+        transform: translateY(-4px);
+        box-shadow: 0 10px 25px rgba(79, 70, 229, 0.1);
+    }
+
+    .cv-card-new .plus-icon-circle {
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        background: rgba(79, 70, 229, 0.1);
+        color: var(--accent, #4F46E5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+        margin-bottom: 1rem;
+        transition: all 0.22s ease;
+    }
+
+    .cv-card-new:hover .plus-icon-circle {
+        background: var(--accent, #4F46E5);
+        color: #ffffff;
+        transform: scale(1.08);
+    }
+
+    .cv-card-new span.new-cv-title {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: var(--text-primary, #0F172A);
+    }
+
+    .cv-card-new span.new-cv-sub {
+        font-size: 0.8rem;
+        color: var(--text-secondary, #64748B);
+        margin-top: 0.25rem;
+    }
+
+    /* ===== VUE LISTE ===== */
     .cv-container.view-list {
         display: flex !important;
         flex-direction: column !important;
-        gap: 0.9rem !important;
+        gap: 0.75rem !important;
     }
 
     .cv-container.view-list .cv-card-new {
@@ -304,14 +387,14 @@
         flex-direction: row !important;
         justify-content: flex-start !important;
         gap: 1rem !important;
-        border-radius: 14px !important;
+        border-radius: 12px !important;
         text-align: left !important;
     }
 
     .cv-container.view-list .cv-card-new .plus-icon-circle {
-        width: 38px !important;
-        height: 38px !important;
-        font-size: 1.3rem !important;
+        width: 36px !important;
+        height: 36px !important;
+        font-size: 1.2rem !important;
         margin-bottom: 0 !important;
         flex-shrink: 0 !important;
     }
@@ -324,228 +407,148 @@
     .cv-container.view-list .cv-card {
         flex-direction: row !important;
         align-items: center !important;
-        justify-content: space-between !important;
-        padding: 0.85rem 1.4rem !important;
-        border-radius: 14px !important;
-        border: 1px solid #E2E8F0 !important;
-        box-shadow: 0 1px 4px rgba(0,0,0,0.03) !important;
+        padding: 0.75rem 1.2rem !important;
+        border-radius: 12px !important;
         height: auto !important;
-        gap: 1.25rem !important;
+        gap: 1rem !important;
+        overflow: visible !important;
     }
 
     .cv-container.view-list .cv-card:hover {
-        transform: translateX(4px) translateY(0) !important;
-        box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08) !important;
-        border-color: #CBD5E1 !important;
+        transform: translateX(3px) translateY(0) !important;
     }
 
     .cv-container.view-list .cv-card-preview {
-        width: 50px !important;
-        height: 64px !important;
+        width: 48px !important;
+        height: 60px !important;
         padding: 2px !important;
-        border-radius: 8px !important;
+        border-radius: 6px !important;
         border-bottom: none !important;
-        border: 1px solid #E2E8F0 !important;
+        border: 1px solid var(--border) !important;
         flex-shrink: 0 !important;
         overflow: hidden !important;
+        min-height: unset !important;
     }
 
     .cv-container.view-list .cv-card-preview .template-iframe-scale {
-        transform: scale(0.063) !important;
-    }
-
-    .cv-container.view-list .cv-card-preview .cv-card-actions {
-        display: none !important;
+        transform: scale(0.06) !important;
     }
 
     .cv-container.view-list .cv-card-info {
         flex: 1 !important;
         padding: 0 !important;
-        display: flex !important;
-        flex-direction: column !important;
-        gap: 0.25rem !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        gap: 0.5rem !important;
     }
 
-    .cv-container.view-list .cv-card-info h3 {
-        font-size: 1.05rem !important;
-        margin-bottom: 0 !important;
+    .cv-container.view-list .cv-card-info-text h3 {
+        font-size: 1rem !important;
+        margin-bottom: 0.1rem !important;
     }
 
     .cv-container.view-list .cv-card-meta-extra {
         display: flex !important;
         align-items: center !important;
-        gap: 0.75rem !important;
-        margin-top: 0.15rem !important;
+        gap: 0.5rem !important;
+        margin-top: 0.1rem !important;
     }
 
-    .cv-container.view-list .cv-tag-modele {
-        background: #F1F5F9;
-        color: #475569;
-        font-size: 0.75rem;
+    .cv-tag-modele {
+        background: var(--bg-surface-2, #F1F5F9);
+        color: var(--text-secondary, #475569);
+        font-size: 0.72rem;
         font-weight: 700;
-        padding: 0.2rem 0.55rem;
+        padding: 0.15rem 0.5rem;
         border-radius: 6px;
         text-transform: capitalize;
     }
 
-    .cv-container.view-list .cv-list-actions {
-        display: flex !important;
-        align-items: center !important;
-        gap: 0.5rem !important;
-        flex-shrink: 0 !important;
+    /* Actions en mode liste */
+    .cv-list-actions {
+        display: none;
+        align-items: center;
+        gap: 0.4rem;
+        flex-shrink: 0;
     }
 
-    .cv-container:not(.view-list) .cv-list-actions {
-        display: none;
+    .cv-container.view-list .cv-list-actions {
+        display: flex !important;
     }
 
     .cv-list-btn {
         display: inline-flex;
         align-items: center;
-        gap: 6px;
-        padding: 0.5rem 0.85rem;
+        gap: 5px;
+        padding: 0.42rem 0.75rem;
         border-radius: 8px;
-        font-size: 0.82rem;
+        font-size: 0.8rem;
         font-weight: 600;
         text-decoration: none;
-        border: 1px solid #E2E8F0;
-        background: #ffffff;
-        color: #334155;
+        border: 1px solid var(--border, #E2E8F0);
+        background: var(--bg-surface, #ffffff);
+        color: var(--text-primary, #334155);
         cursor: pointer;
         transition: all 0.18s ease;
+        white-space: nowrap;
     }
 
     .cv-list-btn:hover {
-        background: #0F172A;
+        background: var(--text-primary, #0F172A);
         color: #ffffff;
-        border-color: #0F172A;
+        border-color: var(--text-primary, #0F172A);
     }
 
     .cv-list-btn.btn-primary-action {
-        background: #4F46E5;
+        background: var(--accent, #4F46E5);
         color: #ffffff;
-        border-color: #4F46E5;
+        border-color: var(--accent, #4F46E5);
     }
     .cv-list-btn.btn-primary-action:hover {
         background: #4338CA;
         border-color: #4338CA;
     }
 
+    .cv-list-btn.btn-danger-action {
+        color: #EF4444;
+        border-color: rgba(239,68,68,0.3);
+    }
     .cv-list-btn.btn-danger-action:hover {
         background: #EF4444;
         color: #ffffff;
         border-color: #EF4444;
     }
 
-    /* ─── RESPONSIVE : TOUS ÉCRANS (Android, iPhone, iPad, Tablettes) ─── */
+    /* ===== RESPONSIVE ===== */
     @media (max-width: 1024px) {
-        .main-content {
-            padding: 1.75rem 2rem 4rem;
-        }
-        .cv-container {
-            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-            gap: 1.25rem;
-        }
+        .main-content { padding: 1.75rem 2rem 4rem; }
+        .cv-container { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1.25rem; }
     }
 
     @media (max-width: 768px) {
-        .main-content {
-            padding: 1.25rem 1rem 6rem;
-        }
-        .main-header {
-            margin-bottom: 1.25rem;
-            gap: 0.75rem;
-        }
-        .main-header h1 {
-            font-size: 1.45rem;
-        }
-        .view-btn {
-            padding: 0.4rem 0.65rem;
-        }
-
-        /* En Grille sur mobile : 2 colonnes ou 1 colonne fluide */
-        .cv-container {
-            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-            gap: 0.85rem;
-        }
-        .cv-card {
-            border-radius: 12px;
-        }
-        .cv-card-preview {
-            height: 200px;
-            padding: 6px;
-        }
-        .cv-card-preview .template-iframe-scale {
-            transform: scale(0.23);
-        }
-        /* Sur mobile tactile, les boutons d'action sont toujours visibles */
-        .cv-card-actions {
-            opacity: 1 !important;
-            transform: none !important;
-            bottom: 8px;
-            right: 8px;
-            gap: 0.25rem;
-        }
-        .cv-card-actions button,
-        .cv-card-actions a {
-            width: 28px;
-            height: 28px;
-            font-size: 0.75rem;
-        }
-        .cv-card-info {
-            padding: 0.75rem 0.85rem;
-        }
-        .cv-card-info h3 {
-            font-size: 0.88rem;
-        }
-        .cv-card-info p {
-            font-size: 0.72rem;
-        }
-        .cv-card-new {
-            min-height: 200px;
-            padding: 1rem 0.75rem;
-        }
-        .cv-card-new .plus-icon-circle {
-            width: 44px;
-            height: 44px;
-            font-size: 1.4rem;
-            margin-bottom: 0.5rem;
-        }
-        .cv-card-new span.new-cv-title {
-            font-size: 0.85rem;
-        }
-        .cv-card-new span.new-cv-sub {
-            display: none;
-        }
-
-        /* En Liste sur mobile */
-        .cv-container.view-list .cv-card {
-            flex-wrap: wrap;
-            padding: 0.75rem 0.85rem !important;
-            gap: 0.65rem !important;
-        }
-        .cv-container.view-list .cv-list-actions {
-            width: 100%;
-            justify-content: flex-end;
-            padding-top: 0.5rem;
-            border-top: 1px solid #F1F5F9;
-        }
-        .cv-container.view-list .cv-list-btn {
-            padding: 0.4rem 0.65rem;
-            font-size: 0.78rem;
-        }
+        .main-content { padding: 1.25rem 1rem 6rem; }
+        .main-header { margin-bottom: 1.25rem; gap: 0.75rem; }
+        .main-header h1 { font-size: 1.45rem; }
+        .cv-container { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.85rem; }
+        .cv-card { border-radius: 12px; }
+        .cv-card-preview { height: 190px; padding: 6px; }
+        .cv-card-preview .template-iframe-scale { transform: scale(0.22); }
+        .cv-card-info { padding: 0.65rem 0.75rem; }
+        .cv-card-info-text h3 { font-size: 0.84rem; }
+        .cv-card-info-text p { font-size: 0.7rem; }
+        .cv-card-new { min-height: 200px; padding: 1rem 0.75rem; }
+        .cv-card-new .plus-icon-circle { width: 44px; height: 44px; font-size: 1.4rem; margin-bottom: 0.5rem; }
+        .cv-card-new span.new-cv-title { font-size: 0.85rem; }
+        .cv-card-new span.new-cv-sub { display: none; }
+        .cv-container.view-list .cv-card { padding: 0.65rem 0.85rem !important; gap: 0.65rem !important; flex-wrap: wrap; }
+        .cv-container.view-list .cv-list-actions { width: 100%; justify-content: flex-end; padding-top: 0.4rem; border-top: 1px solid var(--border); }
+        .cv-list-btn { padding: 0.35rem 0.6rem; font-size: 0.75rem; }
     }
 
     @media (max-width: 380px) {
-        .cv-container {
-            grid-template-columns: 1fr;
-        }
-        .cv-card-preview {
-            height: 240px;
-        }
-        .cv-card-preview .template-iframe-scale {
-            transform: scale(0.28);
-        }
+        .cv-container { grid-template-columns: 1fr; }
+        .cv-card-preview { height: 230px; }
+        .cv-card-preview .template-iframe-scale { transform: scale(0.27); }
     }
 </style>
 {% endblock %}
@@ -554,7 +557,7 @@
 <div class="dashboard">
     <!-- Sidebar -->
     {% include 'partials/sidebar.html' %}
-    
+
     <!-- Main Content -->
     <main class="main-content">
         <div class="main-header">
@@ -564,42 +567,43 @@
                 <span class="cv-count-badge">{{ cvs|length }} CV</span>
                 {% endif %}
             </div>
-            
+
             <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
                 {% if user.a_acces_gestion %}
-                <a href="{% url 'gestion:dashboard' %}" style="display: inline-flex; align-items: center; gap: 6px; padding: 0.5rem 0.95rem; border-radius: 10px; background: rgba(37, 99, 235, 0.12); color: #2563EB; border: 1px solid rgba(59, 130, 246, 0.35); text-decoration: none; font-size: 0.85rem; font-weight: 700; transition: all 0.2s;" title="Retourner à votre tableau de bord personnel d'administration">
+                <a href="{% url 'gestion:dashboard' %}" style="display: inline-flex; align-items: center; gap: 6px; padding: 0.5rem 0.95rem; border-radius: 10px; background: rgba(37, 99, 235, 0.12); color: #2563EB; border: 1px solid rgba(59, 130, 246, 0.35); text-decoration: none; font-size: 0.85rem; font-weight: 700; transition: all 0.2s;" title="Tableau de bord admin">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
                     <span>Tableau de bord Admin</span>
                 </a>
                 {% endif %}
 
-                <!-- Switch d'affichage Grille / Liste -->
+                <!-- Toggle Grille / Liste -->
                 <div class="view-toggle" role="group" aria-label="Mode d'affichage">
-                <button type="button" class="view-btn active" id="btn-view-grid" onclick="switchCvView('grid')" title="Vue en grille">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
-                        <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
-                        <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
-                        <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
-                    </svg>
-                </button>
-                <button type="button" class="view-btn" id="btn-view-list" onclick="switchCvView('list')" title="Vue en liste">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="8" y1="6" x2="21" y2="6"></line>
-                        <line x1="8" y1="12" x2="21" y2="12"></line>
-                        <line x1="8" y1="18" x2="21" y2="18"></line>
-                        <circle cx="4" cy="6" r="1.5" fill="currentColor"></circle>
-                        <circle cx="4" cy="12" r="1.5" fill="currentColor"></circle>
-                        <circle cx="4" cy="18" r="1.5" fill="currentColor"></circle>
-                    </svg>
-                </button>
+                    <button type="button" class="view-btn active" id="btn-view-grid" onclick="switchCvView('grid')" title="Vue en grille">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                            <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+                            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+                        </svg>
+                    </button>
+                    <button type="button" class="view-btn" id="btn-view-list" onclick="switchCvView('list')" title="Vue en liste">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="8" y1="6" x2="21" y2="6"></line>
+                            <line x1="8" y1="12" x2="21" y2="12"></line>
+                            <line x1="8" y1="18" x2="21" y2="18"></line>
+                            <circle cx="4" cy="6" r="1.5" fill="currentColor"></circle>
+                            <circle cx="4" cy="12" r="1.5" fill="currentColor"></circle>
+                            <circle cx="4" cy="18" r="1.5" fill="currentColor"></circle>
+                        </svg>
+                    </button>
+                </div>
             </div>
         </div>
-    </div>
-        
-        <!-- Conteneur des CV avec bascule dynamique Grille / Liste -->
+
+        <!-- Conteneur des CV -->
         <div class="cv-container" id="cv-container">
-            <!-- Card Nouveau -->
+
+            <!-- Card Nouveau CV -->
             <a href="{% url 'cv:creer_cv' %}" class="cv-card cv-card-new">
                 <div class="plus-icon-circle">+</div>
                 <div class="new-cv-text">
@@ -607,79 +611,134 @@
                     <span class="new-cv-sub">Partir d'un modèle moderne</span>
                 </div>
             </a>
-            
+
             {% for cv in cvs %}
             <div class="cv-card" onclick="window.location.href='{% url 'cv:editeur' cv.pk %}'">
-                <!-- Preview pour la vue Grille et Liste -->
+
+                <!-- Preview miniature -->
                 <div class="cv-card-preview">
                     <div class="template-iframe-container">
                         <div class="template-iframe-scale">
                             <iframe src="{% url 'cv:preview_cv' cv.pk %}" loading="lazy" scrolling="no"></iframe>
                         </div>
                     </div>
-                    <!-- Actions flottantes en mode Grille -->
-                    <div class="cv-card-actions">
-                        <button type="button" onclick="event.stopPropagation(); window.location.href='{% url 'cv:editeur' cv.pk %}'" title="Éditer le CV">✏️</button>
-                        <a href="{% url 'export_pdf:telecharger_pdf' cv.pk %}" onclick="event.stopPropagation()" title="Télécharger en PDF">📄</a>
-                        <button type="button" class="btn-delete" onclick="event.stopPropagation(); window.location.href='{% url 'cv:supprimer_cv' cv.pk %}'" title="Supprimer">🗑️</button>
-                    </div>
                 </div>
 
-                <!-- Informations du CV -->
+                <!-- Infos + menu ⋮ -->
                 <div class="cv-card-info">
-                    <h3>{{ cv.titre|default:"CV sans titre" }}</h3>
-                    <p>
-                        <span>🕒</span>
-                        <span>Modifié le {{ cv.date_modification|date:"d/m/Y à H:i" }}</span>
-                    </p>
-                    <div class="cv-card-meta-extra">
-                        <span class="cv-tag-modele">{{ cv.modele|default:"Classique" }}</span>
+                    <div class="cv-card-info-text">
+                        <h3>{{ cv.titre|default:"CV sans titre" }}</h3>
+                        <p>
+                            <span>🕒</span>
+                            <span>Modifié le {{ cv.date_modification|date:"d/m/Y à H:i" }}</span>
+                        </p>
+                        <div class="cv-card-meta-extra">
+                            <span class="cv-tag-modele">{{ cv.modele|default:"Classique" }}</span>
+                        </div>
+                    </div>
+
+                    <!-- Bouton trois points -->
+                    <div class="cv-card-menu-wrapper" id="menu-{{ cv.pk }}">
+                        <button class="cv-menu-trigger"
+                                onclick="event.stopPropagation(); toggleCvMenu('menu-{{ cv.pk }}')"
+                                title="Actions"
+                                aria-label="Actions">
+                            <i class="fa-solid fa-ellipsis-vertical"></i>
+                        </button>
+                        <div class="cv-dropdown-menu" role="menu">
+                            <a href="{% url 'cv:editeur' cv.pk %}" class="cv-dropdown-item"
+                               onclick="event.stopPropagation()" role="menuitem">
+                                <i class="fa-solid fa-pen" style="width:16px;color:#10B981;"></i>
+                                Éditer le CV
+                            </a>
+                            <a href="{% url 'cv:preview_cv' cv.pk %}" target="_blank"
+                               class="cv-dropdown-item" onclick="event.stopPropagation()" role="menuitem">
+                                <i class="fa-solid fa-eye" style="width:16px;color:#6366F1;"></i>
+                                Aperçu
+                            </a>
+                            <a href="{% url 'export_pdf:telecharger_pdf' cv.pk %}"
+                               class="cv-dropdown-item" onclick="event.stopPropagation()" role="menuitem">
+                                <i class="fa-solid fa-file-arrow-down" style="width:16px;color:#3B82F6;"></i>
+                                Télécharger PDF
+                            </a>
+                            <div class="cv-dropdown-divider"></div>
+                            <a href="{% url 'cv:supprimer_cv' cv.pk %}"
+                               class="cv-dropdown-item danger" onclick="event.stopPropagation()" role="menuitem">
+                                <i class="fa-solid fa-trash-can" style="width:16px;"></i>
+                                Supprimer
+                            </a>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Actions directes visibles en mode Liste -->
+                <!-- Boutons visibles en mode Liste -->
                 <div class="cv-list-actions" onclick="event.stopPropagation()">
-                    <button type="button" class="cv-list-btn btn-primary-action" onclick="window.location.href='{% url 'cv:editeur' cv.pk %}'">
-                        <span>✏️</span> <span>Éditeur</span>
-                    </button>
-                    <a href="{% url 'export_pdf:telecharger_pdf' cv.pk %}" class="cv-list-btn">
-                        <span>📄</span> <span>Télécharger PDF</span>
+                    <a href="{% url 'cv:editeur' cv.pk %}" class="cv-list-btn btn-primary-action">
+                        <i class="fa-solid fa-pen"></i> <span>Éditer</span>
                     </a>
-                    <button type="button" class="cv-list-btn btn-danger-action" onclick="window.location.href='{% url 'cv:supprimer_cv' cv.pk %}'" title="Supprimer ce CV">
-                        <span>🗑️</span>
-                    </button>
+                    <a href="{% url 'cv:preview_cv' cv.pk %}" target="_blank" class="cv-list-btn">
+                        <i class="fa-solid fa-eye"></i> <span>Aperçu</span>
+                    </a>
+                    <a href="{% url 'export_pdf:telecharger_pdf' cv.pk %}" class="cv-list-btn">
+                        <i class="fa-solid fa-file-arrow-down"></i> <span>PDF</span>
+                    </a>
+                    <a href="{% url 'cv:supprimer_cv' cv.pk %}" class="cv-list-btn btn-danger-action" title="Supprimer">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </a>
                 </div>
+
             </div>
             {% endfor %}
+
         </div>
     </main>
 </div>
 
-<!-- Script interactif de bascule Grille / Liste avec mémorisation -->
 <script>
+/* ── Menu trois points ── */
+function toggleCvMenu(menuId) {
+    const wrapper = document.getElementById(menuId);
+    if (!wrapper) return;
+    const isOpen = wrapper.classList.contains('open');
+    document.querySelectorAll('.cv-card-menu-wrapper.open').forEach(w => {
+        w.classList.remove('open');
+        w.closest('.cv-card')?.classList.remove('menu-open');
+    });
+    if (!isOpen) {
+        wrapper.classList.add('open');
+        wrapper.closest('.cv-card')?.classList.add('menu-open');
+    }
+}
+
+document.addEventListener('click', function () {
+    document.querySelectorAll('.cv-card-menu-wrapper.open').forEach(w => {
+        w.classList.remove('open');
+        w.closest('.cv-card')?.classList.remove('menu-open');
+    });
+});
+
+/* ── Bascule Grille / Liste ── */
 function switchCvView(mode) {
     const container = document.getElementById('cv-container');
     const btnGrid = document.getElementById('btn-view-grid');
     const btnList = document.getElementById('btn-view-list');
-    
     if (!container || !btnGrid || !btnList) return;
-    
+
     if (mode === 'list') {
         container.classList.add('view-list');
         btnList.classList.add('active');
         btnGrid.classList.remove('active');
-        localStorage.setItem('valora_cv_view_mode', 'list');
+        localStorage.setItem('cvpro_view_mode', 'list');
     } else {
         container.classList.remove('view-list');
         btnGrid.classList.add('active');
         btnList.classList.remove('active');
-        localStorage.setItem('valora_cv_view_mode', 'grid');
+        localStorage.setItem('cvpro_view_mode', 'grid');
     }
 }
 
-// Appliquer le mode mémorisé au chargement
-document.addEventListener('DOMContentLoaded', function() {
-    const savedMode = localStorage.getItem('valora_cv_view_mode') || 'grid';
+document.addEventListener('DOMContentLoaded', function () {
+    const savedMode = localStorage.getItem('cvpro_view_mode') || 'grid';
     switchCvView(savedMode);
 });
 </script>

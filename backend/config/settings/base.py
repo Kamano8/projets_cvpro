@@ -206,20 +206,30 @@ GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', '')
 OPENAI_API_KEY = os.environ.get('OPENAI_API_KEY', '')
 
 # ==============================================================================
-# CONFIGURATION DJANGO REST FRAMEWORK
+# CONFIGURATION DJANGO REST FRAMEWORK (authentification + permissions + throttle)
+# BUGFIX : fusion des deux blocs REST_FRAMEWORK en un seul (le second écrasait le premier)
 # ==============================================================================
 REST_FRAMEWORK = {
-    'DEFAULT_AUTHENTICATION_CLASSES': (
+    'DEFAULT_AUTHENTICATION_CLASSES': [
         'rest_framework_simplejwt.authentication.JWTAuthentication',
         'rest_framework.authentication.SessionAuthentication',
         'rest_framework.authentication.BasicAuthentication',
-    ),
-    'DEFAULT_PERMISSION_CLASSES': (
+    ],
+    'DEFAULT_PERMISSION_CLASSES': [
         'rest_framework.permissions.IsAuthenticated',
-    ),
+    ],
     'DEFAULT_PAGINATION_CLASS': 'core.pagination.StandardPagination',
     'EXCEPTION_HANDLER': 'core.exceptions.custom_exception_handler',
     'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+    # Rate limiting / Anti-DDoS
+    'DEFAULT_THROTTLE_CLASSES': [
+        'rest_framework.throttling.AnonRateThrottle',
+        'rest_framework.throttling.UserRateThrottle',
+    ],
+    'DEFAULT_THROTTLE_RATES': {
+        'anon': '60/minute',   # Protège contre la force brute et le scraping abusif
+        'user': '300/minute',  # Très confortable pour une utilisation normale
+    },
 }
 
 # ==============================================================================
@@ -296,21 +306,6 @@ SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'
 SESSION_COOKIE_HTTPONLY = True
 
 # ==============================================================================
-# LIMITATION DE DÉBIT DES APIS REST (RATE LIMITING / ANTI-DDOS)
+# LIMITATION DE DÉBIT DES APIS REST (configurée dans le bloc REST_FRAMEWORK ci-dessus)
 # ==============================================================================
-REST_FRAMEWORK = {
-    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
-    'DEFAULT_AUTHENTICATION_CLASSES': [
-        'rest_framework_simplejwt.authentication.JWTAuthentication',
-        'rest_framework.authentication.SessionAuthentication',
-    ],
-    'DEFAULT_THROTTLE_CLASSES': [
-        'rest_framework.throttling.AnonRateThrottle',
-        'rest_framework.throttling.UserRateThrottle',
-    ],
-    'DEFAULT_THROTTLE_RATES': {
-        'anon': '60/minute',     # Protège contre les attaques de force brute et le scraping abusif
-        'user': '300/minute',    # Très confortable pour une utilisation normale de l'application
-    }
-}
 

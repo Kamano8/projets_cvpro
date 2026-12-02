@@ -3,6 +3,8 @@ from django.http import JsonResponse
 from django.contrib.auth import login, logout, get_user_model, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.password_validation import validate_password
+from django.contrib.auth.views import PasswordResetView
+from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.contrib import messages
 from gestion.models import ParametresSite
@@ -10,6 +12,28 @@ from gestion.audit import enregistrer_audit, obtenir_ip_client
 from .forms import InscriptionForm, ConnexionForm
 
 Utilisateur = get_user_model()
+
+
+class UserPasswordResetView(PasswordResetView):
+    template_name = 'comptes/password_reset_form.html'
+    email_template_name = 'comptes/password_reset_email.txt'
+    subject_template_name = 'comptes/password_reset_subject.txt'
+
+    def post(self, request, *args, **kwargs):
+        ip = request.META.get('REMOTE_ADDR') or 'unknown'
+        cache_key = f'comptes-password-reset:{ip}'
+        if cache.add(cache_key, 1, timeout=3600):
+            tentatives = 1
+        else:
+            try:
+                tentatives = cache.incr(cache_key)
+            except ValueError:
+                cache.set(cache_key, 2, timeout=3600)
+                tentatives = 2
+
+        if tentatives > 5:
+            return redirect('comptes:password_reset_done')
+        return super().post(request, *args, **kwargs)
 
 
 def connexion_vue(request):
